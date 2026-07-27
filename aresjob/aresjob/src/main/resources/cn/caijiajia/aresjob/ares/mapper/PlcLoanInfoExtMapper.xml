@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcLoanInfoExtMapper" >
+  <insert id="insertBatch">
+    INSERT INTO plc_loan_info
+    (loan_no, case_number, account_no, overdue_days,batch_no, account_limit, order_status, overdue_status,crt_time,
+    due_date, account_type, order_type,order_principle, last_repayment_time, fund_channel, loan_card_bank,loan_card_no,
+    total_stage, min_overdue_stage, is_special_fund,order_amount, over_date, collection_status,created_at, updated_at,
+    order_channel,api_uid,data_tag,tenant_code,corporate_account)
+    VALUES
+    <foreach collection="list" close="" index="index" item="item" open="" separator=",">
+      (#{item.loanNo},#{item.caseNumber},#{item.accountNo},#{item.overdueDays},#{item.batchNo},#{item.accountLimit},#{item.orderStatus},#{item.overdueStatus},#{item.crtTime},
+      #{item.dueDate},#{item.accountType},#{item.orderType},#{item.orderPrinciple},#{item.lastRepaymentTime},#{item.fundChannel},#{item.loanCardBank}, #{item.loanCardNo},
+      #{item.totalStage},#{item.minOverdueStage},#{item.isSpecialFund},#{item.orderAmount},#{item.overDate},#{item.collectionStatus},#{item.createdAt},#{item.updatedAt}
+      ,#{item.orderChannel},#{item.apiUid},#{item.dataTag},#{item.tenantCode},#{item.corporateAccount})
+    </foreach>
+  </insert>
+
+  <update id="updateBatch" >
+    <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+      update plc_loan_info
+      <set>
+        loan_no=#{item.loanNo},case_number=#{item.caseNumber},account_no=#{item.accountNo},overdue_days=#{item.overdueDays},batch_no=#{item.batchNo},
+        account_limit=#{item.accountLimit}, order_status=#{item.orderStatus},overdue_status=#{item.overdueStatus},crt_time=#{item.crtTime},
+        due_date=#{item.dueDate},account_type=#{item.accountType},order_type=#{item.orderType},order_principle=#{item.orderPrinciple},
+        last_repayment_time=#{item.lastRepaymentTime},
+        fund_channel=#{item.fundChannel},loan_card_bank=#{item.loanCardBank}, loan_card_no=#{item.loanCardNo},
+        total_stage=#{item.totalStage},min_overdue_stage=#{item.minOverdueStage},is_special_fund=#{item.isSpecialFund},order_amount=#{item.orderAmount},
+        over_date=#{item.overDate},collection_status=#{item.collectionStatus},created_at=#{item.createdAt},
+        updated_at=#{item.updatedAt},order_channel=#{item.orderChannel},api_uid=#{item.apiUid},data_tag=#{item.dataTag},tenant_code=#{item.tenantCode},corporate_account=#{item.corporateAccount}
+      </set>
+      where loan_no = #{item.loanNo} and tenant_code = #{item.tenantCode}
+    </foreach>
+  </update>
+</mapper>

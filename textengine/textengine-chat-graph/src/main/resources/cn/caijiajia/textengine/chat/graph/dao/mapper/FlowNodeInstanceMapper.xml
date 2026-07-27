@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowNodeInstanceMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowNodeInstance">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="node_instance_id" property="nodeInstanceId" />
+        <result column="instance_id" property="instanceId" />
+        <result column="seq_no" property="seqNo" />
+        <result column="flow_code" property="flowCode" />
+        <result column="node_code" property="nodeCode" />
+        <result column="node_name" property="nodeName" />
+        <result column="node_type" property="nodeType" />
+        <result column="node_status" property="nodeStatus" />
+        <result column="enter_time" property="enterTime" />
+        <result column="exit_time" property="exitTime" />
+        <result column="time_cost_ms" property="timeCostMs" />
+        <result column="turn_time_costs" property="turnTimeCosts" />
+        <result column="stay_count" property="stayCount" />
+        <result column="max_stay_count" property="maxStayCount" />
+        <result column="reply_mode" property="replyMode" />
+        <result column="collected_params" property="collectedParams" />
+        <result column="edge_taken_to" property="edgeTakenTo" />
+        <result column="error_type" property="errorType" />
+        <result column="error_detail" property="errorDetail" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, node_instance_id, instance_id, seq_no,
+        flow_code, node_code, node_name, node_type, node_status,
+        enter_time, exit_time, time_cost_ms, turn_time_costs, stay_count, max_stay_count,
+        reply_mode, collected_params, edge_taken_to, error_type, error_detail,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectLatestSnapshot" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_node_instance
+        WHERE instance_id = #{instanceId}
+          AND flow_code = #{flowCode}
+          AND node_code = #{nodeCode}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <update id="updateEnterSnapshot">
+        UPDATE flow_node_instance
+        SET tenant_code = #{nodeInstance.tenantCode},
+            node_name = #{nodeInstance.nodeName},
+            node_type = #{nodeInstance.nodeType},
+            node_status = #{nodeInstance.nodeStatus},
+            enter_time = #{nodeInstance.enterTime},
+            exit_time = NULL,
+            turn_time_costs = #{nodeInstance.turnTimeCosts},
+            stay_count = #{nodeInstance.stayCount},
+            max_stay_count = #{nodeInstance.maxStayCount},
+            reply_mode = #{nodeInstance.replyMode},
+            collected_params = #{nodeInstance.collectedParams},
+            edge_taken_to = #{nodeInstance.edgeTakenTo},
+            error_type = #{nodeInstance.errorType},
+            error_detail = #{nodeInstance.errorDetail},
+            updated_by = #{nodeInstance.updatedBy},
+            updated_at = #{nodeInstance.updatedAt}
+        WHERE node_instance_id = #{nodeInstance.nodeInstanceId}
+    </update>
+
+    <update id="updateStatusByNodeInstanceId">
+        UPDATE flow_node_instance
+        SET node_status = #{nodeStatus},
+            exit_time = #{exitTime},
+            time_cost_ms = COALESCE(time_cost_ms, 0) + #{timeCostMs},
+            turn_time_costs = COALESCE(#{state.turnTimeCosts}, '[]'),
+            stay_count = COALESCE(#{state.stayCount}, 0),
+            max_stay_count = COALESCE(#{state.maxStayCount}, 0),
+            reply_mode = COALESCE(#{state.replyMode}, ''),
+            collected_params = COALESCE(#{state.collectedParams}, ''),
+            edge_taken_to = COALESCE(#{state.edgeTakenTo}, ''),
+            error_type = COALESCE(#{state.errorType.code}, ''),
+            error_detail = COALESCE(#{state.errorDetail}, ''),
+            updated_at = #{exitTime}
+        WHERE node_instance_id = #{nodeInstanceId}
+    </update>
+
+    <update id="updateFailureByNodeInstanceId">
+        UPDATE flow_node_instance
+        SET node_status = #{nodeStatus},
+            exit_time = #{exitTime},
+            time_cost_ms = COALESCE(time_cost_ms, 0) + #{timeCostMs},
+            turn_time_costs = COALESCE(#{state.turnTimeCosts}, '[]'),
+            stay_count = COALESCE(#{state.stayCount}, 0),
+            max_stay_count = COALESCE(#{state.maxStayCount}, 0),
+            reply_mode = COALESCE(#{state.replyMode}, ''),
+            collected_params = COALESCE(#{state.collectedParams}, ''),
+            edge_taken_to = COALESCE(#{state.edgeTakenTo}, ''),
+            error_type = COALESCE(#{errorType}, ''),
+            error_detail = COALESCE(#{errorDetail}, ''),
+            updated_at = #{exitTime}
+        WHERE node_instance_id = #{nodeInstanceId}
+    </update>
+
+    <update id="updateEdgeTakenToByNodeInstanceId">
+        UPDATE flow_node_instance
+        SET edge_taken_to = COALESCE(#{edgeTakenTo}, ''),
+            updated_at = #{updatedAt}
+        WHERE node_instance_id = #{nodeInstanceId}
+    </update>
+
+</mapper>

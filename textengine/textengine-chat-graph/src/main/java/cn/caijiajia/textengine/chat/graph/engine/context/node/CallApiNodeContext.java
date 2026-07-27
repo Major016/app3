@@ -1,0 +1,26 @@
+package cn.caijiajia.textengine.chat.graph.engine.context.node;
+
+import cn.caijiajia.textengine.chat.graph.engine.context.trace.ServiceCallRecord;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * API调用节点上下文。
+ * <p>
+ * 存储 call_api 节点执行过程中产生的中间状态：
+ * - 参数收集快照（多轮收集时的中间状态）
+ * - 服务调用结果
+ *
+ * @author AI
+ * @date 2026-05-08
+ */
+@Data
+@EqualsAndHashCode(callSuper = false)
+public class CallApiNodeContext extends BaseNodeContext {
+
+    /** 参数收集快照 */
+    private CollectedParamsSnapshot collectedParams;
+
+    /** 服务调用结果 */
+    private ServiceCallRecord serviceCallResult;
+}

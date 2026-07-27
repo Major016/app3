@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.DecisionCallbackLogMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.DecisionCallbackLog">
+        <id column="id" property="id"/>
+        <result column="case_id" property="caseId"/>
+        <result column="action_serial" property="actionSerial"/>
+        <result column="response_json" property="responseJson"/>
+        <result column="resp_code" property="respCode"/>
+        <result column="resp_msg" property="respMsg"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, case_id, action_serial, response_json, resp_code, resp_msg,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <!-- 查询指定案件最近一条回调日志 -->
+    <select id="selectLatestByCaseId" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_callback_log
+        WHERE case_id = #{caseId}
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <!-- 根据 action_serial 查询回调日志 -->
+    <select id="selectByActionSerial" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_callback_log
+        WHERE action_serial = #{actionSerial}
+        LIMIT 1
+    </select>
+
+    <!-- 查询指定案件在指定时间范围内的回调日志 -->
+    <select id="selectByCaseIdAndTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_callback_log
+        WHERE case_id = #{caseId}
+          AND created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 统计指定案件在指定时间范围内的回调次数 -->
+    <select id="countByCaseIdAndTimeRange" resultType="int">
+        SELECT COUNT(1)
+        FROM decision_callback_log
+        WHERE case_id = #{caseId}
+          AND created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+    </select>
+
+    <!-- 通用条件查询（分页用） -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_callback_log
+        <where>
+            <if test="caseId != null and caseId != ''">
+                AND case_id = #{caseId}
+            </if>
+            <if test="actionSerial != null and actionSerial != ''">
+                AND action_serial = #{actionSerial}
+            </if>
+            <if test="startTime != null">
+                AND created_at <![CDATA[ >= ]]> #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at <![CDATA[ <= ]]> #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

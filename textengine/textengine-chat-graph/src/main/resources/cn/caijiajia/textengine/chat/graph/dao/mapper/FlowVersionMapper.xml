@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowVersionMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowVersion">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="flow_code" property="flowCode" />
+        <result column="version" property="version" />
+        <result column="status" property="status" />
+        <result column="config_content" property="configContent" />
+        <result column="canvas_layout" property="canvasLayout" />
+        <result column="definition_content" property="definitionContent" />
+        <result column="remark" property="remark" />
+        <result column="published_at" property="publishedAt" />
+        <result column="deprecated_at" property="deprecatedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, flow_code, version, status, config_content, canvas_layout, definition_content,
+        remark, published_at, deprecated_at, created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByFlowCodeAndVersion" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_version
+        WHERE flow_code = #{flowCode} AND version = #{version}
+    </select>
+
+    <select id="selectLatestEffectiveVersion" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_version
+        WHERE flow_code = #{flowCode} AND status = 'PUBLISHED'
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectEffectiveVersionsByFlowCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_version
+        WHERE flow_code = #{flowCode} AND status = 'PUBLISHED'
+        ORDER BY version ASC
+    </select>
+
+    <select id="selectEffectiveVersionsWithSampling" resultType="java.util.LinkedHashMap">
+        SELECT
+            v.id AS versionId,
+            v.flow_code AS flowCode,
+            f.flow_name AS flowName,
+            f.flow_level AS flowLevel,
+            v.version AS version,
+            v.status AS status,
+            v.config_content AS configContent,
+            v.definition_content AS definitionContent,
+            v.canvas_layout AS canvasLayout,
+            v.remark AS remark,
+            v.published_at AS publishedAt,
+            s.id AS samplingConfigId,
+            s.config_type AS configType,
+            s.sampling_type AS samplingType,
+            s.sampling_value AS samplingValue,
+            s.duration_days AS durationDays,
+            s.start_at AS startAt,
+            s.end_at AS endAt
+        FROM flow_version v
+        LEFT JOIN flow f
+            ON v.flow_code = f.flow_code
+        LEFT JOIN flow_sampling_config s
+            ON v.flow_code = s.flow_code AND v.version = s.version
+        WHERE v.flow_code = #{flowCode}
+            AND v.status IN ('DRY_RUN', 'GRAY', 'PUBLISHED')
+        ORDER BY v.version ASC
+    </select>
+
+    <!-- 版本列表VO查询（只查需要的字段） -->
+    <sql id="VersionListResp_Column_List">
+        flow_code, version, status, remark, published_at, deprecated_at,
+        created_by, created_at, updated_by, updated_at
+    </sql>
+
+    <!-- 版本列表VO的ResultMap（下划线列→驼峰属性） -->
+    <resultMap id="VersionListRespResultMap" type="cn.caijiajia.textengine.common.resp.api.csflow.VersionListResp">
+        <result column="flow_code" property="flowCode" />
+        <result column="version" property="version" />
+        <result column="status" property="status" />
+        <result column="remark" property="remark" />
+        <result column="published_at" property="publishedAt" />
+        <result column="deprecated_at" property="deprecatedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <select id="selectVersionListPage" resultMap="VersionListRespResultMap">
+        SELECT
+            <include refid="VersionListResp_Column_List" />
+        FROM flow_version
+        WHERE flow_code = #{flowCode}
+        ORDER BY version DESC
+    </select>
+
+    <select id="selectExpiredDryRunVersions" resultMap="BaseResultMap">
+        SELECT DISTINCT v.*
+        FROM flow_version v
+        INNER JOIN flow_sampling_config s
+            ON v.flow_code = s.flow_code AND v.version = s.version
+        WHERE v.status = 'DRY_RUN'
+            AND s.config_type = 'DRY_RUN'
+            AND s.end_at IS NOT NULL
+            AND s.end_at &lt; #{now}
+    </select>
+
+    <select id="selectMaxVersionByFlowCode" resultType="java.lang.Integer">
+        SELECT MAX(version)
+        FROM flow_version
+        WHERE flow_code = #{flowCode}
+    </select>
+
+    <!-- 已发布版本配置内容（只查必要字段，避免加载大字段） -->
+    <resultMap id="PublishedConfigResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowVersion">
+        <id column="id" property="id" />
+        <result column="version" property="version" />
+        <result column="config_content" property="configContent" />
+        <result column="definition_content" property="definitionContent" />
+        <result column="canvas_layout" property="canvasLayout" />
+    </resultMap>
+
+</mapper>

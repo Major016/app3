@@ -1,0 +1,102 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-APP端数据
+name: APP端数据
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue 2 + TypeScript + Element UI
+desc: 电催工作台APP端数据Tab，展示客户APP登录行为数据，包含地址一致性、登录次数统计、借款/还款页面触发情况
+maturity: L2
+change_history:
+- '2026-06-21: initial L2 extraction'
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: AU_aresui_L1_电催工作台
+  name: APP端数据
+  component: AppDateTab
+  route: /collection-workbench/case-info
+  type: tab
+  trigger: null
+  area_id: null
+props:
+- name: readInfo
+  type: Object
+  required: false
+  desc: 从父组件传入的只读信息，含caseNumber
+entry_apis:
+- service: CaseInfoSpaceService
+  method: queryApp
+  url: /caseOperatorPageController/queryApp
+  method_type: GET
+  desc: 查询客户APP端行为数据（分页）
+layout_tree:
+- area: APP端数据列表
+  type: data_view
+  component: el-table
+  data_prop: appData
+  height: 250
+  size: small
+  columns:
+  - label: 时间
+    prop: rcdTim
+    align: center
+  - label: 地址一致性
+    prop: lbsAdr1m
+    align: center
+  - label: 起始时间
+    prop: fstTim
+    align: center
+  - label: 结束时间
+    prop: endTim
+    align: center
+  - label: 登录地址
+    prop: botAppLbs
+    align: center
+  - label: 近一个月登录总次数
+    prop: cntLbs
+    align: center
+  - label: 统计次数
+    prop: cntLad1m
+    align: center
+  - label: 是否触发借款页面
+    prop: isLndPge
+    align: center
+  - label: 是否触发还款页面
+    prop: isRepPge
+    align: center
+  pagination:
+    component: el-pagination
+    prop: page
+    page_size_prop: size
+    total_prop: total
+    page_sizes:
+    - 10
+    - 20
+    - 30
+    - 50
+    layout: total, sizes, prev, pager, next, jumper
+auth_system:
+  description: 复制控制通过userData.isOpenPaste判断
+  permission_variable_descriptions:
+    isOpenPaste: 是否开启复制粘贴权限
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  description: created时自动加载数据；分页参数page从1开始但传给接口需要page-1
+store_interactions:
+  state:
+  - softphone
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- name: created自动加载APP数据
+  desc: 组件创建时自动调用refresh()请求queryApp，正确渲染appData表格8列数据
+- name: 分页翻页
+  desc: el-pagination支持翻页和修改每页条数(10/20/30/50)，切换后重新请求queryApp（page参数传page-1）
+- name: 数据为空处理
+  desc: queryApp返回空数据时，表格显示空状态，分页total为0
+- name: 复制权限控制
+  desc: 用户无isOpenPaste权限时，复制操作被拦截并提示"禁止复制！"

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+      http://www.caijiajia.cn/schema/cjjrabbit
+      http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+      http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+    <!--排班管理线程池-->
+    <bean id="userScheduleTaskExecutor" class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"  lazy-init="true">
+        <property name="corePoolSize" value="10"/>
+        <property name="maxPoolSize" value="20"/>
+        <property name="queueCapacity" value="100"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="threadNamePrefix" value="userScheduleTaskExecutor-"/>
+        <property name="rejectedExecutionHandler">
+            <bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
+        </property>
+    </bean>
+
+    <!-- aresjob job执行交换机 -->
+    <rabbit:fanout-exchange name="aresjob.exchange.job.execute"/>
+
+
+
+    <rabbit:fanout-exchange name="aresjob.exchange.ai.summary.completed"/>
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.asr.completed"/>
+
+    <rabbit:topic-exchange name="copilot.exchange.aiSummaryResult"/>
+
+
+    <!-- aresjob job执行队列 -->
+    <cjjrabbit:queue name="ares.queue.job.execute"/>
+
+    <cjjrabbit:queue name="aresjob.queue.asr.completed"/>
+
+    <cjjrabbit:queue name="aresjob.queue.aiSummary.result"/>
+
+
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="aresjob.exchange.job.execute">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.job.execute"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.asr.completed">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresjob.queue.asr.completed" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+
+    <rabbit:topic-exchange name="copilot.exchange.aiSummaryResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresjob.queue.aiSummary.result" pattern="postLoan" />
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+
+    <cjjrabbit:queue name="aresjob.queue.ai.summary.completed"/>
+
+    <rabbit:fanout-exchange name="aresjob.exchange.ai.summary.completed">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresjob.queue.ai.summary.completed" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="aresjob.queue.repayResult"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="repayengine.exchange.repayResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresjob.queue.repayResult"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="jobExecuteConsumer" queues="ares.queue.job.execute" method="onMessage"/>
+
+        <cjjrabbit:listener ref="realTimeAISummaryConsumer" queues="aresjob.queue.asr.completed" method="onMessage"/>
+
+        <cjjrabbit:listener ref="copilotAISummaryConsumer" queues="aresjob.queue.aiSummary.result" method="onMessage"/>
+
+        <cjjrabbit:listener ref="aiScriptBySummaryConsumer" queues="aresjob.queue.ai.summary.completed" method="onMessage"/>
+
+        <cjjrabbit:listener ref="aiScriptByRepayConsumer" queues="aresjob.queue.repayResult" method="onMessage"/>
+
+    </cjjrabbit:listener-container>
+
+</beans>

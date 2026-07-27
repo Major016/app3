@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.BizCaseMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.BizCase">
+        <id column="id" property="id"/>
+        <result column="case_id" property="caseId"/>
+        <result column="uid" property="uid"/>
+        <result column="batch_no" property="batchNo"/>
+        <result column="biz_type" property="bizType"/>
+        <result column="init_status" property="initStatus"/>
+        <result column="biz_context_json" property="bizContextJson"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, case_id, uid, batch_no, biz_type, init_status, biz_context_json,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByCaseId" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM biz_case
+        WHERE case_id = #{caseId}
+    </select>
+
+    <select id="countByCaseIdAndUidAndBatchNo" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM biz_case
+        WHERE case_id = #{caseId}
+          AND uid = #{uid}
+          AND batch_no = #{batchNo}
+    </select>
+
+    <select id="selectPendingByShard" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM biz_case
+        WHERE init_status = #{initStatus}
+          AND updated_at <![CDATA[ >= ]]> #{scheduleDate}
+          AND id % #{shardingTotal} = #{shardingItem}
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="updateInitStatusByCaseId">
+        UPDATE biz_case
+        SET init_status = #{initStatus},
+            updated_at = NOW()
+        WHERE case_id = #{caseId}
+    </update>
+
+    <update id="batchResetInitStatus">
+        UPDATE biz_case
+        SET init_status = #{targetStatus},
+            updated_at = NOW()
+        WHERE init_status = #{initStatus}
+          AND updated_at <![CDATA[ >= ]]> #{scheduleDate}
+    </update>
+
+    <select id="countByInitStatus" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM biz_case
+        WHERE init_status = #{initStatus}
+          AND updated_at <![CDATA[ >= ]]> #{scheduleDate}
+    </select>
+
+    <insert id="insertOrUpdate" parameterType="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.BizCase">
+        INSERT INTO biz_case (case_id, uid, batch_no, biz_type, init_status, biz_context_json,
+                              created_by, updated_by, created_at, updated_at)
+        VALUES (#{caseId}, #{uid}, #{batchNo}, #{bizType}, #{initStatus}, #{bizContextJson},
+                #{createdBy}, #{updatedBy}, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE
+            uid = #{uid},
+            batch_no = #{batchNo},
+            biz_type = #{bizType},
+            biz_context_json = #{bizContextJson},
+            init_status = CASE WHEN batch_no != #{batchNo} THEN #{initStatus} ELSE init_status END,
+            updated_by = #{updatedBy},
+            updated_at = NOW()
+    </insert>
+
+    <insert id="batchInsertOrUpdate" parameterType="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.BizCase">
+        INSERT INTO biz_case (case_id, uid, batch_no, biz_type, init_status, biz_context_json,
+                              created_by, updated_by, created_at, updated_at)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.caseId}, #{item.uid}, #{item.batchNo}, #{item.bizType}, #{item.initStatus},
+             #{item.bizContextJson}, #{item.createdBy}, #{item.updatedBy}, NOW(), NOW())
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            uid = VALUES(uid),
+            batch_no = VALUES(batch_no),
+            biz_type = VALUES(biz_type),
+            biz_context_json = VALUES(biz_context_json),
+            init_status = CASE WHEN batch_no != VALUES(batch_no) THEN VALUES(init_status) ELSE init_status END,
+            updated_by = VALUES(updated_by),
+            updated_at = NOW()
+    </insert>
+
+</mapper>

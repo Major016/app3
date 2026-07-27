@@ -1,0 +1,187 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-影像资料
+name: 影像资料
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 影像资料Tab，展示客户近30天内减免/对公等场景由本人或三方提供的影像资料，支持查看详情和编辑
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 影像资料
+  component: src/pages/collection-workbench/case-info-module/user-inform-tab/index.vue
+  route: /collection-workbench
+  type: tab
+  trigger: null
+  area_id: 279
+props:
+- name: uid
+  type: String
+  description: 用户uid
+  required: false
+  default: ''
+  source: L1 催收工作台 - case-info-module
+- name: auth
+  type: Object
+  description: 权限对象，含 telecineEdit
+  required: false
+  default: {}
+  source: L1 催收工作台 - case-info-module
+- name: readInfo
+  type: Object
+  description: 只读信息，含 caseNumber 和 uid
+  required: false
+  default: {}
+  source: L1 催收工作台 - case-info-module
+entry_apis:
+- name: 查询影像资料列表
+  trigger: created → requestList()
+  method: GET
+  protocol: http
+  url: /api/userSupplement/list
+  service: UserSupplement.userSupplementList
+  request_params:
+    caseNumber: route.params.id || readInfo.caseNumber
+    page: pagination.current
+    size: pagination.pageSize
+    queryType: queryType (默认'', 查看全部时'ALL')
+  response_use: 渲染影视资料表格 tableList 及分页 total
+- name: 查询影像资料详情
+  trigger: click 查看/编辑 → requestModalData()
+  method: GET
+  protocol: http
+  url: /api/userSupplement/querySupplementInfo
+  service: UserSupplement.querySupplementInfo
+  request_params:
+    uid: uid || $route.query.uid || readInfo.uid
+    bizSerial: row.bizSerial
+  response_use: 填充 materialsModalData(supplementInfo + images) 并打开弹窗
+- name: 更新影像文本信息
+  trigger: MaterialsModal handleSubmitForm → updateSupplementData()
+  method: POST
+  protocol: http
+  url: /api/userSupplement/updateSupplementData
+  service: UserSupplement.updateSupplementData
+  request_params:
+    supplementInfo: supplementInfo
+    bizSerial: rowBizSerial
+  response_use: 更新成功后关闭弹窗，提示"操作成功"
+layout_tree:
+- type: button
+  name: 查看全部
+  trigger: click → handleClickLookAll() → queryType='ALL' → requestList()
+  show_condition: lookAllAuth (OUTER:251560010287, 其他:251560010288)
+  apis:
+  - name: 查询全部影像资料列表
+    method: GET
+    protocol: http
+    url: /api/userSupplement/list
+    service: UserSupplement.userSupplementList
+    response_use: 查询全部影像资料(不限30天)
+- type: data_view
+  name: tableList
+  pagination: true
+  columns:
+  - prop: bizSerial
+    label: 流水号
+  - prop: mobile
+    label: 手机号
+  - prop: matter
+    label: 事项
+  - prop: contactRelation
+    label: 接收者类型
+  - prop: submitTime
+    label: 提交时间
+  row_actions:
+  - name: 查看
+    trigger: click → handleClickLook(row) → requestModalData()
+    apis:
+    - name: 查询影像资料详情
+      method: GET
+      protocol: http
+      url: /api/userSupplement/querySupplementInfo
+      service: UserSupplement.querySupplementInfo
+      response_use: 打开查看弹窗
+  - name: 影像资料-编辑
+    trigger: click → handleClickEdit(row) → requestModalData()
+    auth: auth.telecineEdit
+    apis:
+    - name: 查询影像资料详情(编辑模式)
+      method: GET
+      protocol: http
+      url: /api/userSupplement/querySupplementInfo
+      service: UserSupplement.querySupplementInfo
+      response_use: 打开编辑弹窗
+- type: dialog
+  code: dlg_materialsModal
+  title: ''
+  trigger: requestModalData 成功 → materialsModal.visible = true
+  children:
+  - type: component_ref
+    component: MaterialsModal
+    props:
+      uid: uid || $route.query.uid || readInfo.uid
+      modalConfig: modalConfig (look/edit)
+      materialsModalData: materialsModalData
+      traceValues: materialsTraceValues
+    events:
+      handleSubmitForm: → updateSupplementData()
+      requestModalData: → requestModalData()
+auth_system:
+  description: 查看全部按钮根据URL type参数动态切换权限ID，编辑按钮由父组件传入的auth.telecineEdit控制
+  permission_variable_descriptions:
+    lookAllAuth_OUTER: 查看全部权限(委外) - 251560010287
+    lookAllAuth_INNER: 查看全部权限(非委外) - 251560010288
+    telecineEdit: 影像资料编辑权限(由父组件传入)
+  hardcoded_permissions:
+    lookAllAuth_OUTER: '251560010287'
+    lookAllAuth_INNER: '251560010288'
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic: null
+store_interactions: []
+watchers: []
+emit_events:
+- name: handleSubmitForm
+  description: MaterialsModal子组件提交表单时触发，调用updateSupplementData更新
+- name: requestModalData
+  description: MaterialsModal子组件请求详情数据时触发
+test_points:
+- point: 正常查询-影像资料列表加载
+  description: 页面加载时created钩子调用requestList获取影像资料列表
+  preconditions:
+  - field: $route.params.id
+    description: 有效案件号
+  input: 页面加载完成
+  expected: tableList表格渲染影像资料数据，含流水号/手机号/事项等5列
+- point: 查看全部-不限30天
+  description: 点击"查看全部"按钮查询所有影像资料
+  preconditions:
+  - auth: lookAllAuth
+    description: 当前用户有查看全部权限
+  input: 点击"查看全部"按钮
+  expected: queryType='ALL'传入，requestList返回不限30天的全部数据
+- point: 查看影像详情
+  description: 点击"查看"按钮打开资料详情弹窗
+  preconditions:
+  - field: tableList
+    description: 至少有一条记录
+  input: 点击"查看"按钮
+  expected: querySupplementInfo接口调用成功，materialsModal.visible=true打开弹窗
+- point: 编辑影像资料
+  description: 有编辑权限时点击"影像资料-编辑"按钮打开编辑弹窗
+  preconditions:
+  - auth: telecineEdit
+    description: 当前用户有编辑权限
+  input: 点击"影像资料-编辑"按钮
+  expected: modalConfig='edit'，打开编辑模式弹窗
+- point: 权限校验-无编辑权限按钮不显示
+  description: 无telecineEdit权限时编辑按钮不显示
+  preconditions:
+  - auth: telecineEdit
+    description: 当前用户无编辑权限
+  input: 页面加载完成
+  expected: 操作列无"影像资料-编辑"按钮

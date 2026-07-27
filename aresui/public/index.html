@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <meta name="msapplication-config" content="/browserconfig.xml" />
+  <title>阿瑞斯作业管理系统</title>
+  <% var _buildVersionPath=process.env.NODE_ENV==='development' ? '' : '/aresui/' + process.env.VUE_APP_BUILD_VERSION %>
+    <link rel="shortcut icon" href="<%= _buildVersionPath  %>/icon/favicon.ico" type="image/jpg" />
+    <link rel="apple-touch-icon" href="<%= _buildVersionPath  %>/icon/favicon.ico" />
+    <!-- <script src="/aresui/rta-sdk/init.js"></script> -->
+    <!-- <link rel="stylesheet" href='https://aochuang-adm.sit.caijj.net/user/sdk/aochuang.css?v=<%= process.env.VUE_APP_BUILD_VERSION %>' /> -->
+    <link rel="stylesheet" href='/aresui/aresui_aochuang/user/sdk/aochuang.css?v=<%= process.env.VUE_APP_BUILD_VERSION %>' />
+    <script>
+      const buildVersionApp = 'buildVersion_<%= process.env.VUE_APP_PKG_NAME %>';
+      window[buildVersionApp] = '<%= process.env.VUE_APP_BUILD_VERSION %>';
+    </script>
+    <script>
+      (function () { window.rcrai = window.rcrai || function () { (rcrai.q = rcrai.q || []).push(arguments) };
+      window.rcrai.sdk_host = "/aresui/aresui_rcrai/";
+       if(window.location.host.indexOf('localhost') > -1){
+          window.rcrai.sdk_host = "http://sdk-rcrai.sit.caijj.net/";
+       }
+        var s = document.createElement("script");
+        s.type = "text/javascript";
+         s.async = true;
+          s.src = window.rcrai.sdk_host + "sdk.js";
+           var x = document.getElementsByTagName("script")[0];
+           x.parentNode.insertBefore(s, x); })();
+    </script>
+
+      <script>
+        (function () { window.AoChuang = window.AoChuang || function () { (AoChuang.q = AoChuang.q || []).push(arguments) };
+        const timestamp = Date.now();
+        // window.rcrai.sdk_host = "https://aochuang-adm.sit.caijj.net/user/sdk/";
+        window.AoChuang.sdk_host = "/aresui/aresui_aochuang/user/sdk/";
+          var s = document.createElement("script");
+          s.type = "text/javascript";
+          s.async = true;
+          s.src = window.AoChuang.sdk_host + "aochuang.umd.min.js?v="+timestamp;
+          var x = document.getElementsByTagName("script")[0];
+          x.parentNode.insertBefore(s, x); })();
+      </script>
+
+</head>
+
+<body class="theme-default">
+  <div id="app"></div>
+  <script src="<%= _buildVersionPath  %>/BenzAMRRecorder.min.js"></script>
+</body>
+
+</html>

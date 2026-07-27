@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.EventExecuteRecordMapper">
+    <!--table_name:event_execute_record comment:事件执行明细-->
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.EventExecuteRecord">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="event_id" jdbcType="VARCHAR" property="eventId"/>
+        <result column="uid" jdbcType="VARCHAR" property="uid"/>
+        <result column="customer_no" jdbcType="VARCHAR" property="customerNo"/>
+        <result column="event_type" jdbcType="VARCHAR" property="eventType"/>
+        <result column="event_time" jdbcType="VARCHAR" property="eventTime"/>
+        <result column="event_json" jdbcType="VARCHAR" property="eventJson"/>
+        <result column="result_json" jdbcType="VARCHAR" property="resultJson"/>
+        <result column="execute_status" jdbcType="VARCHAR" property="executeStatus"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`
+        ,`event_id`,`uid`,`customer_no`,`event_type`,`event_json`,`event_time`,`result_json`,`execute_status`,`created_by`,`updated_by`,`created_at`,`updated_at`
+    </sql>
+
+</mapper>

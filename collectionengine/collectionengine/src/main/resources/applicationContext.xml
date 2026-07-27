@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+      http://www.caijiajia.cn/schema/cjjrabbit
+      http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+      http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+    <bean id="bizTriggerMqQueue" class="java.lang.String">
+        <constructor-arg value="${spring.application.name}.queue.bizTriggerMqGeneralMsg"/>
+    </bean>
+
+    <!-- 生产者-->
+    <rabbit:fanout-exchange name="campaigntag.exchange.refine"/>
+    <rabbit:fanout-exchange name="${spring.application.name}.exchange.bizTriggerMqDelayFactory"/>
+
+    <!-- 消费者-->
+    <cjjrabbit:queue name="${spring.application.name}.queue.bizTriggerMqDelayFactory"/>
+    <cjjrabbit:queue name="${spring.application.name}.queue.bizTriggerMqGeneralMsg"/>
+
+    <rabbit:fanout-exchange name="${spring.application.name}.exchange.bizTriggerMqDelayFactory">
+        <rabbit:bindings>
+            <rabbit:binding queue="${spring.application.name}.queue.bizTriggerMqDelayFactory"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" max-concurrency="50"
+                                  prefetch="5" message-converter="jsonConverter">
+        <cjjrabbit:listener ref="bizTriggerMqConsumer" queues="${spring.application.name}.queue.bizTriggerMqDelayFactory" method="receiveDelayFactoryMsg"/>
+        <cjjrabbit:listener ref="bizTriggerMqTransformListener" queues="${spring.application.name}.queue.bizTriggerMqGeneralMsg" method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!-- 执行或重试线程池 bizflow根据自己实际业务数量灵活配置-->
+    <bean id="bizflowThreadPoolExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="20"/>
+        <property name="maxPoolSize" value="200"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+    </bean>
+    <!-- 防并发redis配置 -->
+    <bean id="redisClientWrapper" class="cn.caijiajia.risktool.cache.RedisClientWrapper">
+        <property name="redisClient" ref="collectionengine"/>
+    </bean>
+
+
+    <rabbit:fanout-exchange name="amque.exchange.overdueAppEvent" />
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="collectionengine.queue.userLogin"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="userloan.exchange.saveSplitDeviceInfoS3">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectionengine.queue.userLogin"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="userLoginConsumer" queues="collectionengine.queue.userLogin"
+                            method="receiveUserLoginMsg"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="collectionengine.queue.caseStop"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="ares.exchange.caseStop">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectionengine.queue.caseStop"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="3"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="caseStopConsumer" queues="collectionengine.queue.caseStop"
+                            method="consumer"/>
+    </cjjrabbit:listener-container>
+
+    <!--event3.0 -->
+    <cjjrabbit:queue name="${biz.event.quene}"/>
+    <cjjrabbit:queue name="collectionengine.queue.eventOutput"/>
+    <rabbit:topic-exchange name="eventcenter.exchange.output">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectionengine.queue.eventOutput" pattern="${spring.application.name}.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" max-concurrency="50"
+                                  prefetch="5" message-converter="jsonConverter">
+        <cjjrabbit:listener ref="eventConsumer" queues="${biz.event.quene}" method="onMessage"/>
+        <cjjrabbit:listener ref="newEventConsumer" queues="collectionengine.queue.eventOutput" method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="collectionengine.queue.workPhoneSendMsg"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectionengine.exchange.workPhoneSendMsg">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectionengine.queue.workPhoneSendMsg"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="3"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workPhoneSendMsgConsumer" queues="collectionengine.queue.workPhoneSendMsg"
+                            method="consumer"/>
+    </cjjrabbit:listener-container>
+</beans>

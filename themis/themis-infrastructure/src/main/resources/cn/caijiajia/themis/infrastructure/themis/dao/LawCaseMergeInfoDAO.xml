@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.themis.infrastructure.themis.dao.LawCaseMergeInfoDAO">
+  <resultMap id="MergeResultMap" type="cn.caijiajia.themis.infrastructure.themis.pojo.LawCaseMergeInfo">
+    <result column="batch_no" jdbcType="VARCHAR" property="batchNo" />
+    <result column="company_code" jdbcType="VARCHAR" property="companyCode" />
+    <result column="company_short_name" jdbcType="VARCHAR" property="companyShortName" />
+    <result column="order_no" jdbcType="VARCHAR" property="orderNo" />
+    <result column="uid" jdbcType="VARCHAR" property="uid" />
+    <result column="case_status" jdbcType="VARCHAR" property="caseStatus" />
+    <result column="case_progress" jdbcType="VARCHAR" property="caseProgress" />
+    <result column="entrust_end_date" jdbcType="DATE" property="entrustEndDate" />
+    <result column="sub_mai" jdbcType="VARCHAR" property="subMai" />
+    <result column="gua_cmp" jdbcType="VARCHAR" property="guaCmp" />
+    <result column="cus_nam" jdbcType="VARCHAR" property="cusNam" />
+    <result column="reg_mob" jdbcType="VARCHAR" property="regMob" />
+    <result column="stg_num" jdbcType="INTEGER" property="stgNum" />
+    <result column="ovd_day" jdbcType="INTEGER" property="ovdDay" />
+    <result column="bnk_nam" jdbcType="VARCHAR" property="bnkNam" />
+    <result column="pay_off_cnt" jdbcType="INTEGER" property="payOffCnt" />
+    <result column="fst_its_dte" jdbcType="TIMESTAMP" property="fstItsDte" />
+    <result column="prc_amt" jdbcType="DECIMAL" property="prcAmt" />
+    <result column="lft_rep_prc" jdbcType="DECIMAL" property="lftRepPrc" />
+    <result column="lft_rep_lat_fee" jdbcType="DECIMAL" property="lftRepLatFee" />
+    <result column="lft_rep_its" jdbcType="DECIMAL" property="lftRepIts" />
+    <result column="lft_rep_int" jdbcType="DECIMAL" property="lftRepInt" />
+    <result column="lft_rep_gua_fee" jdbcType="DECIMAL" property="lftRepGuaFee" />
+    <result column="fnd_ord_no" jdbcType="VARCHAR" property="fndOrdNo" />
+    <result column="loan_channel" jdbcType="VARCHAR" property="loanChannel" />
+    <result column="repayment" jdbcType="VARCHAR" property="repayment" />
+    <result column="fst_ovd_dte" jdbcType="TIMESTAMP" property="fstOvdDte" />
+    <result column="lst_rep_tim" jdbcType="TIMESTAMP" property="lstRepTim" />
+    <result column="rep_bnk_dte" jdbcType="TIMESTAMP" property="repBnkDte" />
+    <result column="sex_typ" jdbcType="VARCHAR" property="sexTyp" />
+    <result column="idt_no" jdbcType="VARCHAR" property="idtNo" />
+    <result column="idt_adr" jdbcType="VARCHAR" property="idtAdr" />
+    <result column="min_zu" jdbcType="VARCHAR" property="minZu" />
+    <result column="crd_no" jdbcType="VARCHAR" property="crdNo" />
+    <result column="crd_bnk_nam" jdbcType="VARCHAR" property="crdBnkNam" />
+    <result column="yer_fee_rat" jdbcType="DECIMAL" property="yerFeeRat" />
+    <result column="act_amt" jdbcType="DECIMAL" property="actAmt" />
+    <result column="bnk_cod" jdbcType="VARCHAR" property="bnkCod" />
+  </resultMap>
+
+  <select id="selectByBatchNoAndCaseStatusAndTagStatus" resultMap="MergeResultMap">
+    select
+    `batch_no`, `company_code`, `company_short_name`, lci.`order_no` as `order_no`, `uid`, `case_status`,
+    `case_progress`, `entrust_end_date`, `sub_mai`, `gua_cmp`, `cus_nam`, `reg_mob`,
+    `stg_num`, `ovd_day`, `bnk_nam`, `pay_off_cnt`, `fst_its_dte`, `prc_amt`, `lft_rep_prc`,
+    `lft_rep_lat_fee`, `lft_rep_its`, `lft_rep_int`, `lft_rep_gua_fee`, `fnd_ord_no`, `loan_channel`, `repayment`, `fst_ovd_dte`, `lst_rep_tim`,
+    `rep_bnk_dte`, `sex_typ`, `idt_no`, `idt_adr`, `min_zu`, `crd_no`, `crd_bnk_nam`,
+    `yer_fee_rat`, `act_amt`,`bnk_cod`
+    from law_case_info lci
+    inner join law_case_extra_info lcei
+    on lci.order_no =lcei.order_no
+    where lci.batch_no =#{batchNo,jdbcType=VARCHAR}
+          and lci.case_status in
+          <foreach collection="caseStatusList" item="caseStatus" separator="," open="(" close=")">
+            #{caseStatus,jdbcType=VARCHAR}
+          </foreach>
+          and lci.tag_status = #{tagStatus,jdbcType=VARCHAR}
+  </select>
+
+    <select id="selectLawCaseInfoMergeByOrderNo" resultMap="MergeResultMap">
+      select
+      `batch_no`, `company_code`, `company_short_name`, lci.`order_no` as `order_no`, `uid`, `case_status`,
+      `case_progress`, `entrust_end_date`, `sub_mai`, `gua_cmp`, `cus_nam`, `reg_mob`,
+      `stg_num`, `ovd_day`, `bnk_nam`, `pay_off_cnt`, `fst_its_dte`, `prc_amt`, `lft_rep_prc`,
+      `lft_rep_lat_fee`, `lft_rep_its`, `lft_rep_int`, `lft_rep_gua_fee`, `fnd_ord_no`, `loan_channel`, `repayment`, `fst_ovd_dte`, `lst_rep_tim`,
+      `rep_bnk_dte`, `sex_typ`, `idt_no`, `idt_adr`, `min_zu`, `crd_no`, `crd_bnk_nam`,
+      `yer_fee_rat`,  `act_amt`,`bnk_cod`
+      from law_case_info lci
+      inner join law_case_extra_info lcei
+      on lci.order_no =lcei.order_no
+      where lci.order_no=#{orderNo,jdbcType=VARCHAR}
+      limit 1
+    </select>
+
+</mapper>

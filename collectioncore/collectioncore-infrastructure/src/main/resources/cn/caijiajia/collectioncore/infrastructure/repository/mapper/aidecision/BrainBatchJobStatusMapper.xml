@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.BrainBatchJobStatusMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.BrainBatchJobStatus">
+        <id column="id" property="id"/>
+        <result column="job_type" property="jobType"/>
+        <result column="status" property="status"/>
+        <result column="batch_no" property="batchNo"/>
+        <result column="job_date" property="jobDate"/>
+        <result column="node_type" property="nodeType"/>
+        <result column="sharding_total" property="shardingTotal"/>
+        <result column="sharding_item" property="shardingItem"/>
+        <result column="total" property="total"/>
+        <result column="succ_total" property="succTotal"/>
+        <result column="failed_total" property="failedTotal"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, job_type, status, batch_no, job_date, node_type, sharding_total, sharding_item, total, succ_total,
+        failed_total, created_at, updated_at
+    </sql>
+
+    <select id="selectByJobTypeAndBatchNoAndJobDate" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM brain_batch_job_status
+        WHERE job_type = #{jobType}
+          AND batch_no = #{batchNo}
+          AND job_date = #{jobDate}
+          AND node_type = 'PARENT'
+          AND sharding_item = -1
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectParentsByJobTypeAndBatchNoAndJobDate" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM brain_batch_job_status
+        WHERE job_type = #{jobType}
+          AND batch_no = #{batchNo}
+          AND job_date = #{jobDate}
+          AND node_type = 'PARENT'
+          AND sharding_item = -1
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectByJobTypeAndBatchNoAndJobDateAndShard" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM brain_batch_job_status
+        WHERE job_type = #{jobType}
+          AND batch_no = #{batchNo}
+          AND job_date = #{jobDate}
+          AND sharding_total = #{shardingTotal}
+          AND sharding_item = #{shardingItem}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectChildrenByJobTypeAndBatchNoAndJobDate" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM brain_batch_job_status
+        WHERE job_type = #{jobType}
+          AND batch_no = #{batchNo}
+          AND job_date = #{jobDate}
+          AND sharding_total = #{shardingTotal}
+          AND node_type = #{nodeType}
+        ORDER BY sharding_item ASC
+    </select>
+
+    <insert id="insertJobStatus" parameterType="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.BrainBatchJobStatus">
+        INSERT INTO brain_batch_job_status (job_type, status, batch_no, job_date, node_type, sharding_total,
+                                            sharding_item, total, succ_total, failed_total, created_at, updated_at)
+        VALUES (#{jobType}, #{status}, #{batchNo}, #{jobDate}, #{nodeType}, #{shardingTotal}, #{shardingItem},
+                #{total}, #{succTotal}, #{failedTotal}, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE updated_at = NOW()
+    </insert>
+
+    <update id="updateStatusById">
+        UPDATE brain_batch_job_status
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatisticsById">
+        UPDATE brain_batch_job_status
+        SET total = #{total},
+            succ_total = #{succTotal},
+            failed_total = #{failedTotal},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

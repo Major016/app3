@@ -1,0 +1,109 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-电子律师函
+name: 电子律师函
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 电子律师函Tab，分页展示案件关联的电子律师函列表，支持点击查看律师函模板图片
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 电子律师函
+  component: src/pages/collection-workbench/case-info-module/lawyer-letter-tab.vue
+  route: /collection-workbench
+  type: tab
+  trigger: null
+  area_id: 261
+props:
+- name: readInfo
+  type: Object
+  description: 只读信息，含 caseNumber
+  required: false
+  source: L1 催收工作台 - case-info-module
+entry_apis:
+- name: 查询电子律师函列表
+  trigger: created → refresh()
+  method: GET
+  protocol: http
+  url: /api/caseOperatorPageController/lawyerLetterList
+  service: CaseInfoSpaceService.lawyerLetterList
+  request_params:
+    caseNumber: route.params.id || readInfo.caseNumber
+    page: page - 1
+    size: size
+  response_use: 渲染电子律师函表格 letterList 及分页 total
+layout_tree:
+- type: data_view
+  name: letterList
+  pagination: true
+  columns:
+  - prop: lawyerLetterSerial
+    label: 电子律师函流水号
+  - prop: sendMsgTime
+    label: 电子律师函发送短信时间
+  - prop: openLawyerLetterFirstTime
+    label: 首次查阅时间
+  row_actions:
+  - name: 查看模版
+    trigger: click → changeModal(url) → dialog.visible = true
+    show_condition: '!row.showmodal'
+    apis: []
+  - name: 下载模版link
+    trigger: click → <a> tag with href=row.lawyerLetterDownloadUrl
+    show_condition: row.showmodal
+    apis: []
+- type: dialog
+  code: dlg_lawyerLetterImage
+  title: ''
+  trigger: click → changeModal() → visible = true
+  width: 870px
+  children:
+  - type: image
+    src: 'imgUrl (hardcoded: lawyers_letter.jpg)'
+auth_system:
+  description: 无显式权限校验，通过顶部 oncopy 事件控制复制行为(依赖 userData.isOpenPaste)
+  permission_variable_descriptions:
+    isOpenPaste: 是否允许粘贴/复制
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic: null
+store_interactions:
+  state:
+  - module: ''
+    key: userData
+    description: 用户数据(含 isOpenPaste 控制复制)
+watchers: []
+emit_events: []
+test_points:
+- point: 正常查询-电子律师函列表加载
+  description: 页面加载时created钩子调用refresh获取律师函列表
+  preconditions:
+  - field: $route.params.id
+    description: 有效案件号
+  input: 页面加载完成
+  expected: letterList表格渲染律师函数据，分页组件可见
+- point: 查看模版-弹窗展示
+  description: 点击"查看模版"按钮打开弹窗展示律师函图片
+  preconditions:
+  - field: letterList
+    description: 至少有一条律师函记录且 showmodal=false
+  input: 点击"查看模版"按钮
+  expected: dlg_lawyerLetterImage弹窗打开，展示律师函jpg图片
+- point: 分页切换
+  description: 切换分页大小或页码时重新请求数据
+  preconditions:
+  - field: total
+    description: 大于当前pageSize，如30条
+  input: 点击下一页
+  expected: pageIndexChange触发refresh重新加载数据
+- point: 复制控制-禁止复制
+  description: isOpenPaste=false时禁止在tab区域复制
+  preconditions:
+  - field: userData.isOpenPaste
+    description: 为false
+  input: 在tab区域执行复制操作
+  expected: oncopy事件阻止复制并提示"禁止复制！"

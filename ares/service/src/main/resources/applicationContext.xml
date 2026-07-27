@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.caijiajia.cn/schema/cjjrabbit
+        http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+        http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.queue.repayResult"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="repayengine.exchange.repayResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.repayResult"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="repayResultListener" queues="ares.queue.repayResult"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <cjjrabbit:queue name="ares.queue.workPhone.callRecord.result"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.callRecord.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.workPhone.callRecord.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workPhoneConsumer" queues="ares.queue.workPhone.callRecord.result"
+                            method="receiveCallRecordResultMsg"/>
+    </cjjrabbit:listener-container>
+
+
+    <!--定义 exchange 并且绑定 queue-->
+    <cjjrabbit:queue name="ares.queue.predict.call.push.result"/>
+    <rabbit:fanout-exchange name="collectioncore.exchange.predict.call.push.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.predict.call.push.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="predictCallConsumer" queues="ares.queue.predict.call.push.result"
+                            method="receivePredictCallResultMsg"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.queue.appLogin"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="amque.exchange.overdueAppEvent">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.appLogin"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="appLoginListener" queues="ares.queue.appLogin"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.queue.collectioncoreSmsResult"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.msgRecord.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.collectioncoreSmsResult"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workPhoneSmsListener" queues="ares.queue.collectioncoreSmsResult"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.queue.workcallin"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.callRecord.callin">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.workcallin"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workCallInConsumer" queues="ares.queue.workcallin"
+                            method="callIn"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.queue.workphone.ossurl"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.xunhuan.push.audio.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.workphone.ossurl"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workPhoneConsumer" queues="ares.queue.workphone.ossurl"
+                            method="updateCallRecordOssUrl"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.queue.customerLogin"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="dataanalysis.exchange.loginEvent">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.customerLogin"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="customerLoginListener" queues="ares.queue.customerLogin"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.light.asset"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="loanproduct.exchange.lendSuccessMsg">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.light.asset"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="lightAssetListener" queues="ares.light.asset"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.shutdownOrRestart.result"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.shutdownOrRestart.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.shutdownOrRestart.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workPhoneShutDownOrRestartResultListener" queues="ares.shutdownOrRestart.result"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.commonSupplement.submit"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="hbapplycollector.exchange.commonSupplement.submit">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.commonSupplement.submit"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="supplementSendListener" queues="ares.commonSupplement.submit"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+    <!-- 客服进线小结 -->
+    <!--定义 queue-->
+    <cjjrabbit:queue name="ares.customer.inbound"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="customersystem.exchange.sendSessionInfo">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.customer.inbound"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="customerInboundListener" queues="ares.customer.inbound"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+    <!-- 客服进线小结 -->
+
+    <rabbit:fanout-exchange name="ares.exchange.caseStop"/>
+
+    <rabbit:fanout-exchange name="ares.exchange.strategyDeduct"/>
+
+    <rabbit:fanout-exchange name="ares.exchange.supplement.send"/>
+
+    <!--定义 发送催记 exchange-->
+    <rabbit:fanout-exchange name="ares.exchange.followUpRecord"/>
+
+    <!--duyan话务回调-->
+    <cjjrabbit:queue name="ares.queue.duyan.calldata.callback"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="callinfrastructure.exchange.duyan.calldata.callback">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.duyan.calldata.callback"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="duyanCallDataListener" queues="ares.queue.duyan.calldata.callback"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+
+    <!--duyan录音地址-->
+    <cjjrabbit:queue name="ares.queue.duyan.oss.url"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="callinfrastructure.exchange.shuhe.oss.url">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.duyan.oss.url"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="duyanOssUrlListener" queues="ares.queue.duyan.oss.url"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--AI消息 -->
+    <cjjrabbit:queue name="ares.queue.collectioncore.ai.result"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.ai.callback.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.collectioncore.ai.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="matchPhoneCodeListener" queues="ares.queue.collectioncore.ai.result"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+    <!--老AI消息 -->
+    <cjjrabbit:queue name="ares.queue.collection.ai.result"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collection.exchange.ai.callback.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.collection.ai.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="matchPhoneCodeListener" queues="ares.queue.collection.ai.result"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+
+
+    <!--AI辅助人工提醒 -->
+    <cjjrabbit:queue name="ares.queue.callinfrastructure.ai.notice"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="callinfrastructure.exchange.to.manual.remind.msg">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.callinfrastructure.ai.notice"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="aiAssistNoticeListener" queues="ares.queue.callinfrastructure.ai.notice"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+    <!--AI辅助任务提醒 -->
+    <cjjrabbit:queue name="ares.queue.aresplus.ai.notice"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="aresplus.exchange.ares.notice">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.aresplus.ai.notice"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="aiAssistNoticeListener" queues="ares.queue.aresplus.ai.notice"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+
+    <!--ares发送消息 -->
+    <cjjrabbit:queue name="ares.queue.send.msg.notice"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="ares.exchange.send.msg.notice">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.send.msg.notice"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="sendMsgNoticeListener" queues="ares.queue.send.msg.notice"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--collection发送消息 -->
+    <cjjrabbit:queue name="ares.queue.firstDownloadELawyerLetter"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collection.exchange.firstDownloadELawyerLetter">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.firstDownloadELawyerLetter"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!--collectioncore云短信回执 -->
+    <cjjrabbit:queue name="ares.queue.workphone.shortMsg.receipt"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:topic-exchange name="collectioncore.exchange.workphone.shortMsg.receipt">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.workphone.shortMsg.receipt" pattern="DH.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+
+    <!--collection短信回复消息 -->
+    <cjjrabbit:queue name="ares.queue.workphone.shortMsg.reply"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:topic-exchange name="collectioncore.exchange.workphone.shortMsg.reply">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.workphone.shortMsg.reply" pattern="DH.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- themis调解案件查询消息 -->
+    <cjjrabbit:queue name="ares.queue.med.case.search"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="themis.med.case.search.exchange">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.med.case.search"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- 呼叫中心话务数据回调 -->
+    <cjjrabbit:queue name="ares.queue.callCenter.call.callback"/>
+    <rabbit:topic-exchange name="callcentercdrserver.exchange.call.record.info">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.callCenter.call.callback" pattern="DH"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <!--呼叫中心录音数据回调 -->
+    <cjjrabbit:queue name="ares.queue.callCenter.audio.callback"/>
+    <rabbit:topic-exchange name="callcentercdrserver.exchange.audio.record.info">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.callCenter.audio.callback" pattern="DH"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+
+    <!-- ai小结完成 -->
+    <cjjrabbit:queue name="ares.queue.ai.summary.completed"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="aresjob.exchange.ai.summary.completed">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.queue.ai.summary.completed"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <!-- 案件停催 -->
+  <cjjrabbit:queue name="ares.queue.case.stop.approval.result"/>
+    <rabbit:topic-exchange name="aresplus.exchange.approvalResult">
+        <rabbit:bindings>
+          <rabbit:binding queue="ares.queue.case.stop.approval.result" pattern="CASE_STOP.#"/>
+          <rabbit:binding queue="ares.queue.case.stop.approval.result" pattern="CASE_MEDIATE.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="firstDownloadELawyerLetterListener" queues="ares.queue.firstDownloadELawyerLetter"
+                            method="onMessage"/>
+
+        <cjjrabbit:listener ref="workPhoneShortMsgReceiptListener" queues="ares.queue.workphone.shortMsg.receipt"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="workPhoneShortMsgReplyListener" queues="ares.queue.workphone.shortMsg.reply"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="medCaseSearchListener" queues="ares.queue.med.case.search"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="heccCallCenterConsumer" queues="ares.queue.callCenter.call.callback" method="receiveCallCallback"/>
+        <cjjrabbit:listener ref="heccCallCenterConsumer" queues="ares.queue.callCenter.audio.callback" method="receiveAudioCallback"/>
+
+        <cjjrabbit:listener ref="aiSummaryConsumer" queues="ares.queue.ai.summary.completed" method="onMessage"/>
+
+        <cjjrabbit:listener ref="aresPlusApprovalConsumer" queues="ares.queue.case.stop.approval.result"
+                            method="caseStopAfterApprove"/>
+
+    </cjjrabbit:listener-container>
+
+    <!-- aresjob job执行交换机 -->
+    <rabbit:fanout-exchange name="aresjob.exchange.job.execute"/>
+
+    <rabbit:fanout-exchange name="aresjob.exchange.ai.summary.completed"/>
+
+
+</beans>

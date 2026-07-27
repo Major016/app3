@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowInstanceMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowInstance">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="instance_id" property="instanceId" />
+        <result column="session_id" property="sessionId" />
+        <result column="related_instance_id" property="relatedInstanceId" />
+        <result column="flow_code" property="flowCode" />
+        <result column="flow_name" property="flowName" />
+        <result column="flow_version" property="flowVersion" />
+        <result column="flow_level" property="flowLevel" />
+        <result column="uid" property="uid" />
+        <result column="instance_status" property="instanceStatus" />
+        <result column="current_node_instance_id" property="currentNodeInstanceId" />
+        <result column="log_seq_no" property="logSeqNo" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="end_reason" property="endReason" />
+        <result column="error_type" property="errorType" />
+        <result column="finish_extra" property="finishExtra" />
+        <result column="transfer_reason" property="transferReason" />
+        <result column="escalate_target" property="escalateTarget" />
+        <result column="escalate_reason" property="escalateReason" />
+        <result column="instance_type" property="instanceType" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, instance_id, session_id, related_instance_id, flow_code, flow_name,
+        flow_version, flow_level, uid, instance_status, current_node_instance_id, log_seq_no, start_time,
+        end_time, end_reason, error_type, finish_extra, transfer_reason, escalate_target,
+        escalate_reason, instance_type,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <update id="updateStatusByInstanceId">
+        UPDATE flow_instance
+        SET instance_status = #{instanceStatus},
+            current_node_instance_id = COALESCE(#{currentNodeInstanceId}, current_node_instance_id),
+            log_seq_no = COALESCE(#{logSeqNo}, log_seq_no),
+            end_reason = #{endReason},
+            end_time = #{endTime},
+            error_type = COALESCE(#{finishResult.errorType.code}, ''),
+            finish_extra = COALESCE(#{finishResult.finishExtra}, '{}'),
+            transfer_reason = COALESCE(#{finishResult.transferReason}, ''),
+            escalate_target = COALESCE(#{finishResult.escalateTarget}, ''),
+            escalate_reason = COALESCE(#{finishResult.escalateReason}, ''),
+            updated_at = NOW()
+        WHERE instance_id = #{instanceId}
+    </update>
+
+    <update id="updateExecutionProgress">
+        UPDATE flow_instance
+        SET instance_status = #{instanceStatus},
+            current_node_instance_id = COALESCE(#{currentNodeInstanceId}, current_node_instance_id),
+            log_seq_no = COALESCE(#{logSeqNo}, log_seq_no),
+            updated_at = NOW()
+        WHERE instance_id = #{instanceId}
+    </update>
+
+    <select id="selectByInstanceId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_instance
+        WHERE instance_id = #{instanceId}
+    </select>
+
+</mapper>

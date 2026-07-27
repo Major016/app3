@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcPersonalContactExtMapper" >
+  <insert id="insertBatch">
+    INSERT INTO plc_personal_contact
+    (sync_flag, cont_name, pause_phone, pause_phone_date, pause_phone_due_date, pause_sms, pause_sms_date,
+    pause_sms_due_date, case_number, phone_type, customer_name, cont_value, social_relation,
+    contact_relation, batch_no, type, lately_contact_time, lately_answer_time, phone_code,
+    operator_id, operator_real_name, relation_score, relation_loan_stt, relation_type,source, source_scene,
+    contact_service_id, phn_system_phone_type)
+    VALUES
+    <foreach collection="list" close="" index="index" item="item" open="" separator=",">
+      (#{item.syncFlag},#{item.contName},#{item.pausePhone},#{item.pausePhoneDate},#{item.pausePhoneDueDate},#{item.pauseSms},
+      #{item.pauseSmsDate},#{item.pauseSmsDueDate},#{item.caseNumber},
+      #{item.phoneType},#{item.customerName},#{item.contValue},#{item.socialRelation},#{item.contactRelation},#{item.batchNo},
+      #{item.type},#{item.latelyContactTime},#{item.latelyAnswerTime},
+      #{item.phoneCode},#{item.operatorId},#{item.operatorRealName},#{item.relationScore},
+      #{item.relationLoanStt},#{item.relationType},#{item.source},#{item.sourceScene},#{item.contactServiceId},#{item.phnSystemPhoneType})
+    </foreach>
+  </insert>
+
+  <update id="updateBatch" >
+    <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+      update plc_personal_contact
+      <set>
+        sync_flag=#{item.syncFlag},cont_name=#{item.contName},pause_phone=#{item.pausePhone},pause_phone_date=#{item.pausePhoneDate},
+        pause_phone_due_date=#{item.pausePhoneDueDate},pause_sms=#{item.pauseSms},pause_sms_date=#{item.pauseSmsDate},pause_sms_due_date=#{item.pauseSmsDueDate},
+        case_number=#{item.caseNumber},phone_type=#{item.phoneType},customer_name=#{item.customerName},cont_value=#{item.contValue},
+        social_relation=#{item.socialRelation},contact_relation=#{item.contactRelation},batch_no=#{item.batchNo},
+        type=#{item.type},lately_contact_time=#{item.latelyContactTime},lately_answer_time=#{item.latelyAnswerTime},
+        phone_code=#{item.phoneCode},operator_id=#{item.operatorId},operator_real_name=#{item.operatorRealName},
+        relation_score=#{item.relationScore}, relation_loan_stt=#{item.relationLoanStt},relation_type=#{item.relationType},
+        source=#{item.source},source_scene=#{item.sourceScene},contact_service_id=#{item.contactServiceId},phn_system_phone_type=#{item.phnSystemPhoneType}
+      </set>
+      where id=#{item.id}
+    </foreach>
+  </update>
+</mapper>

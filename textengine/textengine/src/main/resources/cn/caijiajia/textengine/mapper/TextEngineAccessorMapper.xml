@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.repository.mapper.TextEngineAccessorMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.repository.pojo.TextEngineAccessor">
+        <id column="id" property="id" />
+        <result column="accessor_code" property="accessorCode" />
+        <result column="accessor_name" property="accessorName" />
+        <result column="api_key" property="apiKey" />
+        <result column="status" property="status" />
+        <result column="remark" property="remark" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, accessor_code, accessor_name, api_key, status, remark, is_deleted, created_by, updated_by, created_at, updated_at
+    </sql>
+
+</mapper>

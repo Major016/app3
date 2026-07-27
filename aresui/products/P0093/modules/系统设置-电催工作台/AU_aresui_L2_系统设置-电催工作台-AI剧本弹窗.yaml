@@ -1,0 +1,120 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-AI剧本弹窗
+name: AI剧本弹窗
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue2+ElementUI+TypeScript
+desc: 电催工作台 — AI剧本弹窗，展示拨打目标、沟通身份及AI话术思路，支持展开/收起话术详情
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: ''
+  name: AI剧本弹窗
+  component: AiPlayModal
+  route: collection-workbench
+  type: dialog
+  trigger: null
+  area_id: '625'
+props:
+- name: uid
+  type: String
+  required: false
+  description: 用户UID，用于查询AI剧本
+- name: caseNumber
+  type: String
+  required: false
+  description: 客户号，用于埋点追踪
+entry_apis:
+- url: api/aiScript/query/list
+  method: POST
+  name: ''
+  description: AI剧本列表查询 — script截断30字符
+- url: api/aiScript/query/detail
+  method: POST
+  name: ''
+  description: AI剧本详情查询 — 展开时获取完整话术内容
+layout_tree:
+- type: el-dialog
+  area_id: '625'
+  data-area-attach-value: caseNumber
+  children:
+  - type: el-row
+    children:
+    - type: el-col
+      children:
+      - type: span
+        class: title-blue-bold
+        text: 拨打目标
+    - type: el-col
+      children:
+      - type: span
+        bind: scriptListObj.target
+    - type: el-col
+      children:
+      - type: span
+        class: title-blue-bold
+        text: 沟通身份
+    - type: el-col
+      children:
+      - type: span
+        bind: scriptListObj.character
+  - type: divider
+    class: dashed-divider
+  - type: loop
+    bind: scriptListObj.pressurePoints
+    itemKey: index
+    children:
+    - type: el-row
+      children:
+      - type: span
+        class: title-blue-bold
+        format: 思路{index+1}
+      - type: span
+        bind: item.point
+    - type: loop
+      bind: item.scriptSummary
+      itemKey: idx
+      children:
+      - type: el-row
+        children:
+        - type: span
+          class: title-blue-bold
+          text: 话术
+        - type: span
+          bind: 'expandedItems.includes(index) ? script.allDesc : script.shortDesc'
+    - type: el-row
+      condition: hasEllipsis(item.scriptSummary)
+      children:
+      - type: a
+        class: expand-link
+        event: toggleExpand(index, item.point)
+        label: 展开所有话术内容/收起所有话术内容
+auth_system:
+  description: 弹窗 area_id=625，关闭按钮 area_id=626 通过 $$TraceSdk.trace 埋点
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+- 弹窗打开时（aiPlayModalVisible=true）自动调用列表接口获取剧本
+- 首次加载 script 截断30字符（shortDesc），展开时调用详情接口获取完整内容（allDesc）
+- 详情接口返回空时自动重新调用列表接口（"剧本已更新，自动刷新"）
+- uid 变化时如果弹窗处于打开状态则自动刷新数据
+- el-dialog 设置了 modal=false，pointer-events 控制交互穿透
+store_interactions:
+  state: []
+  mutations: []
+  actions: []
+watchers:
+- name: aiPlayModalVisible
+  description: 打开时调用 getList 加载剧本；关闭时清空 expandedItems/scriptListObj/loading
+- name: uid
+  description: uid 变化且弹窗可见时，自动刷新剧本列表
+emit_events: []
+test_points:
+- 打开AI剧本弹窗时是否正确调用 query/list 接口加载剧本列表（拨打目标/沟通身份/思路/截断话术）
+- 点击展开按钮后是否正确调用 query/detail 接口获取完整话术并展示
+- uid 发生变化时（切换案件）弹窗内容是否自动刷新
+- 详情接口返回空脚本时是否正确提示"剧本已更新"并重新加载列表

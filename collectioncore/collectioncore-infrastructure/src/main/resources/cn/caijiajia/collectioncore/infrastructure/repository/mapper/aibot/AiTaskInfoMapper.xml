@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiTaskInfoMapper">
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiTaskInfo">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="business_type" jdbcType="VARCHAR" property="businessType"/>
+        <result column="task_no" jdbcType="VARCHAR" property="taskNo"/>
+        <result column="task_name" jdbcType="VARCHAR" property="taskName"/>
+        <result column="scene" jdbcType="INTEGER" property="scene"/>
+        <result column="executor_type" jdbcType="INTEGER" property="executorType"/>
+        <result column="start_time" jdbcType="TIMESTAMP" property="startTime"/>
+        <result column="end_time" jdbcType="TIMESTAMP" property="endTime"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="task_service_provider" jdbcType="VARCHAR" property="taskServiceProvider"/>
+        <result column="is_deleted" jdbcType="INTEGER" property="isDeleted"/>
+        <result column="test_flag" jdbcType="INTEGER" property="testFlag"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_by_name" jdbcType="VARCHAR" property="createdByName"/>
+        <result column="updated_by_name" jdbcType="VARCHAR" property="updatedByName"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`tenant`,`business_type`,`task_no`,`task_name`,`scene`,`executor_type`,`start_time`,`end_time`,`status`,`task_service_provider`,`is_deleted`,`test_flag`,`created_by`,`updated_by`,`created_by_name`,`updated_by_name`,`created_at`,`updated_at`
+    </sql>
+
+    <select id="queryAiTaskManageInfoByCondition" resultMap="ResultMap">
+        select
+        <include refid="Base_Columns"/>
+        from `ai_task_info`
+        WHERE status = 2
+        AND start_time <![CDATA[ <= ]]> #{todayZero}
+        AND end_time <![CDATA[ >= ]]> #{todayLast}
+        AND (test_flag IS NULL OR test_flag != 1)
+        ORDER BY id ASC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+
+
+    <select id="queryAiTaskManagerByCondition" resultType="cn.caijiajia.collectioncore.common.resp.deepspeaker.AiTaskManageListResp">
+        SELECT
+        ater.execute_code AS aiRobotId,
+        arbi.name AS aiRobotName,
+        atmi.task_name AS taskName,
+        atmi.task_no AS taskNo,
+        atmi.scene AS scene,
+        DATE_FORMAT(atmi.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+        DATE_FORMAT(atmi.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+        atmi.status AS status,
+        atmi.created_by AS createdByUid,
+        atmi.created_by_name AS createdBy,
+        DATE_FORMAT(atmi.start_time, '%Y-%m-%d %H:%i:%s') AS startTime,
+        DATE_FORMAT(atmi.end_time, '%Y-%m-%d %H:%i:%s') AS endTime,
+        atmi.tenant AS tenant
+        FROM `ai_task_info` atmi
+        LEFT JOIN `ai_task_execute_rule` ater ON atmi.task_no = ater.task_no
+        LEFT JOIN `ai_robot_base_info` arbi ON arbi.ai_robot_id = ater.execute_code
+        <where>
+            <!-- 排除测试数据 -->
+            AND (atmi.test_flag IS NULL OR atmi.test_flag != 1)
+            <if test="queryCondition.taskNo != null and queryCondition.taskNo != ''">
+                AND atmi.task_no = #{queryCondition.taskNo}
+            </if>
+            <if test="queryCondition.tenantList != null and queryCondition.tenantList.size() > 0">
+                AND atmi.tenant IN
+                <foreach collection='queryCondition.tenantList' item='tenant' open='(' separator=',' close=')'>
+                    #{tenant}
+                </foreach>
+            </if>
+            <if test="queryCondition.createdBy != null and queryCondition.createdBy != ''">
+                AND atmi.created_by_name = #{queryCondition.createdBy}
+            </if>
+            <!-- 修正1：atimi -> atmi -->
+            <if test="queryCondition.scenes != null and queryCondition.scenes.size() > 0 ">
+                AND atmi.scene IN
+                <foreach collection='queryCondition.scenes' item='scene' open='(' separator=',' close=')'>
+                    #{scene}
+                </foreach>
+            </if>
+            <if test="queryCondition.taskNames != null and queryCondition.taskNames.size() > 0 ">
+                AND atmi.task_name IN
+                <foreach collection='queryCondition.taskNames' item='taskName' open='(' separator=',' close=')'>
+                    #{taskName}
+                </foreach>
+            </if>
+            <if test="queryCondition.statusList != null and queryCondition.statusList.size() > 0 ">
+                AND atmi.status IN
+                <foreach collection='queryCondition.statusList' item='status' open='(' separator=',' close=')'>
+                    #{status}
+                </foreach>
+            </if>
+            <if test="queryCondition.updatedStartTime != null">
+                AND atmi.updated_at <![CDATA[ >= ]]> #{queryCondition.updatedStartTime}
+            </if>
+            <!-- 修正2：startTime -> endTime -->
+            <if test="queryCondition.updatedEndTime != null">
+                AND atmi.updated_at <![CDATA[ <= ]]> #{queryCondition.updatedEndTime}
+            </if>
+            <if test="queryCondition.aiRobotIdList != null and queryCondition.aiRobotIdList.size() > 0">
+                AND ater.execute_code IN
+                <foreach collection='queryCondition.aiRobotIdList' item='aiRobotId' open='(' separator=',' close=')'>
+                    #{aiRobotId}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY atmi.updated_at DESC, atmi.id DESC
+    </select>
+
+
+
+
+    <select id="queryAiTestTaskManagerByCondition" resultType="cn.caijiajia.collectioncore.common.resp.deepspeaker.AiTaskManageListResp">
+        SELECT
+        ater.execute_code AS aiRobotId,
+        arbi.name AS aiRobotName,
+        atmi.task_name AS taskName,
+        atmi.task_no AS taskNo,
+        atmi.scene AS scene,
+        DATE_FORMAT(atmi.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+        DATE_FORMAT(atmi.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+        atmi.status AS status,
+        atmi.created_by AS createdByUid,
+        atmi.created_by_name AS createdBy,
+        DATE_FORMAT(atmi.start_time, '%Y-%m-%d %H:%i:%s') AS startTime,
+        DATE_FORMAT(atmi.end_time, '%Y-%m-%d %H:%i:%s') AS endTime,
+        atmi.tenant AS tenant
+        FROM `ai_task_info` atmi
+        LEFT JOIN `ai_task_execute_rule` ater ON atmi.task_no = ater.task_no
+        LEFT JOIN `ai_robot_base_info` arbi ON arbi.ai_robot_id = ater.execute_code
+        <where>
+            <!-- 只要测试数据 -->
+            AND  atmi.test_flag = 1
+            <if test="queryCondition.taskNo != null and queryCondition.taskNo != ''">
+                AND atmi.task_no = #{queryCondition.taskNo}
+            </if>
+            <if test="queryCondition.tenantList != null and queryCondition.tenantList.size() > 0">
+                AND atmi.tenant IN
+                <foreach collection='queryCondition.tenantList' item='tenant' open='(' separator=',' close=')'>
+                    #{tenant}
+                </foreach>
+            </if>
+            <if test="queryCondition.createdBy != null and queryCondition.createdBy != ''">
+                AND atmi.created_by_name = #{queryCondition.createdBy}
+            </if>
+            <!-- 修正1：atimi -> atmi -->
+            <if test="queryCondition.scenes != null and queryCondition.scenes.size() > 0 ">
+                AND atmi.scene IN
+                <foreach collection='queryCondition.scenes' item='scene' open='(' separator=',' close=')'>
+                    #{scene}
+                </foreach>
+            </if>
+            <if test="queryCondition.taskNames != null and queryCondition.taskNames.size() > 0 ">
+                AND atmi.task_name IN
+                <foreach collection='queryCondition.taskNames' item='taskName' open='(' separator=',' close=')'>
+                    #{taskName}
+                </foreach>
+            </if>
+            <if test="queryCondition.statusList != null and queryCondition.statusList.size() > 0 ">
+                AND atmi.status IN
+                <foreach collection='queryCondition.statusList' item='status' open='(' separator=',' close=')'>
+                    #{status}
+                </foreach>
+            </if>
+            <if test="queryCondition.updatedStartTime != null">
+                AND atmi.updated_at <![CDATA[ >= ]]> #{queryCondition.updatedStartTime}
+            </if>
+            <!-- 修正2：startTime -> endTime -->
+            <if test="queryCondition.updatedEndTime != null">
+                AND atmi.updated_at <![CDATA[ <= ]]> #{queryCondition.updatedEndTime}
+            </if>
+            <if test="queryCondition.aiRobotIdList != null and queryCondition.aiRobotIdList.size() > 0">
+                AND ater.execute_code IN
+                <foreach collection='queryCondition.aiRobotIdList' item='aiRobotId' open='(' separator=',' close=')'>
+                    #{aiRobotId}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY atmi.updated_at DESC, atmi.id DESC
+    </select>
+
+
+
+
+
+    <select id="queryPendingTasksToStart" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_info`
+        WHERE status = 1
+        AND start_time <![CDATA[ <= ]]> #{currentTime}
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="queryRunningTasksToEnd" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_info`
+        WHERE status = 2
+        AND end_time <![CDATA[ <= ]]> #{currentTime}
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="querySuspendedTasksToEnd" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_info`
+        WHERE status = 3
+        AND end_time <![CDATA[ <= ]]> #{currentTime}
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="batchUpdateStatus">
+        UPDATE `ai_task_info`
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id IN
+        <foreach collection="taskIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="queryTaskInfosByTenant" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_info`
+        WHERE is_deleted = 0
+        <if test="tenantList != null and tenantList.size() > 0">
+            AND tenant IN
+            <foreach collection="tenantList" item="tenant" open="(" separator="," close=")">
+                #{tenant}
+            </foreach>
+        </if>
+        ORDER BY id ASC
+    </select>
+
+</mapper>

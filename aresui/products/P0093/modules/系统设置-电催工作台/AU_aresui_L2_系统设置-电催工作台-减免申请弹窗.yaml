@@ -1,0 +1,467 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-减免申请弹窗
+name: 系统设置-电催工作台-减免申请弹窗
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 减免申请弹窗，支持普通减免/特殊减免/账损减免三类，含试算与文件上传功能
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 减免申请弹窗
+  component: src/pages/collection-workbench/dialog/derate-apply-modal/index.vue
+  route: /collection-workbench
+  type: dialog
+  trigger: modalVisible = true
+  area_id: 188
+props:
+- name: uid
+  type: String
+  description: 客户uid
+  required: false
+  source: L1 路由参数
+- name: auth
+  type: Object
+  description: 权限对象，含generalDeduction/particularDeduction/badDebtRelief等权限ID
+  required: false
+  source: L1 权限映射
+entry_apis:
+- name: 获取减免分类枚举配置
+  trigger: watch modalVisible=true → changeVisiable() → getOptions()
+  method: GET
+  protocol: http
+  url: /api/reduction/getEnumConfig
+  service: DerateApplyModalService.getEnumConfig
+  request_params:
+    data: '{} - 空对象'
+  response_use: 根据权限过滤后设置optionsInfo减免分类选项列表
+- name: 获取减免额度信息
+  trigger: handleChangeAdjustExceed() | handleChangeAdjustType() → getInfo()
+  method: POST
+  protocol: http
+  url: /api/reduction/getAmount/v2
+  service: DerateApplyModalService.getAmount
+  request_params:
+    uid: string - 客户uid
+    adjustType: string - 减免分类
+    adjustExceed: string - 减免范围
+  response_use: 获取requestSerial后启动轮询
+- name: 查询减免额度结果(轮询)
+  trigger: getInfo()→setInterval→getInfoResult()
+  method: POST
+  protocol: http
+  url: /api/reduction/getAmount/v2/result
+  service: DerateApplyModalService.getAmountResult
+  polling:
+    method: POST
+    url: /api/reduction/getAmount/v2/result
+    interval: 1000ms
+    max_attempts: 120
+  request_params:
+    requestSerial: string - 请求流水号
+  response_use: 更新modalInfo（最高减免金额、客户减免额度等）
+layout_tree:
+- type: dialog
+  code: dlg_derateApply
+  title: 减免申请
+  trigger: modalVisible = true
+  width: 62%
+  entry_apis:
+  - name: 获取减免枚举配置
+    trigger: dialog opened → getOptions()
+    method: GET
+    protocol: http
+    url: /api/reduction/getEnumConfig
+    service: DerateApplyModalService.getEnumConfig
+    response_use: 加载减免分类选项并设置默认分类
+  children:
+  - type: description
+    name: 减免额度信息
+    fields:
+    - label: 最高减免金额
+      name: reductionMaxAmount
+      type: display
+      component: el-descriptions
+    - label: 不可减免原因
+      name: reason
+      type: display
+      component: el-descriptions
+      show_condition: '!modalInfo.reductionMaxAmount && modalInfo.reason'
+    - label: 当月剩余可用减免额度
+      name: userLargestReductionAmount
+      type: display
+      component: el-row
+    - label: 客户最高减免金额
+      name: customerLargestReductionAmount
+      type: display
+      component: el-row
+    - label: 客户姓名
+      name: customerName
+      type: display
+      component: el-row
+    - label: uid
+      name: uid
+      type: display
+      component: el-row
+  - type: form
+    fields:
+    - label: 减免范围
+      name: adjustExceed
+      type: select
+      component: el-select
+      required: true
+      options:
+      - label: 只查询逾期的分期
+        value: O
+      - label: 逾期计划及M0当期
+        value: U
+      - label: 全部
+        value: A
+    - label: 减免分类
+      name: adjustType
+      type: select
+      component: el-select
+      required: true
+      options_source: optionsInfo
+    - label: 减免原因
+      name: adjustReason
+      type: select
+      component: el-select
+      required: true
+      options_source: adjustReasonOp
+    - label: 减免申请金额
+      name: adjustTotalAmount
+      type: input
+      component: el-input
+      required: true
+  - type: button
+    name: 试算
+    trigger: click → handleClickTrial()
+    disabled_condition: canTrial
+    apis:
+    - name: 提交试算
+      method: POST
+      url: /api/reduction/trial/v2
+      service: DerateApplyModalService.trial
+      request_params:
+        uid: string - 客户uid
+        adjustExceed: string - 减免范围
+        adjustType: string - 减免分类
+        adjustTotalAmount: string - 减免申请金额
+        availableAdjustAmount: number - 可用减免额度
+      response_use: 获取requestSerial后轮询试算结果
+    - name: 查询试算结果(轮询)
+      method: POST
+      url: /api/reduction/trial/v2/result
+      service: DerateApplyModalService.trialResult
+      polling:
+        method: POST
+        url: /api/reduction/trial/v2/result
+        interval: 1000ms
+        max_attempts: 120
+      request_params:
+        requestSerial: string - 请求流水号
+      response_use: 更新afterTrialArr试算结果表格数据
+  - type: display
+    name: isRedrawWarning
+    description: 试算后若参数变更则显示"(请重新试算)"提示
+    show_condition: isRedraw === true
+  - type: checkbox
+    name: checked
+    label: 需签署赋强公证
+    show_condition: authControlMethod.isShowJmcheckBoxText
+    disabled_condition: '!isDisabledCheck'
+  - type: form
+    fields:
+    - label: 试算结果
+      name: afterTrialArr
+      type: data_view
+      component: el-table
+      required: true
+      columns:
+      - prop: orderNo
+        label: 订单号
+      - prop: bankName
+        label: 资金方
+      - prop: assetId
+        label: 资金包
+      - prop: orderOverDueStatus
+        label: 逾期状态
+      - prop: totalLeftPrincipal
+        label: 剩余未还本金
+      - prop: feeTotal
+        label: 剩余未还总息费
+      - prop: adjustAmount
+        label: 减免金额
+      - prop: supportNotary
+        label: 是否赋强公证
+        show_condition: isCheckBox && checked
+    - label: 减免说明
+      name: description
+      type: textarea
+      component: el-input
+      required: true
+      disabled_condition: adjustType === '账损减免'
+    - label: 附件来源
+      name: fileSource
+      type: select
+      component: el-select
+      required: true
+      show_condition: adjustType !== '普通减免'
+      options:
+      - label: 邮箱
+        value: 邮箱
+      - label: 微信
+        value: 微信
+      - label: IB
+        value: IB
+      - label: APP
+        value: APP
+      - label: 工单
+        value: 工单
+      - label: 其他
+        value: 其他
+    - label: 上传附件
+      name: fileId
+      type: upload
+      component: el-upload
+      required: true
+      show_condition: adjustType !== '普通减免'
+      accept: .zip,.jpg,.jpeg,.png,.pdf
+      max_size: 20M
+  - type: component_ref
+    component: CommonUpload
+    show_condition: fileList.length > 0
+    props:
+      fileList: fileList
+      uid: modalInfo.uid
+  - type: display
+    name: expireNotice
+    description: 客户X日内未按约定还款本次减免将被自动取消
+  - type: button
+    name: 取消
+    trigger: click → modalVisible = false
+    apis: []
+  - type: button
+    name: 确定
+    trigger: click → handleSubmitForm()
+    disabled_condition: canTrial
+    apis:
+    - name: 提交减免申请
+      method: POST
+      url: /api/reduction/apply/v2
+      service: DerateApplyModalService.apply
+      request_params:
+        uid: string - 客户uid
+        customerName: string - 客户姓名
+        adjustExceed: string - 减免范围
+        adjustType: string - 减免分类
+        adjustReason: string - 减免原因
+        adjustTotalAmount: string - 减免申请金额
+        availableAdjustAmount: number - 可用减免额度
+        fileIdList: array - 上传文件ID列表
+        uidMaxAdjustAmount: number - 客户最高减免金额
+        description: string - 减免说明
+        needNotary: string - 是否需要赋强公证 YES/NO
+      response_use: 获取requestSerial后轮询提交结果
+    - name: 查询提交减免结果(轮询)
+      method: POST
+      url: /api/reduction/apply/v2/result
+      service: DerateApplyModalService.applyResult
+      polling:
+        method: POST
+        url: /api/reduction/apply/v2/result
+        interval: 1000ms
+        max_attempts: 120
+      request_params:
+        requestSerial: string - 请求流水号
+      response_use: 成功关闭弹窗并提示'操作成功'
+  - type: upload
+    name: uploadFile
+    trigger: submitUpload()
+    method: POST
+    protocol: http
+    url: /api/reduction/uploadFile
+    service: commonService.uploadFileController.uploadFile
+    request_params:
+      fileSource: string - 附件来源
+    response_use: 返回fileId设置到modalForm.fileId
+auth_system:
+  description: 减免申请弹窗权限由L1传入的auth对象和authControl工具函数控制
+  permission_variable_descriptions:
+    generalDeduction: 普通减免权限ID（来自auth对象）
+    particularDeduction: 特殊减免权限ID（来自auth对象）
+    badDebtRelief: 账损减免权限ID（来自auth对象）
+    isShowJmcheckBoxText: 减免赋强公证文字显示权限（来自authControl）
+    isShowJmcheckBox: 减免赋强公证勾选权限
+  hardcoded_permissions:
+    description: 以下权限通过authControl($route.query.from)动态获取
+    减免赋强公证文字显示(电催个人from=0/9): 11000012
+    减免赋强公证勾选(电催个人from=0/9): 11000013
+    减免赋强公证文字显示(电催团队from=1): 11000014
+    减免赋强公证勾选(电催团队from=1): 11000015
+    减免赋强公证文字显示(委外个人from=2): 11000018
+    减免赋强公证勾选(委外个人from=2): 11000019
+    减免赋强公证文字显示(委外团队from=3): 11000016
+    减免赋强公证勾选(委外团队from=3): 11000017
+    减免赋强公证文字显示(综合查询from=4): 11000020
+    减免赋强公证勾选(综合查询from=4): 11000021
+  dynamic_auth_mapping:
+    description: 以下权限来自L1传入的auth.props对象（由父组件getAuthBtn()获取后传入）
+    note: auth对象含generalDeduction/particularDeduction/badDebtRelief三个权限ID，由父组件按from入口动态赋值后传入
+    from_电催个人_0:
+      generalDeduction: 父组件动态赋值
+      particularDeduction: 父组件动态赋值
+      badDebtRelief: 父组件动态赋值
+    from_电催团队_1:
+      generalDeduction: 父组件动态赋值
+      particularDeduction: 父组件动态赋值
+      badDebtRelief: 父组件动态赋值
+    from_委外个人_2:
+      generalDeduction: 父组件动态赋值
+      particularDeduction: 父组件动态赋值
+      badDebtRelief: 父组件动态赋值
+    from_委外团队_3:
+      generalDeduction: 父组件动态赋值
+      particularDeduction: 父组件动态赋值
+      badDebtRelief: 父组件动态赋值
+    from_综合查询_4:
+      generalDeduction: 父组件动态赋值
+      particularDeduction: 父组件动态赋值
+      badDebtRelief: 父组件动态赋值
+special_logic:
+  adjust_type_rules:
+    watch: adjustType
+    action: 根据减免分类切换不同的表单校验规则和UI
+    detail:
+      普通减免: 'rules1: afterTrialArr必填 + description必填，无附件要求'
+      特殊减免: 'rules2: afterTrialArr必填 + description必填 + fileSource必填 + fileId必填'
+      账损减免: 不可试算(canTrial=true)，无附件要求，校验规则为空
+  trial_redraw_check:
+    watch: afterTrial vs modalForm
+    action: 对比试算时参数与当前参数判断是否需要重新试算
+  upload_process:
+    type: file_upload
+    action: 文件选择后本地过滤(.zip/.jpg/.jpeg/.png/.pdf, <=20M)，手动点击上传按钮提交
+store_interactions:
+  state:
+  - module: controlResource
+    key: controlResource
+    description: 控制资源权限列表，用于isCheckBox/isDisabledCheck判断
+watchers:
+- watch: modalVisible
+  handler: changeVisiable()
+  description: 弹窗打开时加载枚举配置，关闭时重置所有表单和状态
+  apis:
+  - method: GET
+    url: /api/reduction/getEnumConfig
+    service: DerateApplyModalService.getEnumConfig
+- watch: modalInfo (deep)
+  handler: changeUserType()
+  description: 减免额度信息返回后动态更新adjustTotalAmount校验规则
+  apis: []
+- watch: fileList
+  handler: changeFileList()
+  description: 文件列表变更时动态调整表单校验规则
+  apis: []
+emit_events: []
+test_points:
+- point: 正常打开弹窗-加载枚举配置
+  description: 弹窗打开后自动加载减免分类枚举并设置默认分类
+  preconditions:
+  - auth: generalDeduction
+    description: 当前用户有普通减免权限
+  input: 父组件设置modalVisible=true
+  expected: optionsInfo加载成功，modalForm.adjustType默认设为"普通减免"
+- point: 选择减免范围和分类后自动获取额度
+  description: 选择减免范围和分类后自动调用getAmount获取减免额度
+  preconditions:
+  - field: adjustExceed
+    description: 已选择减免范围
+  - field: adjustType
+    description: 已选择减免分类(普通减免)
+  input: 修改减免范围或减免分类
+  expected: 触发getAmount接口，轮询返回额度信息显示在弹窗顶部
+- point: 试算功能-正常场景
+  description: 填写减免信息后点击试算按钮
+  preconditions:
+  - field: adjustType
+    description: 减免分类为普通减免或特殊减免（非账损减免）
+  - field: modalInfo
+    description: 已加载减免额度信息
+  input: 填写减免申请金额后点击试算
+  expected: 触发trial接口，轮询后afterTrialArr表格显示试算结果
+- point: 试算后修改参数-重算提示
+  description: 试算完成后修改减免参数显示重算提示
+  preconditions:
+  - field: afterTrial
+    description: 已完成试算(保存了试算时参数)
+  - field: modalForm
+    description: 当前表单参数与afterTrial不一致
+  input: 修改减免范围或分类或金额
+  expected: 显示红色"(请重新试算)"提示
+- point: 提交减免申请-普通减免
+  description: 普通减免类型提交申请（无需附件）
+  preconditions:
+  - field: adjustType
+    description: 减免分类为普通减免
+  - field: afterTrialArr
+    description: 已完成试算，表格有数据
+  input: 填写减免说明后点击确定
+  expected: 触发apply接口，轮询后弹窗关闭提示"操作成功"
+- point: 提交减免申请-特殊减免含附件
+  description: 特殊减免类型提交申请（必须上传附件）
+  preconditions:
+  - field: adjustType
+    description: 减免分类为特殊减免
+  - field: fileList
+    description: 已上传至少一个文件
+  input: 上传附件后点击确定
+  expected: 参数包含fileIdList，触发apply接口
+- point: 权限校验-无普通减免权限
+  description: 用户无普通减免权限时不显示该选项
+  preconditions:
+  - auth: generalDeduction
+    description: 当前用户无普通减免权限（controlResource中不包含对应ID）
+  input: 弹窗打开
+  expected: optionsInfo列表中不包含"普通减免"选项
+- point: 账损减免-不可试算
+  description: 减免分类为账损减免时试算和确定按钮均禁用
+  preconditions:
+  - field: adjustType
+    description: 减免分类为账损减免
+  input: 选择减免分类为账损减免
+  expected: 试算按钮和确定按钮均为disabled状态(canTrial=true)
+- point: 文件上传-格式校验
+  description: 上传不支持格式的文件时提示错误
+  preconditions:
+  - field: acceptType
+    description: 允许的格式为 .zip/.jpg/.jpeg/.png/.pdf
+  input: 选择一个.txt文件
+  expected: 提示"文件类型错误，请重新上传"
+- point: 文件上传-大小校验
+  description: 上传超过20M的文件时提示错误
+  preconditions:
+  - field: file
+    description: 文件大小超过20M
+  input: 选择一个超20M的文件
+  expected: 提示"上传文件大小不能超过 20MB!"
+- point: 赋强公证勾选-权限控制
+  description: 有权限时显示赋强公证勾选，可勾选
+  preconditions:
+  - auth: isShowJmcheckBoxText
+    description: 当前用户controlResource包含isShowJmcheckBoxText权限ID
+  - auth: isShowJmcheckBox
+    description: 当前用户controlResource包含isShowJmcheckBox权限ID
+  input: 弹窗打开
+  expected: 显示"需签署赋强公证"复选框且可勾选
+- point: 异常场景-轮询超时
+  description: 试算或提交的轮询超过120次提示超时
+  preconditions:
+  - auth: none
+    description: 后端持续返回code=10000015（处理中）
+  input: 触发试算或提交
+  expected: 轮询120次后提示"系统请求超时，请稍后再试"并停止轮询

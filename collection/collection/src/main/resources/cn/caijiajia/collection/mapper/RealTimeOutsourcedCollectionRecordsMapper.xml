@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collection.mapper.RealTimeOutsourcedCollectionRecordsMapper">
+    <resultMap type="cn.caijiajia.collection.domain.RealTimeOutsourcedCollectionRecords" id="RealTimeOutsourcedCollectionRecordsMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="serviceType" column="service_type" jdbcType="VARCHAR"/>
+        <result property="batchNo" column="batch_no" jdbcType="VARCHAR"/>
+        <result property="cusNo" column="cus_no" jdbcType="VARCHAR"/>
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="sourceName" column="source_name" jdbcType="VARCHAR"/>
+        <result property="sourceCode" column="source_code" jdbcType="VARCHAR"/>
+        <result property="contactName" column="contact_name" jdbcType="VARCHAR"/>
+        <result property="collectionCategory" column="collection_category" jdbcType="INTEGER"/>
+        <result property="collectionAt" column="collection_at" jdbcType="TIMESTAMP"/>
+        <result property="collectionType" column="collection_type" jdbcType="VARCHAR"/>
+        <result property="collectionDirection" column="collection_direction" jdbcType="INTEGER"/>
+        <result property="contactRelationShip" column="contact_relationship" jdbcType="INTEGER"/>
+        <result property="contactMobile" column="contact_mobile" jdbcType="VARCHAR"/>
+        <result property="phoneResultCode" column="phone_result_code" jdbcType="VARCHAR"/>
+        <result property="phoneResultDesc" column="phone_result_desc" jdbcType="VARCHAR"/>
+        <result property="collectionResultCode" column="collection_result_code" jdbcType="VARCHAR"/>
+        <result property="collectionResultDesc" column="collection_result_desc" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="recordSftpUrl" column="record_sftp_url" jdbcType="VARCHAR"/>
+        <result property="duration" column="duration" jdbcType="INTEGER"/>
+        <result property="recordOssUrl" column="record_oss_url" jdbcType="VARCHAR"/>
+        <result property="label" column="label" jdbcType="VARCHAR"/>
+        <result property="promisePayTime" column="promise_pay_time" jdbcType="TIMESTAMP"/>
+        <result property="callerMobile" column="caller_mobile" jdbcType="VARCHAR"/>
+        <result property="customerReceiveTime" column="customer_receive_time" jdbcType="TIMESTAMP"/>
+        <result property="operationId" column="operation_id" jdbcType="VARCHAR"/>
+        <result property="memo" column="memo" jdbcType="VARCHAR"/>
+        <result property="deletedFlag" column="deleted_flag" jdbcType="INTEGER"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+        <result property="deletedAt" column="deleted_at" jdbcType="TIMESTAMP"/>
+        <result property="callRoundNum" column="call_round_num" jdbcType="INTEGER"/>
+        <result property="collectionEnd" column="collection_end" jdbcType="TIMESTAMP"/>
+        <result property="aiToManu" column="ai_to_man" jdbcType="VARCHAR"/>
+        <result property="aiToManBizNo" column="ai_to_man_biz_no" jdbcType="VARCHAR"/>
+        <result property="bizSerial" column="biz_serial" jdbcType="VARCHAR"/>
+        <result property="msg" column="msg" jdbcType="VARCHAR"/>
+    </resultMap>
+    <sql id="baseColumn">
+        `id`,`service_type`, `batch_no`, `cus_no`, `uid`, `source_name`,
+        `source_code`, `contact_name`, `collection_category`, `collection_at`, `collection_type`, `collection_direction`,
+        `contact_relationship`, `contact_mobile`, `phone_result_code`, `phone_result_desc`, `collection_result_code`,
+        `collection_result_desc`, `operator`, `collection_content`, `record_sftp_url`, `duration`, `record_oss_url`, `label`,
+        `promise_pay_time`, `caller_mobile`, `customer_receive_time`, `operation_id`, `memo`, `call_round_num`, `collection_end`,
+        `ai_to_manu`,`ai_to_man_biz_no`,`biz_serial`,`msg`
+    </sql>
+
+    <resultMap id="ResultMapWithBLOBs" type="cn.caijiajia.collection.domain.RealTimeOutsourcedCollectionRecords" extends="RealTimeOutsourcedCollectionRecordsMap" >
+        <result column="collection_content" property="collectionContent" jdbcType="LONGVARCHAR" />
+    </resultMap>
+
+    <select id="findExistedOperationIds" resultType="java.lang.String">
+        select  operation_id
+        from realtime_outsourced_collection_records
+        where operation_id in
+        <foreach collection="operationIds" item="item" open="(" close=")" separator="," >
+            #{item}
+        </foreach>
+        and source_code = #{sourceCode}
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into `realtime_outsourced_collection_records`(`service_type`, `batch_no`, `cus_no`, `uid`, `source_name`,
+        `source_code`, `contact_name`, `collection_category`, `collection_at`, `collection_type`, `collection_direction`,
+        `contact_relationship`, `contact_mobile`, `phone_result_code`, `phone_result_desc`, `collection_result_code`,
+        `collection_result_desc`, `operator`, `collection_content`, `record_sftp_url`, `duration`, `record_oss_url`, `label`,
+        `promise_pay_time`, `caller_mobile`, `customer_receive_time`, `operation_id`, `memo`, `call_round_num`, `collection_end`,
+        `ai_to_manu`,`ai_to_man_biz_no`)
+        values
+        <foreach collection="recordList" item="collection" index="index" separator=",">
+            (#{collection.serviceType}, #{collection.batchNo}, #{collection.cusNo}, #{collection.uid}, #{collection.sourceName},
+             #{collection.sourceCode}, #{collection.contactName}, #{collection.collectionCategory}, #{collection.collectionAt},
+             #{collection.collectionType}, #{collection.collectionDirection}, #{collection.contactRelationShip}, #{collection.contactMobile},
+             #{collection.phoneResultCode}, #{collection.phoneResultDesc}, #{collection.collectionResultCode}, #{collection.collectionResultDesc},
+             #{collection.operator}, #{collection.collectionContent}, #{collection.recordSftpUrl}, #{collection.duration}, #{collection.recordOssUrl},
+             #{collection.label}, #{collection.promisePayTime}, #{collection.callerMobile}, #{collection.customerReceiveTime},
+             #{collection.operationId}, #{collection.memo}, #{collection.callRoundNum}, #{collection.collectionEnd},#{collection.aiToManu},#{collection.aiToManBizNo})
+        </foreach>
+    </insert>
+
+    <update id="updateContentByContactInfo">
+        update realtime_outsourced_collection_records
+        <set>
+            <if test="content != null">
+                collection_content = #{content},
+            </if>
+            <if test="memo != null">
+                memo = #{memo},
+            </if>
+            <if test="recordAdr != null">
+                record_sftp_url = #{recordAdr},
+            </if>
+            <if test="ossPath != null">
+                record_oss_url = #{ossPath},
+            </if>
+        </set>
+        where collection_at = #{collectionAt}
+          and cus_no = #{cusNo}
+    </update>
+
+    <update id="batchUpdate" parameterType="java.util.List">
+        <foreach collection="recordList" item="item" index="index" open="" close="" separator=";">
+            UPDATE realtime_outsourced_collection_records
+            <set>
+                <if test="item.serviceType != null">
+                    service_type = #{item.serviceType},
+                </if>
+                <if test="item.batchNo != null">
+                    batch_no = #{item.batchNo},
+                </if>
+                <if test="item.uid != null">
+                    uid = #{item.uid},
+                </if>
+                <if test="item.sourceName != null">
+                    source_name = #{item.sourceName},
+                </if>
+                <if test="item.sourceCode != null">
+                    source_code = #{item.sourceCode},
+                </if>
+                <if test="item.contactName != null">
+                    contact_name = #{item.contactName},
+                </if>
+                <if test="item.collectionCategory != null">
+                    collection_category = #{item.collectionCategory},
+                </if>
+                <if test="item.collectionAt != null">
+                    collection_at = #{item.collectionAt},
+                </if>
+                <if test="item.collectionType != null">
+                    collection_type = #{item.collectionType},
+                </if>
+                <if test="item.contactMobile != null">
+                    contact_mobile = #{item.contactMobile},
+                </if>
+                <if test="item.contactRelationShip != null">
+                    contact_relationship = #{item.contactRelationShip},
+                </if>
+                <if test="item.collectionDirection != null">
+                    collection_direction = #{item.collectionDirection},
+                </if>
+                <if test="item.collectionResultCode != null">
+                    collection_result_code = #{item.collectionResultCode},
+                </if>
+                <if test="item.phoneResultDesc != null">
+                    phone_result_desc = #{item.phoneResultDesc},
+                </if>
+                <if test="item.phoneResultCode != null">
+                    phone_result_code = #{item.phoneResultCode},
+                </if>
+                <if test="item.collectionContent != null">
+                    collection_content = #{item.collectionContent},
+                </if>
+                <if test="item.operator != null">
+                    operator = #{item.operator},
+                </if>
+                <if test="item.collectionResultDesc != null">
+                    collection_result_desc = #{item.collectionResultDesc},
+                </if>
+                <if test="item.promisePayTime != null">
+                    promise_pay_time = #{item.promisePayTime},
+                </if>
+                <if test="item.label != null">
+                    label = #{item.label},
+                </if>
+                <if test="item.duration != null">
+                    duration = #{item.duration},
+                </if>
+                <if test="item.customerReceiveTime != null">
+                    customer_receive_time = #{item.customerReceiveTime},
+                </if>
+                <if test="item.callerMobile != null">
+                    caller_mobile = #{item.callerMobile},
+                </if>
+                <if test="item.recordSftpUrl != null">
+                    record_sftp_url = #{item.recordSftpUrl},
+                </if>
+                <if test="item.callRoundNum != null">
+                    call_round_num = #{item.callRoundNum},
+                </if>
+                <if test="item.collectionEnd != null">
+                    collection_end = #{item.collectionEnd},
+                </if>
+                <if test="item.aiToManu != null">
+                    ai_to_manu = #{item.aiToManu},
+                </if>
+                <if test="item.aiToManBizNo != null">
+                    ai_to_man_biz_no = #{item.aiToManBizNo},
+                </if>
+                deleted_flag = 0
+            </set>
+            WHERE operation_id = #{item.operationId}
+            and cus_no = #{item.cusNo}
+        </foreach>
+    </update>
+
+
+    <update id="updateUidById">
+        update realtime_outsourced_collection_records
+        set uid=#{uid},updated_at=updated_at
+        where id = #{id}
+    </update>
+
+    <select id="findAllByStartId" resultMap="RealTimeOutsourcedCollectionRecordsMap">
+        select
+            <include refid="baseColumn"/>
+        from realtime_outsourced_collection_records r
+        where r.id > #{startId} and r.id <![CDATA[<=]]> #{endId}
+        and record_sftp_url is not null
+        and length (record_sftp_url) > 0
+        and biz_serial is null
+        order by id asc
+        limit #{limit}
+    </select>
+    <select id="getRecordList" resultType="cn.caijiajia.collection.bo.reminder.RealTimeOutsourcedCollectionRecordsBo">
+        select
+            res.collection_type as collectionType,
+            res.collection_result_desc as collectionResultDesc,
+            res.memo,
+            res.collection_at as collectionAt,
+            res.cus_no as cusNo,
+            res.contact_name as contactName,
+            res.contact_mobile as contactMobile,
+            res.contact_relationship as contactsRelationShip,
+            res.source_name as sourceName,
+            res.label as label,
+            res.biz_serial as bizSerial
+        from(
+            select
+                (case
+                when realtime.collection_type = 'VOICE' then '语音'
+                when realtime.collection_type = 'MSG' then '短信'
+                when realtime.collection_type = 'OTHER' then '其他'
+                else '未知' end) as collection_type,
+                realtime.collection_result_desc,
+                realtime.collection_content memo,
+                realtime.collection_at,
+                realtime.cus_no,
+                realtime.contact_name,
+                realtime.contact_mobile,
+                (case
+                when realtime.contact_relationship = 1 then '本人'
+                when realtime.contact_relationship = 2 then '一般联系人'
+                when realtime.contact_relationship = 3 then '紧急联系人'
+                when realtime.contact_relationship = 4 then '其他'
+                else '未知' end) as contact_relationship,
+                realtime.source_name,
+                realtime.label,
+                realtime.biz_serial
+            from realtime_outsourced_collection_records realtime
+            where realtime.collection_at between #{collectionStartAt} and #{collectionEndAt}
+            <if test="selfTelphone != null and selfTelphone != ''">
+                and realtime.contact_mobile = #{selfTelphone}
+            </if>
+            <if test="uid != null and uid != ''">
+                and realtime.uid = #{uid}
+            </if>
+            <if test="contactsName != null and contactsName != ''">
+                and realtime.contact_name = #{contactsName}
+            </if>
+            <if test="collectionStatus != null and collectionStatus != ''">
+                and realtime.collection_result_desc like concat('%',#{collectionStatus} , '%')
+            </if>
+            and realtime.cus_no = #{custNo}
+        ) res
+        where 1 = 1
+        <if test="collectionType != null and collectionType != ''">
+            and res.collection_type like concat('%', #{collectionType}, '%')
+        </if>
+        order by res.collection_at desc
+    </select>
+    <select id="countByUidAndTime" resultType="java.lang.Integer">
+        select count(*)
+        from realtime_outsourced_collection_records
+        where uid = #{uid,jdbcType=VARCHAR}
+          and created_at between #{start,jdbcType=TIMESTAMP} and #{end,jdbcType=TIMESTAMP}
+          and phone_result_desc in ('停机','空号','关机')
+          and label not in ('起诉','投诉','报案','报警','逼死','警察','监管','银监会','法院','工商','工信部')
+    </select>
+    <select id="countByContactMobileAndTime" resultType="java.lang.Integer">
+        select count(*)
+        from realtime_outsourced_collection_records
+        where contact_mobile = #{contactMobile,jdbcType=VARCHAR}
+              and collection_type = 'VOICE'
+              and created_at between #{start,jdbcType=TIMESTAMP} and #{end,jdbcType=TIMESTAMP}
+    </select>
+    <select id="countManCallByCaseNumber" resultType="java.lang.Long">
+        select
+            count(distinct operation_id)
+        from realtime_outsourced_collection_records
+        where cus_no = #{cusNo,jdbcType=VARCHAR}
+              and collection_at between #{start,jdbcType=TIMESTAMP} and #{end,jdbcType=TIMESTAMP}
+              and collection_type = 'VOICE'
+              and service_type = 'A'
+              and source_name = '鲲鲤'
+              and collection_direction = 1
+              and contact_relationship = 1
+              <if test="durationGreaterThan != null and durationGreaterThan">
+                and duration > 0
+              </if>
+    </select>
+</mapper>

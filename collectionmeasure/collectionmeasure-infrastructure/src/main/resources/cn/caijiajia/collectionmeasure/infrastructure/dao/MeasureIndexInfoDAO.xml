@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collectionmeasure.infrastructure.dao.MeasureIndexInfoDAO" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.collectionmeasure.infrastructure.pojo.MeasureIndexInfo" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="index_source" property="indexSource" jdbcType="VARCHAR" />
+    <result column="scene" property="scene" jdbcType="VARCHAR" />
+    <result column="index_type" property="indexType" jdbcType="VARCHAR" />
+    <result column="index_name" property="indexName" jdbcType="VARCHAR" />
+    <result column="index_code" property="indexCode" jdbcType="VARCHAR" />
+    <result column="level" property="level" jdbcType="INTEGER" />
+    <result column="sub_index_codes" property="subIndexCodes" jdbcType="VARCHAR" />
+    <result column="remark" property="remark" jdbcType="VARCHAR" />
+    <result column="status" property="status" jdbcType="VARCHAR" />
+    <result column="operator" property="operator" jdbcType="VARCHAR" />
+    <result column="operate_time" property="operateTime" jdbcType="TIMESTAMP" />
+    <result column="process_type" property="processType" jdbcType="VARCHAR" />
+    <result column="expression" property="expression" jdbcType="VARCHAR" />
+    <result column="rank_type" property="rankType" jdbcType="VARCHAR" />
+    <result column="queue_name" property="queueName" jdbcType="VARCHAR" />
+    <result column="workplace" property="workplace" jdbcType="VARCHAR" />
+    <result column="job_label" property="jobLabel" jdbcType="VARCHAR" />
+    <result column="comparison_code" property="comparisonCode" jdbcType="VARCHAR" />
+    <result column="function" property="function" jdbcType="VARCHAR" />
+    <result column="date_range" property="dateRange" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="special_tag" jdbcType="VARCHAR" property="specialTag" />
+    <result column="grouping" jdbcType="VARCHAR" property="grouping" />
+    <result column="tenant_code" jdbcType="VARCHAR" property="tenantCode" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    `id`, `index_source`, `scene`, `index_type`, `index_name`, `index_code`, `level`,
+    `sub_index_codes`, `remark`, `status`, `operator`, `operate_time`, `process_type`,
+    `expression`, `rank_type`, `queue_name`, `workplace`, `job_label`, `comparison_code`,
+    `function`, `date_range`, `created_at`, `updated_at`, `special_tag`, `grouping`, `tenant_code`
+  </sql>
+  <select id="selectByIndexCode" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from measure_index_info
+    where index_code = #{indexCode,jdbcType=VARCHAR}
+    limit 0, 1
+  </select>
+  <select id="countByIndexCode" resultType="java.lang.Integer">
+    select count(*)
+    from measure_index_info
+    where index_code = #{indexCode,jdbcType=VARCHAR}
+  </select>
+  <select id="selectByIndexCodeList" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from measure_index_info
+    where index_code in
+    <foreach collection="indexCodeList" item="indexCode" index="index" open="(" close=")" separator=",">
+      #{indexCode,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+  <select id="selectInSubIndexCodesByCode" resultMap="BaseResultMap">
+    select index_code, index_name, index_type,level,sub_index_codes,status,process_type
+    from measure_index_info
+    where FIND_IN_SET(#{indexCode,jdbcType=VARCHAR},sub_index_codes)
+    and status = #{status,jdbcType=VARCHAR}
+  </select>
+</mapper>

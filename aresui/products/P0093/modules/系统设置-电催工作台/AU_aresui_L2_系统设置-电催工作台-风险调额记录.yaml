@@ -1,0 +1,107 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-风险调额记录
+name: 风险调额记录
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 风险调额记录Tab，展示用户风险调额历史记录，支持按业务类型/场景/调额类型筛选和时间范围查询
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 风险调额记录
+  component: src/pages/collection-workbench/case-info-module/risk-info-tab/index.vue
+  route: /collection-workbench
+  type: tab
+  trigger: null
+  area_id: 290
+props:
+- name: uid
+  type: String
+  description: 用户uid
+  required: false
+  default: ''
+  source: L1 催收工作台 - case-info-module
+entry_apis:
+- name: 查询风险调额记录列表
+  trigger: created → requestList()
+  method: POST
+  protocol: http
+  url: /api/workbench/risk/adjustment/list
+  service: RiskInfo.adjustmentList
+  request_params:
+    uid: uid
+    beginTime: formValues.date[0] (格式化)
+    endTime: formValues.date[1] (格式化)
+    businessTypes: formValues.businessTypes
+    scenes: formValues.scenes
+    types: formValues.types
+    page: pageService.pageIndex
+    size: pageService.pageSize
+  response_use: 渲染调额记录表格 tableList 及分页 total
+- name: 查询筛选下拉选项
+  trigger: created → requestOptions()
+  method: GET
+  protocol: http
+  url: /api/workbench/risk/adjustment/field/config
+  service: RiskInfo.fieldConfig
+  request_params: {}
+  response_use: 填充 businessTypesOptions/scenesOptions/typesOptions 下拉选项
+layout_tree:
+- type: component_ref
+  component: RiskInfoForm
+  props:
+    businessTypesOptions: businessTypesOptions
+    scenesOptions: scenesOptions
+    typesOptions: typesOptions
+    traceValues: traceValues
+  events:
+    handleClickSearch: → handleClickSearch(values)
+- type: component_ref
+  component: RiskInfoTable
+  props:
+    tableList: tableList
+    pageService: pageService
+  events:
+    handlePageChange: → handlePageChange(pages)
+auth_system:
+  description: 无显式权限校验
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic: null
+store_interactions: []
+watchers: []
+emit_events: []
+test_points:
+- point: 正常查询-调额记录列表加载
+  description: 页面加载时created钩子调用requestList和requestOptions
+  preconditions:
+  - field: uid
+    description: 有效用户uid
+  input: 页面加载完成
+  expected: tableList表格渲染调额记录，筛选项下拉框填充完成
+- point: 搜索-按条件筛选
+  description: 修改业务类型/场景/类型等筛选项后点击搜索
+  preconditions:
+  - field: formValues.businessTypes
+    description: 选择特定业务类型
+  input: 点击搜索按钮
+  expected: handleClickSearch更新formValues并重新调用requestList
+- point: 分页切换
+  description: 切换分页时重新请求数据
+  preconditions:
+  - field: total
+    description: 大于当前pageSize
+  input: 切换分页大小或页码
+  expected: handlePageChange更新pageService并重新调用requestList
+- point: 下拉选项加载
+  description: created时requestOptions获取筛选下拉枚举值
+  preconditions:
+  - field: uid
+    description: 有效用户uid
+  input: 页面加载完成
+  expected: businessTypesOptions/ scenesOptions/ typesOptions填充完成

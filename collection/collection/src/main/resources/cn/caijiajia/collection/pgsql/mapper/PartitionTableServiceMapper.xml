@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collection.pgsql.mapper.PartitionTableServiceMapper">
+
+    <select id="createRangePartitionTablesForWeekByChatRoomMessage" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE "t_pc_chatroom_message_${toName}" partition of t_pc_chatroom_message for values from (${from}) to (${to}) WITH (OIDS=FALSE) ;
+        CREATE INDEX "idx_chatroom_msg_tenant_${toName}" ON "t_pc_chatroom_message_${toName}" USING btree ("tenant_id");
+        CREATE INDEX "idx_chatroom_msg_type_${toName}" ON "t_pc_chatroom_message_${toName}" USING btree ("msg_type");
+        CREATE INDEX "idx_chatroom_msg_wechat_account_${toName}" on "t_pc_chatroom_message_${toName}" USING btree (wechat_account_id);
+        CREATE INDEX "idx_chatroom_msg_chatroom_${toName}" on "t_pc_chatroom_message_${toName}" USING btree (wechat_chatroom_id);
+        CREATE INDEX "idx_chatroom_msg_account_${toName}" on "t_pc_chatroom_message_${toName}" USING btree (account_id);
+        CREATE INDEX "idx_chatroom_msg_time_${toName}" on "t_pc_chatroom_message_${toName}"  USING btree (wechat_time);
+        CREATE INDEX "idx_chatroom_msg_svrid_time_${toName}" on "t_pc_chatroom_message_${toName}"  USING btree (msg_svr_id,wechat_time);
+        ALTER TABLE "t_pc_chatroom_message_${toName}" ADD PRIMARY KEY ("message_id");
+    </select>
+
+    <select id="createRangePartitionTablesForWeekByFriendMessage" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE "t_pc_friend_message_${toName}" partition of t_pc_friend_message for values from (${from}) to (${to}) WITH (OIDS=FALSE);
+        CREATE INDEX "idx_friend_msg_friend_${toName}" ON "t_pc_friend_message_${toName}" USING btree ("wechat_friend_id");
+        CREATE INDEX "idx_friend_msg_tenant_${toName}" ON "t_pc_friend_message_${toName}" USING btree ("tenant_id");
+        CREATE INDEX "idx_friend_msg_wechat_account_${toName}" ON "t_pc_friend_message_${toName}" USING btree ("wechat_account_id");
+        CREATE INDEX "idx_friend_msg_account_${toName}" on "t_pc_friend_message_${toName}"  USING btree (account_id);
+        CREATE INDEX "idx_friend_msg_type_${toName}" on "t_pc_friend_message_${toName}" USING btree (msg_type);
+        CREATE INDEX "idx_friend_msg_time_${toName}" on "t_pc_friend_message_${toName}" USING btree (wechat_time);
+        CREATE INDEX "idx_friend_msg_svrid_time_${toName}" on "t_pc_friend_message_${toName}"  USING btree (msg_svr_id,wechat_time);
+        CREATE INDEX "idx_friend_message_uid_sha256_${toName}" on "t_pc_friend_message_${toName}" USING btree (cust_uid, cust_phone_sha256);
+
+        ALTER TABLE "t_pc_friend_message_${toName}" ADD PRIMARY KEY ("message_id");
+    </select>
+
+    <select id="createRangePartitionTablesForMonthByAllotRecord" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE "t_pc_allot_record_${toName}" partition of t_pc_allot_record for values from ('${fromTime}') to ('${toTime}') WITH (OIDS=FALSE);
+        CREATE INDEX "idx_allot_record_tenant_${toName}" ON "t_pc_allot_record_${toName}" USING btree ("tenant_id");
+        CREATE INDEX "idx_allot_record_createby_${toName}" ON "t_pc_allot_record_${toName}" USING btree ("create_by");
+        CREATE INDEX "idx_allot_record_createdate_${toName}" ON "t_pc_allot_record_${toName}" USING btree ("create_date");
+        ALTER TABLE "t_pc_allot_record_${toName}" ADD PRIMARY KEY ("record_id");
+
+
+
+    </select>
+
+
+    <select id="createRangePartitionTablesForMonthBySensitiveOperate" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE "t_pc_sensitive_operate_${toName}"  partition of t_pc_sensitive_operate for values from (${from}) to (${to}) WITH (OIDS=FALSE);
+        CREATE INDEX "idx_sensitive_operate_account_${toName}" ON "t_pc_sensitive_operate_${toName}" USING btree ("account_id");
+        CREATE INDEX "idx_senstivie_operate_tenant_${toName}" ON "t_pc_sensitive_operate_${toName}" USING btree ("tenant_id");
+        ALTER TABLE "t_pc_sensitive_operate_${toName}" ADD PRIMARY KEY ("operate_id");
+    </select>
+
+
+    <select id="createRangePartitionTablesForMonthByCallRecording" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE "t_pc_call_recording_${toName}" partition of t_pc_call_recording for VALUES from (${from}) to (${to}) WITH (OIDS=FALSE) ;
+        create INDEX "idx_call_recording_tenant_${toName}" on "t_pc_call_recording_${toName}" USING btree  ("tenant_id");
+        CREATE INDEX "idx_call_recording_device_${toName}" ON "t_pc_call_recording_${toName}" USING btree ("device_owner_id");
+        CREATE INDEX "idx_call_recording_time_${toName}" ON "t_pc_call_recording_${toName}" USING btree ("call_begin_time");
+        CREATE UNIQUE INDEX "idx_call_log_${toName}" ON "t_pc_call_recording_${toName}" USING btree ("tenant_id","imei","call_begin_time","call_type","call_log_id");
+        CREATE UNIQUE INDEX "uk_callid_${toName}" ON "t_pc_call_recording_${toName}" USING btree ("callid");
+        ALTER TABLE "t_pc_call_recording_${toName}" ADD PRIMARY KEY ("call_id");
+    </select>
+
+
+    <select id="createRangePartitionTablesForMonthByPhoneMsg" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE "t_pc_phone_msg_${toName}" partition of t_pc_phone_msg for VALUES from (${from}) to (${to}) WITH (OIDS=FALSE) ;
+        create INDEX "idx_phone_msg_tenant_${toName}" on "t_pc_phone_msg_${toName}" USING btree  ("tenant_id");
+        CREATE INDEX "idx_phone_msg_device_owner_${toName}" ON "t_pc_phone_msg_${toName}" USING btree ("device_owner_id");
+        CREATE UNIQUE INDEX IF NOT EXISTS "uk_uid_${toName}" ON "t_pc_phone_msg_${toName}" USING btree ("unique_id");
+        CREATE INDEX IF NOT EXISTS "idx_pm_task_id_${toName}" ON "t_pc_phone_msg_${toName}" USING btree ("task_id");
+        CREATE INDEX "idx_phone_time_${toName}" ON "t_pc_phone_msg_${toName}" USING btree ("phone", "send_or_receive_date");
+        CREATE INDEX "idx_sr_is_dp_cb_${toName}" ON "t_pc_phone_msg_${toName}" USING btree ("send_or_receive_date", "is_send", "device_phone", "create_by");
+        ALTER TABLE "t_pc_phone_msg_${toName}" ADD PRIMARY KEY ("phone_msg_id");
+    </select>
+
+
+    <select id="createRangePartitionTablesForMonthByAccountDiaStat" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE t_pc_account_dialogue_statistic_${toName} partition of t_pc_account_dialogue_statistic for values from ('${fromTimeDay}') to ('${toTimeDay}') WITH (OIDS=FALSE) ;
+        create  index idx_account_dialogue_account_id_${toName} on t_pc_account_dialogue_statistic_${toName} (account_id);
+        create  index idx_account_dialogue_date_${toName} on t_pc_account_dialogue_statistic_${toName} (state_date);
+        create  index idx_account_dialogue_friend_id_${toName} on t_pc_account_dialogue_statistic_${toName} (wechat_friend_id);
+        create unique index idx_un_account_dialogue_friend_${toName} on t_pc_account_dialogue_statistic_${toName} (state_date,wechat_account_id,wechat_friend_id,account_id);
+        ALTER TABLE t_pc_account_dialogue_statistic_${toName} ADD PRIMARY KEY ("state_id");
+    </select>
+
+
+    <select id="createRangePartitionTablesForMonthByWechatDiaStat" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE t_pc_wechat_dialogue_statistic_${toName} partition of t_pc_wechat_dialogue_statistic for values from ('${fromTimeDay}') to ('${toTimeDay}') WITH (OIDS=FALSE) ;
+        create unique index idx_un_wechat_dialogue_friend_${toName} on t_pc_wechat_dialogue_statistic_${toName} (state_date,wechat_account_id,wechat_friend_id);
+        create  index idx_wechat_dialogue_date_${toName} on t_pc_wechat_dialogue_statistic_${toName} (state_date);
+        create  index idx_wechat_dialogue_friend_id_${toName} on t_pc_wechat_dialogue_statistic_${toName} (wechat_friend_id);
+        create  index idx_wechat_dialogue_wechatid_${toName} on t_pc_wechat_dialogue_statistic_${toName} (wechat_account_id);
+        ALTER TABLE t_pc_wechat_dialogue_statistic_${toName} ADD PRIMARY KEY ("state_id");
+    </select>
+
+
+    <select id="createRangePartitionTablesForMonthBySmsSendLog" parameterType="java.util.Map" statementType="STATEMENT">
+        CREATE TABLE t_pc_sms_send_log_${toName} partition of  t_pc_sms_send_log for values from ('${fromTimeDay}') to ('${toTimeDay}') WITH (OIDS=FALSE) ;
+        create  index idx_sms_send_log_log_time_${toName} on t_pc_sms_send_log_${toName} ("log_time");
+        create unique index idx_sms_send_log_task_id_task_status_${toName} on t_pc_sms_send_log_${toName} ("task_id", "task_status");
+        ALTER TABLE t_pc_sms_send_log_${toName} ADD PRIMARY KEY ("log_id");
+    </select>
+
+
+    <select id="partitionTableHasCreated" resultType="int" parameterType="java.util.Map" statementType="STATEMENT">
+      select count(1) from pg_class where relname = '${tableName}';
+    </select>
+
+    <select id="partitionTableByTenantId" resultType="int" parameterType="java.util.Map" statementType="STATEMENT">
+        SET LOCAL statement_timeout = 10000;
+        CREATE TABLE IF NOT EXISTS t_pc_conversation_${forAgentId} partition of t_pc_conversation (PRIMARY KEY ("conversation_id")) for VALUES in ('${tenantId}') WITH (OIDS=FALSE);
+        CREATE UNIQUE INDEX IF NOT EXISTS "idx_conv_tid_aid_${forAgentId}" ON "t_pc_conversation_${forAgentId}" USING btree ("target_id", "account_id");
+        CREATE INDEX IF NOT EXISTS "idx_conv_waid_aid_${forAgentId}" ON "t_pc_conversation_${forAgentId}" USING btree ("wechat_account_id", "account_id");
+        CREATE INDEX IF NOT EXISTS "idx_conv_update_time_${forAgentId}" ON "t_pc_conversation_${forAgentId}" USING btree ("account_id", "last_update_time");
+
+        CREATE TABLE t_pc_wechat_chatroom_${forAgentId} partition of t_pc_wechat_chatroom for VALUES in ('${tenantId}') WITH (OIDS=FALSE);
+        CREATE INDEX "idx_chatroom_wechat_account_${forAgentId}" ON "t_pc_wechat_chatroom_${forAgentId}" USING btree ("wechat_account_id");
+        CREATE INDEX "idx_chatroom_chatroomid_${forAgentId}" ON "t_pc_wechat_chatroom_${forAgentId}" USING btree ("chatroom_id");
+        CREATE INDEX "idx_chatroom_account_${forAgentId}" ON "t_pc_wechat_chatroom_${forAgentId}" USING btree ("account_id");
+        CREATE UNIQUE INDEX "idx_chatroom_un_${forAgentId}" ON "t_pc_wechat_chatroom_${forAgentId}" USING btree ("wechat_account_id", "chatroom_id");
+        ALTER TABLE "t_pc_wechat_chatroom_${forAgentId}" ADD PRIMARY KEY ("wechat_chatroom_id");
+
+        CREATE TABLE t_pc_wechat_chatroom_member_${forAgentId} partition of t_pc_wechat_chatroom_member for VALUES in ('${tenantId}') WITH (OIDS=FALSE);
+        CREATE INDEX idx_chatroom_member_room_id_${forAgentId} on t_pc_wechat_chatroom_member_${forAgentId} (wechat_chatroom_id);
+        CREATE INDEX idx_wechat_account_id_member_${forAgentId} on t_pc_wechat_chatroom_member_${forAgentId} (wechat_account_id);
+        CREATE INDEX idx_wechat_wechat_id_${forAgentId} on t_pc_wechat_chatroom_member_${forAgentId} (wechat_account_wechat_id);
+        CREATE INDEX idx_wechat_chatroom_id_${forAgentId} on t_pc_wechat_chatroom_member_${forAgentId} (chatroom_id);
+        CREATE UNIQUE INDEX idx_assign_to_member_${forAgentId} ON t_pc_wechat_chatroom_member_${forAgentId} ("chatroom_id","wechat_id","wechat_account_wechat_id");
+        ALTER TABLE "t_pc_wechat_chatroom_member_${forAgentId}" ADD PRIMARY KEY ("chatroom_member_id");
+
+        CREATE TABLE t_pc_wechat_friend_${forAgentId} partition of t_pc_wechat_friend for VALUES in ('${tenantId}') WITH (OIDS=FALSE);
+        CREATE INDEX "idx_friend_wechat_${forAgentId}" ON "t_pc_wechat_friend_${forAgentId}" USING btree ("wechat_account_id");
+        CREATE INDEX "idx_friend_account_${forAgentId}" ON "t_pc_wechat_friend_${forAgentId}" USING btree ("account_id");
+        CREATE INDEX "idx_friend_extra_${forAgentId}" ON "t_pc_wechat_friend_${forAgentId}"  USING btree ("extra");
+        CREATE UNIQUE INDEX "idx_friend_un_${forAgentId}" ON "t_pc_wechat_friend_${forAgentId}" USING btree ("wechat_id", "wechat_account_id");
+        ALTER TABLE "t_pc_wechat_friend_${forAgentId}" ADD PRIMARY KEY ("wechat_friend_id");
+    </select>
+</mapper>

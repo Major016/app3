@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流程多轮对话测试</title>
+    <style>
+        :root {
+            --bg: #f5f1e8;
+            --panel: #fffaf0;
+            --panel-strong: #101418;
+            --ink: #171b1f;
+            --muted: #66706d;
+            --line: #d8d0bf;
+            --accent: #0b7f75;
+            --accent-deep: #075d56;
+            --warn: #b85c00;
+            --danger: #b42318;
+            --ok: #147a45;
+            --bot: #edf7f4;
+            --user: #101418;
+            --shadow: 0 18px 50px rgba(32, 28, 20, 0.12);
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: var(--sans);
+            background:
+                linear-gradient(90deg, rgba(16, 20, 24, 0.04) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(16, 20, 24, 0.04) 1px, transparent 1px),
+                var(--bg);
+            background-size: 32px 32px;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        .shell {
+            display: grid;
+            grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+            gap: 18px;
+            width: min(1500px, calc(100vw - 32px));
+            min-height: calc(100vh - 32px);
+            margin: 16px auto;
+        }
+
+        .sidebar,
+        .workspace {
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 240, 0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 32px);
+        }
+
+        .sidebar-header,
+        .workspace-header {
+            border-bottom: 1px solid var(--line);
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.42);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.2;
+            letter-spacing: 0;
+        }
+
+        .subtle {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form {
+            display: grid;
+            gap: 14px;
+            padding: 18px 20px 20px;
+            overflow: auto;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #38413f;
+            text-transform: uppercase;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid #cfc5b2;
+            border-radius: 6px;
+            outline: none;
+            background: #fffdf7;
+            color: var(--ink);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        input {
+            height: 42px;
+            padding: 0 12px;
+        }
+
+        textarea {
+            min-height: 86px;
+            resize: vertical;
+            padding: 11px 12px;
+            line-height: 1.5;
+        }
+
+        .code-input {
+            min-height: 104px;
+            font-family: var(--mono);
+            font-size: 12px;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(11, 127, 117, 0.14);
+            background: #ffffff;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding-top: 4px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 0 14px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-deep);
+        }
+
+        .btn-secondary {
+            border-color: #bcb19e;
+            background: #fffdf7;
+            color: #28302e;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+
+        .btn-danger {
+            border-color: rgba(180, 35, 24, 0.35);
+            background: #fff7f5;
+            color: var(--danger);
+        }
+
+        .btn[disabled] {
+            cursor: not-allowed;
+            opacity: 0.64;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            min-height: calc(100vh - 32px);
+        }
+
+        .workspace-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .status-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            border: 1px solid #c9beaa;
+            border-radius: 999px;
+            padding: 0 10px;
+            background: #fffdf7;
+            color: #35403d;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pill.ok {
+            border-color: rgba(20, 122, 69, 0.35);
+            color: var(--ok);
+        }
+
+        .pill.warn {
+            border-color: rgba(184, 92, 0, 0.35);
+            color: var(--warn);
+        }
+
+        .pill.dark {
+            background: var(--panel-strong);
+            color: #ffffff;
+            border-color: var(--panel-strong);
+        }
+
+        .conversation {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px;
+            overflow: auto;
+        }
+
+        .empty {
+            display: grid;
+            place-items: center;
+            min-height: 260px;
+            border: 1px dashed #c5baa6;
+            background: rgba(255, 253, 247, 0.7);
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .turn {
+            display: grid;
+            gap: 10px;
+        }
+
+        .bubble {
+            max-width: min(760px, 88%);
+            border-radius: 8px;
+            padding: 12px 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .bubble.user {
+            justify-self: end;
+            background: var(--user);
+            color: #ffffff;
+        }
+
+        .bubble.bot {
+            justify-self: start;
+            border: 1px solid #cae0da;
+            background: var(--bot);
+            color: #123531;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: min(760px, 88%);
+        }
+
+        .meta.end {
+            justify-self: start;
+        }
+
+        .mini {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            border: 1px solid rgba(16, 20, 24, 0.12);
+            border-radius: 999px;
+            padding: 0 8px;
+            background: rgba(255, 255, 255, 0.72);
+            color: #4d5855;
+            font-size: 11px;
+            font-family: var(--mono);
+        }
+
+        .raw-panel {
+            border-top: 1px solid var(--line);
+            background: #171b1f;
+        }
+
+        .raw-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #f8f3e8;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        pre {
+            max-height: 260px;
+            margin: 0;
+            overflow: auto;
+            padding: 0 14px 14px;
+            color: #d8fff7;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .toast {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            max-width: min(420px, calc(100vw - 36px));
+            border: 1px solid rgba(180, 35, 24, 0.24);
+            border-radius: 8px;
+            padding: 12px 14px;
+            background: #fff7f5;
+            color: var(--danger);
+            box-shadow: var(--shadow);
+            transform: translateY(16px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 940px) {
+            .shell {
+                grid-template-columns: 1fr;
+                width: min(100vw - 20px, 720px);
+                margin: 10px auto;
+            }
+
+            .sidebar,
+            .workspace {
+                min-height: auto;
+            }
+
+            .workspace {
+                min-height: 68vh;
+            }
+
+            .workspace-header {
+                flex-direction: column;
+            }
+
+            .status-grid {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .row,
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-header,
+            .workspace-header,
+            .form,
+            .conversation {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .bubble,
+            .meta {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="shell">
+    <section class="sidebar">
+        <header class="sidebar-header">
+            <h1>流程多轮对话测试</h1>
+            <div class="subtle">
+                调用 <strong>POST /test/flow/execute-prod</strong>，自动沿用上一次返回的实例 ID。
+            </div>
+        </header>
+
+        <form class="form" id="requestForm">
+            <div class="field">
+                <div class="label-row">
+                    <label for="endpoint">接口地址</label>
+                    <span class="hint">默认同源</span>
+                </div>
+                <input id="endpoint" name="endpoint" autocomplete="off">
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="flowCode">流程编码</label>
+                    <input id="flowCode" name="flowCode" autocomplete="off" placeholder="例如 vasRefund">
+                </div>
+                <div class="field">
+                    <label for="tenantCode">租户编码</label>
+                    <input id="tenantCode" name="tenantCode" autocomplete="off" placeholder="可选">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="uid">用户 ID</label>
+                    <input id="uid" name="uid" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="sessionId">会话 ID</label>
+                    <input id="sessionId" name="sessionId" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="flowInstanceId">流程实例 ID</label>
+                    <span class="hint">续聊自动回填</span>
+                </div>
+                <input id="flowInstanceId" name="flowInstanceId" autocomplete="off" placeholder="首轮留空">
+            </div>
+
+            <div class="field">
+                <label for="userInput">用户输入</label>
+                    <textarea id="userInput" name="userInput"
+                              placeholder="输入本轮用户说法，按 Ctrl/Command + Enter 发送"></textarea>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="vendorParams">随路参数 JSON</label>
+                    <button class="btn btn-secondary" type="button" id="formatVendorParams">格式化</button>
+                </div>
+                <textarea class="code-input" id="vendorParams" name="vendorParams" spellcheck="false">{}</textarea>
+            </div>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="headers">请求头 JSON</label>
+                    <button class="btn btn-secondary" type="button" id="formatHeaders">格式化</button>
+                </div>
+                <textarea class="code-input" id="headers" name="headers" spellcheck="false">{}</textarea>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary full" type="submit" id="sendButton">发送本轮</button>
+                <button class="btn btn-secondary" type="button" id="newSessionButton">新会话</button>
+                <button class="btn btn-danger" type="button" id="clearButton">清空记录</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="workspace">
+        <header class="workspace-header">
+            <div>
+                <h1>会话轨迹</h1>
+                <div class="subtle" id="summary">尚未发送请求。</div>
+            </div>
+            <div class="status-grid" id="statusGrid">
+                <span class="pill dark">Ready</span>
+            </div>
+        </header>
+
+        <div class="conversation" id="conversation">
+            <div class="empty">
+                填写流程编码与用户输入后发送。<br>
+                首轮不传流程实例 ID，后续轮次会自动续执行。
+            </div>
+        </div>
+
+        <section class="raw-panel">
+            <div class="raw-header">
+                <span>最近一次响应 JSON</span>
+                <button class="btn btn-secondary" type="button" id="copyRawButton">复制</button>
+            </div>
+            <pre id="rawResponse">{}</pre>
+        </section>
+    </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const storageKey = 'textengine.flowTest.form.v1';
+    const form = document.getElementById('requestForm');
+    const endpointInput = document.getElementById('endpoint');
+    const flowCodeInput = document.getElementById('flowCode');
+    const tenantCodeInput = document.getElementById('tenantCode');
+    const uidInput = document.getElementById('uid');
+    const sessionIdInput = document.getElementById('sessionId');
+    const flowInstanceIdInput = document.getElementById('flowInstanceId');
+    const userInput = document.getElementById('userInput');
+    const vendorParamsInput = document.getElementById('vendorParams');
+    const headersInput = document.getElementById('headers');
+    const sendButton = document.getElementById('sendButton');
+    const newSessionButton = document.getElementById('newSessionButton');
+    const clearButton = document.getElementById('clearButton');
+    const conversation = document.getElementById('conversation');
+    const rawResponse = document.getElementById('rawResponse');
+    const statusGrid = document.getElementById('statusGrid');
+    const summary = document.getElementById('summary');
+    const toast = document.getElementById('toast');
+    const copyRawButton = document.getElementById('copyRawButton');
+
+    let turnCount = 0;
+
+    function defaultEndpoint() {
+        const path = window.location.pathname;
+        if (path.startsWith('/chatbotflow/')) {
+            return '/chatbotflow/test/flow/execute-prod';
+        }
+        return '/test/flow/execute-prod';
+    }
+
+    function createId(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function loadSavedForm() {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) {
+            endpointInput.value = defaultEndpoint();
+            uidInput.value = createId('uid');
+            sessionIdInput.value = createId('session');
+            return;
+        }
+
+        try {
+            const values = JSON.parse(saved);
+            endpointInput.value = values.endpoint || defaultEndpoint();
+            flowCodeInput.value = values.flowCode || '';
+            tenantCodeInput.value = values.tenantCode || '';
+            uidInput.value = values.uid || createId('uid');
+            sessionIdInput.value = values.sessionId || createId('session');
+            flowInstanceIdInput.value = values.flowInstanceId || '';
+            vendorParamsInput.value = values.vendorParams || '{}';
+            headersInput.value = values.headers || '{}';
+        } catch (error) {
+            uidInput.value = createId('uid');
+            sessionIdInput.value = createId('session');
+        }
+    }
+
+    function saveForm() {
+        const values = {
+            endpoint: endpointInput.value.trim(),
+            flowCode: flowCodeInput.value.trim(),
+            tenantCode: tenantCodeInput.value.trim(),
+            uid: uidInput.value.trim(),
+            sessionId: sessionIdInput.value.trim(),
+            flowInstanceId: flowInstanceIdInput.value.trim(),
+            vendorParams: vendorParamsInput.value,
+            headers: headersInput.value
+        };
+        localStorage.setItem(storageKey, JSON.stringify(values));
+    }
+
+    function parseJson(text, fieldName) {
+        const value = text.trim();
+        if (!value) {
+            return {};
+        }
+        try {
+            return JSON.parse(value);
+        } catch (error) {
+            throw new Error(`${fieldName} 不是合法 JSON：${error.message}`);
+        }
+    }
+
+    function formatJsonTextarea(textarea, fieldName) {
+        const parsed = parseJson(textarea.value, fieldName);
+        textarea.value = JSON.stringify(parsed, null, 2);
+        saveForm();
+    }
+
+    function compact(value) {
+        return value === '' ? null : value;
+    }
+
+    function buildPayload() {
+        const flowCode = flowCodeInput.value.trim();
+        const uid = uidInput.value.trim();
+        const input = userInput.value.trim();
+
+        if (!flowCode) {
+            throw new Error('流程编码不能为空。');
+        }
+        if (!uid) {
+            throw new Error('用户 ID 不能为空。');
+        }
+        if (!input) {
+            throw new Error('用户输入不能为空。');
+        }
+
+        const payload = {
+            flowCode,
+            uid,
+            tenantCode: compact(tenantCodeInput.value.trim()),
+            flowInstanceId: compact(flowInstanceIdInput.value.trim()),
+            sessionId: compact(sessionIdInput.value.trim()),
+            userInput: input,
+            vendorParams: parseJson(vendorParamsInput.value, '随路参数')
+        };
+
+        Object.keys(payload).forEach((key) => {
+            if (payload[key] === null) {
+                delete payload[key];
+            }
+        });
+
+        return payload;
+    }
+
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 3600);
+    }
+
+    function clearEmptyState() {
+        const empty = conversation.querySelector('.empty');
+        if (empty) {
+            empty.remove();
+        }
+    }
+
+    function appendTurn(payload, result, responseBody, failed) {
+        clearEmptyState();
+
+        const turn = document.createElement('article');
+        turn.className = 'turn';
+
+        const userBubble = document.createElement('div');
+        userBubble.className = 'bubble user';
+        userBubble.textContent = payload.userInput;
+        turn.appendChild(userBubble);
+
+        let reply = '本轮未返回回复文本。';
+        if (result && result.replyText) {
+            reply = result.replyText;
+        } else if (failed) {
+            reply = '请求失败，查看最近一次响应 JSON。';
+        }
+        const botBubble = document.createElement('div');
+        botBubble.className = 'bubble bot';
+        botBubble.textContent = reply;
+        turn.appendChild(botBubble);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta end';
+        const fields = [
+            ['instance', result && result.instanceId],
+            ['version', result && result.flowVersionId],
+            ['finish', result && result.finishReason],
+            ['waitingInput', result && result.waitingInput],
+            ['needsInput', result && result.needsInput],
+            ['intent', result && result.waitingForIntent],
+            ['finished', result && result.finished],
+            ['code', responseBody && responseBody.code]
+        ];
+
+        fields.forEach(([name, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                const item = document.createElement('span');
+                item.className = 'mini';
+                item.textContent = `${name}: ${value}`;
+                meta.appendChild(item);
+            }
+        });
+
+        turn.appendChild(meta);
+        conversation.appendChild(turn);
+        conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function updateStatus(result, responseBody, failed) {
+        const items = [];
+        if (turnCount === 0 && !failed && !result) {
+            items.push(['dark', 'Ready']);
+        } else if (failed) {
+            items.push(['warn', 'Error']);
+        } else if (result && result.finished) {
+            items.push(['ok', 'Finished']);
+        } else if (result && (result.waitingInput || result.needsInput)) {
+            items.push(['warn', 'Waiting Input']);
+        } else {
+            items.push(['dark', 'Running']);
+        }
+
+        if (result && result.instanceId) {
+            items.push(['', result.instanceId]);
+        }
+        if (result && result.finishReason) {
+            items.push(['', result.finishReason]);
+        }
+        if (responseBody && responseBody.code) {
+            items.push(['', `HTTP OK / ${responseBody.code}`]);
+        }
+
+        statusGrid.innerHTML = '';
+        items.forEach(([type, text]) => {
+            const item = document.createElement('span');
+            item.className = `pill ${type}`.trim();
+            item.textContent = text;
+            statusGrid.appendChild(item);
+        });
+
+        summary.textContent = turnCount === 0
+            ? '尚未发送请求。'
+            : `已发送 ${turnCount} 轮，当前会话 ${sessionIdInput.value || '未设置'}。`;
+    }
+
+    async function sendRequest(event) {
+        event.preventDefault();
+
+        let payload;
+        let extraHeaders;
+        try {
+            payload = buildPayload();
+            extraHeaders = parseJson(headersInput.value, '请求头');
+        } catch (error) {
+            showToast(error.message);
+            return;
+        }
+
+        const endpoint = endpointInput.value.trim() || defaultEndpoint();
+        sendButton.disabled = true;
+        sendButton.textContent = '发送中...';
+
+        try {
+            let response = await postFlow(endpoint, payload, extraHeaders);
+            if (response.status === 404 && endpoint.startsWith('/chatbotflow/')) {
+                response = await postFlow(endpoint.replace('/chatbotflow', ''), payload, extraHeaders);
+            }
+
+            const contentType = response.headers.get('content-type') || '';
+            const responseBody = contentType.includes('application/json')
+                ? await response.json()
+                : { code: response.status, message: await response.text(), success: response.ok };
+
+            rawResponse.textContent = JSON.stringify(responseBody, null, 2);
+
+            if (!response.ok || responseBody.success === false) {
+                turnCount += 1;
+                appendTurn(payload, responseBody.data, responseBody, true);
+                updateStatus(responseBody.data, responseBody, true);
+                showToast(responseBody.message || `请求失败：HTTP ${response.status}`);
+                return;
+            }
+
+            const result = responseBody.data || {};
+            if (result.instanceId) {
+                flowInstanceIdInput.value = result.instanceId;
+            }
+
+            turnCount += 1;
+            appendTurn(payload, result, responseBody, false);
+            updateStatus(result, responseBody, false);
+            userInput.value = '';
+            saveForm();
+            userInput.focus();
+        } catch (error) {
+            rawResponse.textContent = JSON.stringify({ message: error.message }, null, 2);
+            turnCount += 1;
+            appendTurn(payload, null, { code: 'FETCH_ERROR', message: error.message }, true);
+            updateStatus(null, { code: 'FETCH_ERROR' }, true);
+            showToast(error.message);
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = '发送本轮';
+        }
+    }
+
+    function postFlow(endpoint, payload, extraHeaders) {
+        return fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...extraHeaders
+            },
+            body: JSON.stringify(payload)
+        });
+    }
+
+    function resetSession() {
+        flowInstanceIdInput.value = '';
+        sessionIdInput.value = createId('session');
+        uidInput.value = uidInput.value.trim() || createId('uid');
+        turnCount = 0;
+        conversation.innerHTML = '<div class="empty">已创建新会话。<br>首轮将不传流程实例 ID。</div>';
+        rawResponse.textContent = '{}';
+        updateStatus(null, null, false);
+        saveForm();
+        userInput.focus();
+    }
+
+    function clearConversation() {
+        turnCount = 0;
+        conversation.innerHTML = '<div class="empty">记录已清空，当前流程实例 ID 保持不变。</div>';
+        rawResponse.textContent = '{}';
+        updateStatus(null, null, false);
+    }
+
+    form.addEventListener('submit', sendRequest);
+    form.addEventListener('input', saveForm);
+    newSessionButton.addEventListener('click', resetSession);
+    clearButton.addEventListener('click', clearConversation);
+    document.getElementById('formatVendorParams').addEventListener('click', () => {
+        try {
+            formatJsonTextarea(vendorParamsInput, '随路参数');
+        } catch (error) {
+            showToast(error.message);
+        }
+    });
+    document.getElementById('formatHeaders').addEventListener('click', () => {
+        try {
+            formatJsonTextarea(headersInput, '请求头');
+        } catch (error) {
+            showToast(error.message);
+        }
+    });
+    copyRawButton.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(rawResponse.textContent);
+            copyRawButton.textContent = '已复制';
+            window.setTimeout(() => {
+                copyRawButton.textContent = '复制';
+            }, 1200);
+        } catch (error) {
+            showToast('复制失败，请手动选择 JSON。');
+        }
+    });
+    userInput.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+            form.requestSubmit();
+        }
+    });
+
+    loadSavedForm();
+    updateStatus(null, null, false);
+</script>
+</body>
+</html>

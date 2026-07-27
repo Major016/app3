@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcUserAgentInfoMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcUserAgentInfo" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="user_id" property="userId" jdbcType="BIGINT" />
+    <result column="account_id" property="accountId" jdbcType="VARCHAR" />
+    <result column="agent_ext" property="agentExt" jdbcType="VARCHAR" />
+    <result column="call_service" property="callService" jdbcType="VARCHAR" />
+    <result column="delete_status" property="deleteStatus" jdbcType="INTEGER" />
+    <result column="created_id" property="createdId" jdbcType="BIGINT" />
+    <result column="created_real_name" property="createdRealName" jdbcType="VARCHAR" />
+    <result column="updated_id" property="updatedId" jdbcType="BIGINT" />
+    <result column="updated_real_name" property="updatedRealName" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `user_id`, `account_id`, `agent_ext`, `call_service`, `delete_status`, `created_id`, 
+    `created_real_name`, `updated_id`, `updated_real_name`, `created_at`, `updated_at`
+  </sql>
+
+  <select id="getAllUserList" resultType="cn.caijiajia.aresplus.domain.vo.UserAgentInfoVo">
+    select
+      u.real_name realName, u.user_name userName, d.dept_name deptName, i.account_id accountId, i.created_at createdAt, i.created_real_name operatorName
+    from plc_user u
+           inner join plc_department d on u.dept_id = d.id
+           left join plc_user_agent_info i on u.id = i.user_id and i.delete_status = 0
+    where u.user_status = 'ONTHEJOB'
+    <if test="realName != null">
+      and u.real_name like concat(#{realName}, '%')
+    </if>
+    <if test="userName != null">
+      and u.user_name like concat(#{userName}, '%')
+    </if>
+    <if test="accountId != null">
+      and i.account_id like concat(#{accountId}, '%')
+    </if>
+    <if test="userNames != null">
+      and u.user_name in
+      <foreach collection="userNames" item="userName" open="(" close=")" separator="," >
+        #{userName}
+      </foreach>
+    </if>
+    <if test="accountIds != null">
+      and i.account_id in
+      <foreach collection="accountIds" item="accountId" open="(" close=")" separator="," >
+        #{accountId}
+      </foreach>
+    </if>
+    order by i.created_at desc , u.updated_at desc, u.id
+  </select>
+
+  <select id="getByUserIdAndDeleteStatus" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from plc_user_agent_info
+    where user_id = #{userId,jdbcType=BIGINT}
+          and delete_status = #{deleteStatus,jdbcType=INTEGER}
+    limit 0,1
+  </select>
+
+</mapper>

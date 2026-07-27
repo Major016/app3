@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <bean class="com.wangyin.schedule.spring.SchedulerFactoryBean" lazy-init="false">
+        <!-- 服务地址 -->
+        <property name="host" value="${jdd.easyjob.host}"/>
+        <!-- appId，必须和sure中的应用名称一致！！ -->
+        <property name="appId" value="${jdd.easyjob.appId}"/>
+        <!-- 秘钥 ，这个在进入任务调度系统的管理端，进入“配置”页面之后查看，复制粘贴即可-->
+        <property name="secret" value="${jdd.easyjob.secret}"/>
+
+    </bean>
+</beans>

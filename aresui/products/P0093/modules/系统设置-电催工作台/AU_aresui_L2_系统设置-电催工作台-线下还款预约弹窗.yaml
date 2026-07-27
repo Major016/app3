@@ -1,0 +1,172 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-线下还款预约弹窗
+name: 线下还款预约弹窗
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue2+ElementUI+TypeScript
+desc: 电催工作台 — 线下还款预约弹窗，支持订单类和账单类两种预约方式
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: ''
+  name: 线下还款预约弹窗
+  component: OfflineRepaymentModal
+  route: collection-workbench
+  type: dialog
+  trigger: null
+  area_id: '188'
+props:
+- name: caseNumber
+  type: String
+  required: false
+  description: 客户号
+- name: offlineCustomerInfo
+  type: Object
+  required: false
+  description: 客户信息对象（customerName/phoneNum/uid/caseNumber）
+entry_apis:
+- url: api/repay/offline/order/get
+  method: GET
+  name: ''
+  description: 订单类 — 查询全部待还计划列表
+- url: api/repay/offline/order/trail
+  method: POST
+  name: ''
+  description: 订单类 — 试算预约还款金额
+- url: api/repay/offline/order/apply
+  method: POST
+  name: ''
+  description: 订单类 — 提交预约申请
+- url: api/repay/offline/order/apply/result
+  method: GET
+  name: ''
+  description: 订单类 — 轮询预约申请结果
+- url: api/repay/offline/enjoy/get
+  method: GET
+  name: ''
+  description: 账单类 — 查询全部待还账单列表
+- url: api/repay/offline/enjoy/trail
+  method: POST
+  name: ''
+  description: 账单类 — 试算预约还款金额
+- url: api/repay/offline/enjoy/apply
+  method: POST
+  name: ''
+  description: 账单类 — 提交预约申请
+- url: api/repay/offline/enjoy/apply/result
+  method: GET
+  name: ''
+  description: 账单类 — 轮询预约申请结果
+layout_tree:
+- type: el-dialog
+  label: 线下还款预约
+  area_id: '188'
+  children:
+  - type: el-descriptions
+    label: 客户信息
+    children:
+    - type: el-descriptions-item
+      label: 客户姓名
+      bind: offlineCustomerInfo.customerName
+    - type: el-descriptions-item
+      label: 注册手机号
+      bind: offlineCustomerInfo.phoneNum
+    - type: el-descriptions-item
+      label: Uid
+      bind: offlineCustomerInfo.uid
+    - type: el-descriptions-item
+      label: 客户号
+      bind: offlineCustomerInfo.caseNumber
+  - type: el-tabs
+    bind: activeName
+    event: handleTabClick
+    children:
+    - type: el-tab-pane
+      label: 订单类
+      name: order
+      children:
+      - type: Order
+        props:
+        - modalVisible
+        - caseNumber
+        emits:
+        - cancel
+        - setLoadingValue
+      ref_detail:
+        component: Order
+        props: modalVisible, caseNumber
+        areas:
+        - search-container:
+          - el-select: 部分还款 (partRepayFlag)
+          - el-select: 分期订单号筛选 (orderNo)
+        - box-card:
+          - el-table: 全部待还计划 (paginatedOrderList)
+          - el-pagination
+        - add-appointment: 添加至预约按钮
+        - box-card: 已选预约列表 (appointmentList)
+        - operate-buttons: 取消/提交
+        apis:
+        - api/repay/offline/order/get (GET, 刷新列表)
+        - api/repay/offline/order/trail (POST, 添加预约试算)
+        - api/repay/offline/order/apply (POST, 提交预约)
+        - api/repay/offline/order/apply/result (GET, 轮询结果)
+    - type: el-tab-pane
+      label: 账单类
+      name: payment
+      children:
+      - type: Statement
+        props:
+        - modalVisible
+        - caseNumber
+        - reqPayment
+        emits:
+        - cancel
+        - setLoadingValue
+      ref_detail:
+        component: Statement
+        props: modalVisible, caseNumber, reqPayment
+        areas:
+        - box-card:
+          - el-table: 全部待还账单 (paginatedOrderList)
+          - el-pagination
+        - add-appointment: 添加至预约按钮
+        - box-card: 已选预约列表 (appointmentList)
+        - operate-buttons: 取消/提交
+        apis:
+        - api/repay/offline/enjoy/get (GET, 刷新列表)
+        - api/repay/offline/enjoy/trail (POST, 添加预约试算)
+        - api/repay/offline/enjoy/apply (POST, 提交预约)
+        - api/repay/offline/enjoy/apply/result (GET, 轮询结果)
+auth_system:
+  description: 弹窗整体 area_id=188；无额外权限控制
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+- 订单类支持跨页连续选择，勾选后行自动选中前面的所有行，取消勾选自动取消后面的所有行
+- 提交预约后进入轮询（最多30次/1秒间隔），code=15000015 继续轮询，success=true 成功
+- 账单类tab切换到时（reqPayment=true）才触发接口请求，延迟加载
+store_interactions:
+  state: []
+  mutations: []
+  actions: []
+watchers:
+- name: modalVisible
+  description: 弹窗关闭时重置 activeName 为 order，清空 reqPayment
+emit_events:
+- name: cancel
+  description: 关闭弹窗
+  payload: null
+- name: setLoadingValue
+  description: 设置子组件的 loading 状态
+  payload:
+    param: loading key
+    value: boolean
+test_points:
+- 订单类tab：勾选订单增加至预约后试算还款金额是否正确，提交后轮询结果是否正常
+- 账单类tab：切换到账单类tab时是否正确触发接口请求，勾选账单添加至预约后提交是否正常
+- 关闭弹窗时 loading、状态、tab 选中是否正确重置
+- 提交预约后如果轮询超时（30次），是否正确提示超时

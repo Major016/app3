@@ -1,0 +1,118 @@
+.full {
+  height: 100%;
+  width: 100%;
+}
+
+.full-absolute {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-center {
+  text-align: center;
+}
+.float-left{
+  float: left;
+}
+
+.float-right{
+  float: right;
+}
+
+.form-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.no-padding {
+  padding: 0 !important;
+}
+
+.no-margin {
+  margin: 0 !important;
+}
+.out-rang{
+  overflow: hidden;
+  text-overflow:ellipsis;
+  white-space: nowrap;
+}
+
+.operate-buttons {
+  margin: 40px auto 0;
+  text-align: center;
+}
+.tableInput {
+  .el-form-item {
+    margin: 10px 20px 20px 0 !important;
+  }
+}
+.overflow-hidden{
+  overflow: hidden;
+}
+/*
+* 报表中用到的样式，使用flex布局
+*/
+.base-item {
+  height: 40px;
+  border-bottom: 1px solid rgb(223, 230, 236);
+  line-height: 20px;
+  align-items: center;
+  display: flex;
+}
+.item {
+  .base-item;
+  justify-content: center;
+}
+.item-right {
+  .base-item;
+  justify-content: center;
+}
+.item-sum {
+  .item-right;
+  font-weight: bold;
+}
+
+.confirm-button {
+  text-align: center;
+  margin-top: 30px;
+}
+
+// databox 头部统计信息
+.databox-title{
+  text-indent: 20px;
+  font-size: 12px;
+  color: #787C88;
+  > * {
+    margin:  0;
+  }
+}
+
+.disabled {
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+.bgf {
+  background-color: #fff !important;
+  border-color: #DCDFE6 !important;
+  color: #606266 !important;
+}
+
+.w50pre {
+  width: 50%;
+}
+
+.labelName_bold {
+  font-weight: bold;
+}

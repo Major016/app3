@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiRobotBpmLogMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiRobotBpmLog">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="ai_robot_id" jdbcType="VARCHAR" property="aiRobotId"/>
+        <result column="version" jdbcType="INTEGER" property="version"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="bpm_process_no" jdbcType="VARCHAR" property="bpmProcessNo"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, ai_robot_id, version, status, bpm_process_no,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <!-- 插入BPM审批流水 -->
+    <insert id="insertAiRobotBpmLog" parameterType="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiRobotBpmLog">
+        INSERT INTO ai_robot_bpm_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="aiRobotId != null">ai_robot_id,</if>
+            <if test="version != null">version,</if>
+            status,
+            <if test="bpmProcessNo != null">bpm_process_no,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="updatedBy != null">updated_by,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="aiRobotId != null">#{aiRobotId, jdbcType=VARCHAR},</if>
+            <if test="version != null">#{version, jdbcType=INTEGER},</if>
+            3,<!-- status: 3=审批中 -->
+            <if test="bpmProcessNo != null">#{bpmProcessNo, jdbcType=VARCHAR},</if>
+            <if test="createdBy != null">#{createdBy, jdbcType=VARCHAR},</if>
+            <if test="updatedBy != null">#{updatedBy, jdbcType=VARCHAR},</if>
+        </trim>
+    </insert>
+
+    <!-- 根据机器人ID和版本号查询审批流水 -->
+    <select id="selectByAiRobotIdAndVersion" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_robot_bpm_log
+        WHERE ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+          AND version = #{version, jdbcType=INTEGER}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据机器人ID查询最近一条审批流水 -->
+    <select id="selectLatestByAiRobotId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_robot_bpm_log
+        WHERE ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <!-- 根据BPM工单号查询审批流水 -->
+    <select id="selectByBpmProcessNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_robot_bpm_log
+        WHERE bpm_process_no = #{bpmProcessNo, jdbcType=VARCHAR}
+        LIMIT 1
+    </select>
+
+    <!-- 根据BPM工单号更新审批状态 -->
+    <update id="updateStatusByBpmProcessNo">
+        UPDATE ai_robot_bpm_log
+        SET status = #{status},
+            updated_by = #{updatedBy}
+        WHERE bpm_process_no = #{bpmProcessNo}
+    </update>
+
+    <!-- 根据机器人ID和版本号更新审批状态 -->
+    <update id="updateStatusByAiRobotIdAndVersion">
+        UPDATE ai_robot_bpm_log
+        SET status = #{status},
+            updated_by = #{updatedBy}
+        WHERE ai_robot_id = #{aiRobotId}
+          AND version = #{version}
+          AND status = 3
+    </update>
+
+    <!-- 查询指定机器人ID在审批中的流水 -->
+    <select id="selectApprovingByAiRobotId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_robot_bpm_log
+        WHERE ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+          AND status = 3
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,361 @@
+@startuml architecture
+
+title POC2 Architecture (POC简化版)
+
+participant "客服路由" as rt
+participant "l1 agent" as a1
+participant "l2 agent" as a2
+participant "LLM" as llm
+participant "知识库" as kb
+participant "配置" as cfg
+participant "FileCache" as cache
+
+note right of cache
+    POC使用文件缓存，不用Redis
+    路径: .cache/sessions/{session_id}/
+end note
+
+
+== l1 agent 消息处理 ==
+rt-\\a1 : 发送消息
+activate a1
+
+a1->cfg : 加载l1_system.md、skill_router.md、rules.md
+activate cfg
+return
+
+a1->cache : 读取skill缓存（session级）
+activate cache
+note right of cache
+    skill_cache结构（两级索引）:
+    {
+        "session_id": "xxx",
+        "active_skills": {
+            "SKL001": ["查询订单规则.md", "订单状态说明.md"],
+            "SKL002": ["退款规则.md", "退款SOP.md"]
+        },
+        "last_update": "timestamp",
+        "clear_reason": null
+    }
+end note
+return active_skills字典
+
+a1->kb : 加载l1_skill_meta_list\n加载i_set_skill_tool\n按需加载skill_content（根据active_skills字典加载对应的references）\n按需加载skill中指定的tools
+activate kb
+note right of kb
+    两级索引加载:
+    1. skill_meta_list: 所有skill的元数据（始终加载）
+    2. skill_content: 只加载active_skills中指定的references
+
+    例如: active_skills = {"SKL001": ["规则.md", "FAQ.md"]}
+    则加载: skills/SKL001/规则.md + skills/SKL001/FAQ.md
+end note
+return
+
+a1->cache : 加载本轮历史对话、本用户历史会话摘要
+activate cache
+note right of cache
+    对话历史加载策略（滑动窗口）:
+    1. 最近3轮: 完整对话（user+assistant消息）
+    2. 更早对话: 压缩摘要
+    3. 用户历史: 最近5次会话摘要
+
+    FileCache路径:
+    - chat_history:{session_id}:l1 (List)
+    - session_summary:{session_id}:l1 (Hash)
+    - user_summary:{user_id} (Hash)
+end note
+return 对话历史和摘要
+
+loop tool_calling的次数<5
+
+a1->a1 : 组装大模型请求
+note right of a1
+    messages
+        |-l1_system.md（agent提示词）
+            |-skill_router.md（skill路由规则）
+                |-l1_skill_meta_list（skill清单）
+            |-rules.md（agent通用规则）
+            |-skill_content（本轮加载的skill内容）
+        |-对话上下文
+            |-用户本轮消息
+            |-用户本次会话的历史
+            |-用户历史会话的摘要
+        |-tool_calling_response（上一轮tool_calling的结果）
+    tools
+        |-i_set_skill_tool（更新skill缓存）
+            |-参数: active_skills（字典）
+            |-功能: 直接覆盖Redis中的active_skills
+        |-本轮加载的skill中指定的tools
+end note
+a1->llm : 调用大模型
+activate llm
+
+alt LLM调用成功
+    return 正常响应
+else LLM调用失败
+    return error
+    a1->cache : 记录错误日志
+    activate cache
+    note right of cache
+        错误处理:
+        1. 记录到errors.log
+        2. 可选：重试3次
+        3. 最终失败返回error
+    end note
+    return
+    a1-\\rt : type=error, content="系统异常，请稍后重试"
+    deactivate a1
+end
+
+alt 大模型返回content, type=msg
+    a1-\\rt : type=msg, content=用户消息
+else 大模型返回content, type=out_of_scope
+    a1->cache : 生成最终摘要并清空skill缓存
+    activate cache
+    note right of cache
+        会话结束处理:
+        1. 生成session_summary（完整摘要）
+        2. 更新user_summary（追加本次会话）
+        3. 清空skill缓存: active_skills = {}
+        4. 更新session_meta: status=out_of_scope
+    end note
+    return
+    a1-\\rt : type=out_of_scope, content=l1 agent本次会话的摘要
+else 大模型返回content, type=escalate
+    a1->cache : 保存escalate信息并生成L1摘要
+    activate cache
+    note right of cache
+        升级到L2处理:
+        1. 保存escalate_info（原因、摘要、关键点、建议）
+        2. 生成L1的完整session_summary
+        3. 更新session_meta: escalated_to_l2=true
+        4. 清空L1的skill缓存
+    end note
+    return
+    a1-\\rt : type=escalate, content=escalate信息
+else 大模型返回tool
+    a1->a1 : 执行tool_calling
+    note right of a1
+        如果是i_set_skill_tool:
+        - 直接覆盖FileCache中的active_skills
+        - active_skills = tool_args["active_skills"]
+        - 下一轮对话开始时会加载新的references
+
+        如果是业务tool:
+        - 调用Mock服务API
+        - 返回结果
+    end note
+
+    alt tool是i_set_skill_tool
+        a1->cache : 覆盖active_skills
+        activate cache
+        return
+    else tool是业务tool
+        a1->a1 : 调用Mock服务
+        alt Tool调用成功
+            a1->a1 : 记录tool_calls.jsonl
+        else Tool调用失败
+            a1->cache : 记录错误日志
+            activate cache
+            note right of cache
+                Tool错误处理:
+                1. 记录到errors.log
+                2. 记录到tool_calls.jsonl (success=false)
+                3. 返回错误信息给LLM
+            end note
+            return
+        end
+    end
+end
+
+a1->cache : 更新各种会话消息和摘要
+activate cache
+note right of cache
+    更新内容:
+    1. 保存本轮消息到chat_history
+    2. 更新turn_count
+    3. 每3轮生成一次session_summary
+    4. 会话结束时更新user_summary
+
+    摘要生成时机:
+    - turn_count % 3 == 0: 增量摘要
+    - 会话结束: 完整摘要
+end note
+return
+
+end
+
+
+== l2 agent 消息处理 ==
+rt-\\a2 : 发送消息
+activate a2
+note right of rt
+    路由只传递用户消息
+    L2 agent自己从Redis加载:
+    - L1的会话摘要
+    - 用户历史摘要
+    - L2自己的对话历史
+end note
+
+a2->cfg : 加载l2_system.md、skill_router.md、rules.md
+activate cfg
+return
+
+a2->cache : 读取skill缓存（session级，L2独立缓存）
+activate cache
+note right of cache
+    L2的skill缓存独立于L1（两级索引）:
+    {
+        "session_id": "xxx",
+        "agent_level": "l2",
+        "active_skills": {},  // L2首次为空，需重新判断
+        "last_update": "timestamp",
+        "clear_reason": null
+    }
+
+    同时检查escalate状态:
+    - 读取session_meta.escalated_to_l2
+    - 如果为true，读取escalate_info
+end note
+return active_skills字典 + escalate状态
+
+a2->kb : 加载l2_skill_meta_list\n加载i_set_skill_tool\n按需加载skill_content（根据active_skills字典加载对应的references）\n按需加载skill中指定的tools
+activate kb
+note right of kb
+    两级索引加载:
+    1. skill_meta_list: 所有skill的元数据（始终加载）
+    2. skill_content: 只加载active_skills中指定的references
+
+    例如: active_skills = {"SKL001": ["规则.md", "FAQ.md"]}
+    则加载: skills/SKL001/规则.md + skills/SKL001/FAQ.md
+end note
+return
+
+a2->cache : 加载本轮历史对话、本用户历史会话摘要
+activate cache
+note right of cache
+    L2加载内容:
+    1. L2自己的对话历史（chat_history:sess:l2）
+    2. 用户历史摘要（user_summary:user_id）
+    3. 如果是从L1升级来的:
+       - L1的会话摘要（session_summary:sess:l1）
+       - escalate信息（escalate_info:sess）
+
+    escalate_info包含:
+    - reason: 升级原因
+    - summary: L1处理摘要
+    - key_points: 关键信息
+    - attempted_actions: L1已尝试的操作
+    - next_steps: 建议的下一步
+end note
+return 对话历史、摘要、escalate信息
+
+loop tool_calling的次数<5
+
+a2->a2 : 组装大模型请求
+note right of a2
+    messages
+        |-l2_system.md（agent提示词）
+            |-skill_router.md（skill路由规则）
+                |-l2_skill_meta_list（skill清单）
+            |-rules.md（agent通用规则）
+            |-skill_content（本轮加载的skill内容）
+        |-escalate上下文（如果是从L1升级）
+            |-升级原因
+            |-L1处理摘要
+            |-关键信息（不要重复询问）
+            |-L1已尝试的操作
+            |-建议的下一步
+        |-对话上下文
+            |-用户本轮消息
+            |-用户本次会话的历史（L2的）
+            |-用户历史会话的摘要
+        |-tool_calling_response（上一轮tool_calling的结果）
+    tools
+        |-i_set_skill_tool（更新skill缓存）
+            |-参数: active_skills（字典）
+            |-功能: 直接覆盖Redis中的active_skills
+        |-本轮加载的skill中指定的tolls
+end note
+a2->llm : 调用大模型
+activate llm
+
+alt LLM调用成功
+    return 正常响应
+else LLM调用失败
+    return error
+    a2->cache : 记录错误日志
+    activate cache
+    note right of cache
+        错误处理:
+        1. 记录到errors.log
+        2. 可选：重试3次
+        3. 最终失败返回error
+    end note
+    return
+    a2-\\rt : type=error, content="系统异常，请稍后重试"
+    deactivate a2
+end
+
+alt 大模型返回content, type=msg
+    a2-\\rt : type=msg, content=用户消息
+else 大模型返回content, type=out_of_scope
+    a2->cache : 生成最终摘要并清空skill缓存
+    activate cache
+    note right of cache
+        L2会话结束:
+        1. 生成L2的session_summary
+        2. 合并L1+L2摘要更新user_summary
+        3. 清空L2的skill缓存
+        4. 更新session_meta: status=out_of_scope
+    end note
+    return
+    a2-\\rt : type=out_of_scope, content=l1 agent & l2 agent本次会话的摘要
+else 大模型返回content, type=to_human
+    a2->cache : 生成最终摘要并清空skill缓存
+    activate cache
+    note right of cache
+        转人工处理:
+        1. 生成L2的完整session_summary
+        2. 合并L1+L2摘要更新user_summary
+        3. 清空L2的skill缓存
+        4. 更新session_meta: status=to_human
+        5. 摘要传递给人工客服
+    end note
+    return
+    a2-\\rt : type=to_human, content=l1 agent & l2 agent本次会话的摘要
+else 大模型返回tool
+    a2->a2 : 执行tool_calling
+    note right of a2
+        如果是i_set_skill_tool:
+        - 直接覆盖Redis中的active_skills
+        - active_skills = tool_args["active_skills"]
+        - 下一轮对话开始时会加载新的references
+
+        如果是业务tool:
+        - 执行业务逻辑
+        - 返回结果
+    end note
+
+    alt tool是i_set_skill_tool
+        a2->cache : 覆盖active_skills
+        activate cache
+        return
+    end
+end
+
+a2->cache : 更新各种会话消息和摘要
+activate cache
+note right of cache
+    L2更新内容:
+    1. 保存本轮消息到chat_history:sess:l2
+    2. 更新L2的turn_count
+    3. 每3轮生成L2的session_summary
+    4. 会话结束时合并L1+L2摘要到user_summary
+end note
+return
+
+end
+
+@enduml

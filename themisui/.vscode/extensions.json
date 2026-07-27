@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "cpylua.language-postcss",
+    "EditorConfig.editorconfig",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "stylelint.vscode-stylelint",
+    "drKnoxy.eslint-disable-snippets",
+    "codezombiech.gitignore",
+    "aaron-bond.better-comments",
+    "jasonnutter.search-node-modules",
+    "mikestead.dotenv",
+    "gruntfuggly.todo-tree"
+  ]
+}

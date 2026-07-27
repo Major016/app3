@@ -1,0 +1,193 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-AMQ催收记录
+name: AMQ催收记录
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: AMQ历史催收记录列表，展示操作时间、类别、处理、结果、联络人等信息，支持播放录音；时间跨度限制最多1年
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: AMQ催收记录
+  component: src/pages/collection-workbench/flowing-module/history-push-down.vue
+  route: ''
+  type: tab
+  trigger: null
+  area_id: '356'
+props:
+- name: uid
+  type: String
+  description: 客户UID
+  required: false
+  source: L1 催收工作台
+- name: caseNumber
+  type: String
+  description: 案件号，默认取自路由参数
+  required: false
+  source: L1 催收工作台
+entry_apis:
+- name: 查询AMQ历史催收记录
+  method: POST
+  url: /api/collectionHistory/queryHistory
+  service: CaseFollowSpaceController.queryHistory
+  request_params:
+    nickName: searchForm.nickName
+    type: searchForm.type
+    contactPersonName: searchForm.contactPersonName
+    handle: searchForm.handle
+    operationResultDesc: searchForm.operationResultDesc
+    uid: caseInfo.uid || prop.uid
+    startDate: searchForm.date[0] || 一年前
+    endDate: searchForm.date[1] || 当前日期 23:59:59
+    pageNo: pageIndex
+    pages: pageSize
+  response_use: 返回 data 列表 / totalPageSizes
+layout_tree:
+- type: search_form
+  component: time-search
+  fields:
+  - label: 操作人
+    name: nickName
+    type: input
+  - label: 类别
+    name: type
+    type: select
+  - label: 联络人
+    name: contactPersonName
+    type: input
+  - label: 处理
+    name: handle
+    type: select
+  - label: 结果
+    name: operationResultDesc
+    type: select
+  options:
+    dateRequired: false
+  buttons:
+  - name: 搜索
+    btn_id: '357'
+    trigger: click → refresh()
+  - name: 重置
+    btn_id: '358'
+    trigger: click → reset()
+- type: data_view
+  name: AMQ催收记录表格
+  component: el-table
+  apis:
+  - name: 查询AMQ历史催收记录
+    method: POST
+    url: /api/collectionHistory/queryHistory
+    service: CaseFollowSpaceController.queryHistory
+  columns:
+  - prop: operationDate
+    label: 操作时间
+    width: 200
+    format: $filter.dateTimeFormat(JSON.parse(value))
+  - prop: type
+    label: 类别
+  - prop: handle
+    label: 处理
+  - prop: operationResultDesc
+    label: 结果
+    width: 200
+    show-overflow-tooltip: true
+  - prop: contactPersonName
+    label: 联络人
+    show-overflow-tooltip: true
+  - prop: contactPhoneNum
+    label: 联系方式
+  - prop: nickName
+    label: 操作人
+  - prop: fakeNumber
+    label: 虚拟号
+  - prop: remark
+    label: 备注
+    width: 300
+    show-overflow-tooltip: true
+  - label: 操作
+    width: 300
+    actions:
+    - name: 播放录音
+      btn_id: '359'
+      auth: auth.a
+      condition: phoneRecordSid 包含 '-'
+      trigger: click → playRecord() → getRecordFile()
+      api:
+        name: 获取AMQ录音文件
+        method: GET
+        url: /api/collectionHistory/queryRecord/{realName}/{id}
+        service: direct XHR
+        request_params:
+          realName: userData.realName
+          id: row.phoneRecordSid
+        response_use: blob 音频文件播放
+  pagination:
+    component: el-pagination
+    pageSize: 20
+    pageSizeOpts:
+    - 20
+    - 30
+    - 50
+    - 100
+    - 200
+auth_system:
+  description: 基于路由 from 参数和 case-pool 工具获取按钮权限映射(auth)
+  permission_variable_descriptions:
+    auth: getAuthBtn($route.query.from) 返回按钮权限映射对象
+  hardcoded_permissions: {}
+  dynamic_auth_mapping:
+    auth.a: 播放录音按钮权限
+  tab_auth: null
+special_logic:
+  copy_protection:
+    description: 非 isOpenPaste 用户禁止复制页面内容，禁用在 history-tab DOM 上
+  time_span_limit:
+    description: 查询时间跨度不能超过1年(31536000000ms)，超出则提示"时间跨度不能超过1年！"
+  default_date_range:
+    description: 未选择结束时间时，默认结束时间为今天23:59:59，开始时间为一年前
+  record_playback:
+    description: 通过 XHR GET 请求 /api/collectionHistory/queryRecord/{realName}/{phoneRecordSid}
+      获取 blob 音频并播放
+store_interactions:
+  state:
+  - telCodeList
+  - userData
+  - collection-workbench/caseInfo
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- point: 列表加载-默认查询
+  description: 页面挂载后自动查询AMQ催收记录，默认时间范围最近一年
+  preconditions:
+  - caseInfo.uid: 有效 UID
+  input: 页面挂载
+  expected: 调用 queryHistory API，startDate和endDate 为默认范围
+- point: 时间跨度校验
+  description: 选择时间范围超过1年时提示错误
+  preconditions:
+  - caseInfo.uid: 有效 UID
+  input: 选择超过1年的时间范围，点击搜索
+  expected: 弹出"时间跨度不能超过1年！"提示，不发起请求
+- point: 按钮-播放录音
+  description: 点击播放录音按钮获取录音文件
+  preconditions:
+  - row.phoneRecordSid: 包含 '-' 的有效值
+  input: 点击"播放录音"按钮
+  expected: 调用 XHR GET /api/collectionHistory/queryRecord/{realName}/{sid}，获取音频并播放
+- point: 分页翻页
+  description: 点击分页下一页
+  preconditions:
+  - caseInfo.uid: 有效 UID
+  input: 点击分页第2页
+  expected: pageIndex=2, refresh(1)
+- point: 内容筛选
+  description: 按操作人/类别/联络人等筛选条件搜索
+  preconditions:
+  - caseInfo.uid: 有效 UID
+  input: 输入操作人名称，点击搜索
+  expected: request params 包含 nickName

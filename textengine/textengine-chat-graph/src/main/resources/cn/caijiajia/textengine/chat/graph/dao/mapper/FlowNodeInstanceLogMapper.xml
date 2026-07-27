@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowNodeInstanceLogMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowNodeInstanceLog">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="instance_id" property="instanceId" />
+        <result column="node_instance_id" property="nodeInstanceId" />
+        <result column="seq_no" property="seqNo" />
+        <result column="log_type" property="logType" />
+        <result column="event_time" property="eventTime" />
+        <result column="title" property="title" />
+        <result column="duration_ms" property="durationMs" />
+        <result column="log_detail" property="logDetail" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, instance_id, node_instance_id, seq_no, log_type, event_time,
+        title, duration_ms, log_detail, created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <insert id="batchInsert">
+        INSERT INTO flow_node_instance_log (
+            tenant_code, instance_id, node_instance_id, seq_no, log_type, event_time,
+            title, duration_ms, log_detail, created_by, updated_by, created_at, updated_at
+        )
+        VALUES
+        <foreach collection="logs" item="log" separator=",">
+            (
+                #{log.tenantCode}, #{log.instanceId}, #{log.nodeInstanceId}, #{log.seqNo},
+                #{log.logType}, #{log.eventTime}, #{log.title}, #{log.durationMs},
+                #{log.logDetail}, #{log.createdBy}, #{log.updatedBy}, #{log.createdAt},
+                #{log.updatedAt}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectRecentConversationLogs" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM (
+            SELECT <include refid="Base_Column_List" />
+            FROM flow_node_instance_log
+            WHERE instance_id = #{instanceId}
+              AND log_type IN ('USER_INPUT', 'BOT_REPLY')
+            ORDER BY seq_no DESC, id DESC
+            LIMIT #{limit}
+        ) recent_logs
+        ORDER BY seq_no ASC, id ASC
+    </select>
+
+</mapper>

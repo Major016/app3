@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiTaskRecordLogMapper">
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiTaskRecordLog">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="record_no" jdbcType="VARCHAR" property="recordNo"/>
+        <result column="batch_no" jdbcType="VARCHAR" property="batchNo"/>
+        <result column="task_no" jdbcType="VARCHAR" property="taskNo"/>
+        <result column="call_record_id" jdbcType="VARCHAR" property="callRecordId"/>
+        <result column="callcenter_call_uuid" jdbcType="VARCHAR" property="callcenterCallUuid"/>
+        <result column="start_time" jdbcType="TIMESTAMP" property="startTime"/>
+        <result column="end_time" jdbcType="TIMESTAMP" property="endTime"/>
+        <result column="call_record_file_info" jdbcType="VARCHAR" property="callRecordFileInfo"/>
+        <result column="duration" jdbcType="INTEGER" property="duration"/>
+        <result column="score" jdbcType="INTEGER" property="score"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`tenant`,`record_no`,`batch_no`,`task_no`,`call_record_id`,`callcenter_call_uuid`,`start_time`,`end_time`,`call_record_file_info`,`duration`,`score`,`status`,`created_by`,`updated_by`,`created_at`,`updated_at`
+    </sql>
+
+    <select id="queryLogByRecordNo" resultMap="ResultMap">
+        select
+        <include refid="Base_Columns"/>
+        from `ai_task_record_log`
+        WHERE record_no = #{recordNo}
+        ORDER BY start_time DESC
+    </select>
+
+    <select id="countByRecordNoAndTimeRange" resultType="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiTaskRecordLogMapper$RecordLogStatistics">
+        SELECT
+            COUNT(*) AS totalCount,
+            IFNULL(MAX(score), 0) AS maxScore
+        FROM `ai_task_record_log`
+        WHERE record_no = #{recordNo}
+        AND status = 1
+        AND start_time >= #{startTime}
+    </select>
+
+    <select id="getMaxScoreByRecordNo" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(score), 0)
+        FROM `ai_task_record_log`
+        WHERE record_no = #{recordNo}
+        AND status = 1
+    </select>
+
+    <!-- 只更新话务相关字段，避免覆盖其他字段 -->
+    <update id="updateCallInfo">
+        UPDATE `ai_task_record_log`
+        SET start_time = #{startTime},
+            end_time = #{endTime},
+            duration = #{duration},
+            callcenter_call_uuid = #{callcenterCallUuid},
+            status = #{status},
+            updated_by = 'system',
+            updated_at = NOW()
+        WHERE record_no = #{recordNo}
+        AND call_record_id = #{callRecordId}
+    </update>
+
+    <!-- 只更新录音相关字段，避免覆盖其他字段 -->
+    <update id="updateAudioInfo">
+        UPDATE `ai_task_record_log`
+        SET call_record_file_info = #{callRecordFileInfo},
+            callcenter_call_uuid = #{callcenterCallUuid},
+            updated_by = 'system',
+            updated_at = NOW()
+        WHERE record_no = #{recordNo}
+        AND call_record_id = #{callRecordId}
+    </update>
+
+    <!-- 只更新评分字段，避免覆盖其他字段 -->
+    <update id="updateScoreInfo">
+        UPDATE `ai_task_record_log`
+        SET score = #{score},
+            updated_by = 'system',
+            updated_at = NOW()
+        WHERE record_no = #{recordNo}
+        AND call_record_id = #{callRecordId}
+    </update>
+
+</mapper>

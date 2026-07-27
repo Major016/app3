@@ -1,0 +1,101 @@
+diff --git a/node_modules/element-ui/lib/element-ui.common.js b/node_modules/element-ui/lib/element-ui.common.js
+index 25d11ab..e7be141 100644
+--- a/node_modules/element-ui/lib/element-ui.common.js
++++ b/node_modules/element-ui/lib/element-ui.common.js
+@@ -23883,6 +23883,8 @@ var tab_navvue_type_script_lang_js_firstUpperCase = function firstUpperCase(str)
+       var activeTab = this.$el.querySelector('.is-active');
+       if (!activeTab) return;
+       var navScroll = this.$refs.navScroll;
++      // FIXED: 防止组件销毁时 navScroll 为 undefined 导致 getBoundingClientRect 错误
++      if (!navScroll) return;
+       var isHorizontal = ['top', 'bottom'].indexOf(this.rootTabs.tabPosition) !== -1;
+       var activeTabBounding = activeTab.getBoundingClientRect();
+       var navScrollBounding = navScroll.getBoundingClientRect();
+@@ -32330,6 +32332,8 @@ function renderThumbStyle(_ref) {
+     },
+     clickTrackHandler: function clickTrackHandler(e) {
+       var offset = Math.abs(e.target.getBoundingClientRect()[this.bar.direction] - e[this.bar.client]);
++      // FIXED: 防止组件销毁时 thumb 为 undefined 导致错误
++      if (!this.$refs.thumb) return;
+       var thumbHalf = this.$refs.thumb[this.bar.offset] / 2;
+       var thumbPositionPercentage = (offset - thumbHalf) * 100 / this.$el[this.bar.offset];
+ 
+@@ -32352,6 +32356,8 @@ function renderThumbStyle(_ref) {
+       if (!prevPage) return;
+ 
+       var offset = (this.$el.getBoundingClientRect()[this.bar.direction] - e[this.bar.client]) * -1;
++      // FIXED: 防止组件销毁时 thumb 为 undefined 导致错误
++      if (!this.$refs.thumb) return;
+       var thumbClickPosition = this.$refs.thumb[this.bar.offset] - prevPage;
+       var thumbPositionPercentage = (offset - thumbClickPosition) * 100 / this.$el[this.bar.offset];
+ 
+diff --git a/node_modules/element-ui/lib/scrollbar.js b/node_modules/element-ui/lib/scrollbar.js
+index ca51a31..2f72a61 100644
+--- a/node_modules/element-ui/lib/scrollbar.js
++++ b/node_modules/element-ui/lib/scrollbar.js
+@@ -205,6 +205,8 @@ function renderThumbStyle(_ref) {
+     },
+     clickTrackHandler: function clickTrackHandler(e) {
+       var offset = Math.abs(e.target.getBoundingClientRect()[this.bar.direction] - e[this.bar.client]);
++      // FIXED: 防止组件销毁时 thumb 为 undefined 导致错误
++      if (!this.$refs.thumb) return;
+       var thumbHalf = this.$refs.thumb[this.bar.offset] / 2;
+       var thumbPositionPercentage = (offset - thumbHalf) * 100 / this.$el[this.bar.offset];
+ 
+@@ -227,6 +229,8 @@ function renderThumbStyle(_ref) {
+       if (!prevPage) return;
+ 
+       var offset = (this.$el.getBoundingClientRect()[this.bar.direction] - e[this.bar.client]) * -1;
++      // FIXED: 防止组件销毁时 thumb 为 undefined 导致错误
++      if (!this.$refs.thumb) return;
+       var thumbClickPosition = this.$refs.thumb[this.bar.offset] - prevPage;
+       var thumbPositionPercentage = (offset - thumbClickPosition) * 100 / this.$el[this.bar.offset];
+ 
+diff --git a/node_modules/element-ui/lib/tabs.js b/node_modules/element-ui/lib/tabs.js
+index 352c111..f432050 100644
+--- a/node_modules/element-ui/lib/tabs.js
++++ b/node_modules/element-ui/lib/tabs.js
+@@ -412,6 +412,8 @@ var tab_navvue_type_script_lang_js_firstUpperCase = function firstUpperCase(str)
+       var activeTab = this.$el.querySelector('.is-active');
+       if (!activeTab) return;
+       var navScroll = this.$refs.navScroll;
++      // FIXED: 防止组件销毁时 navScroll 为 undefined 导致 getBoundingClientRect 错误
++      if (!navScroll) return;
+       var isHorizontal = ['top', 'bottom'].indexOf(this.rootTabs.tabPosition) !== -1;
+       var activeTabBounding = activeTab.getBoundingClientRect();
+       var navScrollBounding = navScroll.getBoundingClientRect();
+diff --git a/node_modules/element-ui/packages/scrollbar/src/bar.js b/node_modules/element-ui/packages/scrollbar/src/bar.js
+index 0cf4c7e..bab708d 100644
+--- a/node_modules/element-ui/packages/scrollbar/src/bar.js
++++ b/node_modules/element-ui/packages/scrollbar/src/bar.js
+@@ -50,6 +50,8 @@ export default {
+ 
+     clickTrackHandler(e) {
+       const offset = Math.abs(e.target.getBoundingClientRect()[this.bar.direction] - e[this.bar.client]);
++      // FIXED: 防止组件销毁时 thumb 为 undefined 导致错误
++      if (!this.$refs.thumb) return;
+       const thumbHalf = (this.$refs.thumb[this.bar.offset] / 2);
+       const thumbPositionPercentage = ((offset - thumbHalf) * 100 / this.$el[this.bar.offset]);
+ 
+@@ -72,6 +74,8 @@ export default {
+       if (!prevPage) return;
+ 
+       const offset = ((this.$el.getBoundingClientRect()[this.bar.direction] - e[this.bar.client]) * -1);
++      // FIXED: 防止组件销毁时 thumb 为 undefined 导致错误
++      if (!this.$refs.thumb) return;
+       const thumbClickPosition = (this.$refs.thumb[this.bar.offset] - prevPage);
+       const thumbPositionPercentage = ((offset - thumbClickPosition) * 100 / this.$el[this.bar.offset]);
+ 
+diff --git a/node_modules/element-ui/packages/tabs/src/tab-nav.vue b/node_modules/element-ui/packages/tabs/src/tab-nav.vue
+index 19096f2..d8c3793 100644
+--- a/node_modules/element-ui/packages/tabs/src/tab-nav.vue
++++ b/node_modules/element-ui/packages/tabs/src/tab-nav.vue
+@@ -85,6 +85,8 @@
+         const activeTab = this.$el.querySelector('.is-active');
+         if (!activeTab) return;
+         const navScroll = this.$refs.navScroll;
++        // FIXED: 防止组件销毁时 navScroll 为 undefined 导致 getBoundingClientRect 错误
++        if (!navScroll) return;
+         const isHorizontal = ['top', 'bottom'].indexOf(this.rootTabs.tabPosition) !== -1;
+         const activeTabBounding = activeTab.getBoundingClientRect();
+         const navScrollBounding = navScroll.getBoundingClientRect();

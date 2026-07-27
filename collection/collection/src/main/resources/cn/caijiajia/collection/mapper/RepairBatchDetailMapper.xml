@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.mapper.RepairBatchDetailMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.collection.domain.RepairBatchDetail" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="batch_no" property="batchNo" jdbcType="VARCHAR" />
+    <result column="case_no" property="caseNo" jdbcType="VARCHAR" />
+    <result column="custom_no" property="customNo" jdbcType="VARCHAR" />
+    <result column="uid" property="uid" jdbcType="VARCHAR" />
+    <result column="mobile" property="mobile" jdbcType="VARCHAR" />
+    <result column="phone_num" property="phoneNum" jdbcType="INTEGER" />
+    <result column="idno" property="idno" jdbcType="VARCHAR" />
+    <result column="idno_md5" property="idnoMd5" jdbcType="VARCHAR" />
+    <result column="custom_name" property="customName" jdbcType="VARCHAR" />
+    <result column="repair_status" property="repairStatus" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+  </resultMap>
+  <resultMap id="ResultMapWithBLOBs" type="cn.caijiajia.collection.domain.RepairBatchDetail" extends="BaseResultMap" >
+    <result column="unicom_customer_ids" property="unicomCustomerIds" jdbcType="LONGVARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    id, batch_no, case_no, custom_no, uid, mobile, phone_num, idno, idno_md5, custom_name, 
+    repair_status, created_at, created_by, updated_at, updated_by
+  </sql>
+  <sql id="Blob_Column_List" >
+    unicom_customer_ids
+  </sql>
+  <insert id="insertSelective" parameterType="cn.caijiajia.collection.domain.RepairBatchDetail" >
+    <selectKey resultType="java.lang.Long" keyProperty="id" order="AFTER" >
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+    insert into repair_batch_detail
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="batchNo != null" >
+        batch_no,
+      </if>
+      <if test="caseNo != null" >
+        case_no,
+      </if>
+      <if test="customNo != null" >
+        custom_no,
+      </if>
+      <if test="uid != null" >
+        uid,
+      </if>
+      <if test="mobile != null" >
+        mobile,
+      </if>
+      <if test="phoneNum != null" >
+        phone_num,
+      </if>
+      <if test="idno != null" >
+        idno,
+      </if>
+      <if test="idnoMd5 != null" >
+        idno_md5,
+      </if>
+      <if test="customName != null" >
+        custom_name,
+      </if>
+      <if test="repairStatus != null" >
+        repair_status,
+      </if>
+      <if test="createdAt != null" >
+        created_at,
+      </if>
+      <if test="createdBy != null" >
+        created_by,
+      </if>
+      <if test="updatedAt != null" >
+        updated_at,
+      </if>
+      <if test="updatedBy != null" >
+        updated_by,
+      </if>
+      <if test="unicomCustomerIds != null" >
+        unicom_customer_ids,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="batchNo != null" >
+        #{batchNo,jdbcType=VARCHAR},
+      </if>
+      <if test="caseNo != null" >
+        #{caseNo,jdbcType=VARCHAR},
+      </if>
+      <if test="customNo != null" >
+        #{customNo,jdbcType=VARCHAR},
+      </if>
+      <if test="uid != null" >
+        #{uid,jdbcType=VARCHAR},
+      </if>
+      <if test="mobile != null" >
+        #{mobile,jdbcType=VARCHAR},
+      </if>
+      <if test="phoneNum != null" >
+        #{phoneNum,jdbcType=INTEGER},
+      </if>
+      <if test="idno != null" >
+        #{idno,jdbcType=VARCHAR},
+      </if>
+      <if test="idnoMd5 != null" >
+        #{idnoMd5,jdbcType=VARCHAR},
+      </if>
+      <if test="customName != null" >
+        #{customName,jdbcType=VARCHAR},
+      </if>
+      <if test="repairStatus != null" >
+        #{repairStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null" >
+        #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        #{updatedBy,jdbcType=VARCHAR},
+      </if>
+      <if test="unicomCustomerIds != null" >
+        #{unicomCustomerIds,jdbcType=LONGVARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="cn.caijiajia.collection.domain.RepairBatchDetail" >
+    update repair_batch_detail
+    <set >
+      <if test="batchNo != null" >
+        batch_no = #{batchNo,jdbcType=VARCHAR},
+      </if>
+      <if test="caseNo != null" >
+        case_no = #{caseNo,jdbcType=VARCHAR},
+      </if>
+      <if test="customNo != null" >
+        custom_no = #{customNo,jdbcType=VARCHAR},
+      </if>
+      <if test="uid != null" >
+        uid = #{uid,jdbcType=VARCHAR},
+      </if>
+      <if test="mobile != null" >
+        mobile = #{mobile,jdbcType=VARCHAR},
+      </if>
+      <if test="phoneNum != null" >
+        phone_num = #{phoneNum,jdbcType=INTEGER},
+      </if>
+      <if test="idno != null" >
+        idno = #{idno,jdbcType=VARCHAR},
+      </if>
+      <if test="idnoMd5 != null" >
+        idno_md5 = #{idnoMd5,jdbcType=VARCHAR},
+      </if>
+      <if test="customName != null" >
+        custom_name = #{customName,jdbcType=VARCHAR},
+      </if>
+      <if test="repairStatus != null" >
+        repair_status = #{repairStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null" >
+        created_at = #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        created_by = #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        updated_at = #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        updated_by = #{updatedBy,jdbcType=VARCHAR},
+      </if>
+      <if test="unicomCustomerIds != null" >
+        unicom_customer_ids = #{unicomCustomerIds,jdbcType=LONGVARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+
+  <resultMap id="batchDetailListResp" type="cn.caijiajia.collection.form.resp.BatchDetailListResp" extends="BaseResultMap" >
+  </resultMap>
+  <select id="list" resultMap="batchDetailListResp" parameterType="cn.caijiajia.collection.form.req.BatchDetailListReq">
+    select rbd.id, rbd.batch_no, rbd.case_no, rbd.custom_no, rbd.uid, rbd.mobile, rbd.phone_num, concat(left(rbd.idno,4),'**********',right(rbd.idno,4)) idno,
+    rbd.custom_name, rbd.repair_status,rbd.created_at, rbd.created_by, rbd.updated_at, rbd.updated_by,rb.repair_status batchStatus
+    from repair_batch_detail rbd
+    join repair_batch rb on rbd.batch_no=rb.batch_no
+    where 1=1
+    <if test="param.batchNo !=null and param.batchNo!=''">
+      and rb.batch_no=#{param.batchNo}
+    </if>
+    <if test="param.customNos!=null and param.customNos.size()>0">
+      and rbd.custom_no in
+      <foreach collection="param.customNos" item="item" open="(" separator="," close=")">
+        #{item}
+      </foreach>
+    </if>
+    <if test="param.caseNo!=null and param.caseNo!=''">
+      and rbd.case_no=#{param.caseNo}
+    </if>
+    <if test="param.uids!=null and param.uids.size()>0">
+      and rbd.uid in
+      <foreach collection="param.uids" item="item" open="(" separator="," close=")">
+        #{item}
+      </foreach>
+    </if>
+    <if test="param.repairStatus!=null and param.repairStatus!=''">
+      and rbd.repair_status=#{param.repairStatus}
+    </if>
+    <if test="param.batchStatus!=null and param.batchStatus!=''">
+      and rb.repair_status=#{param.batchStatus}
+    </if>
+    order by rbd.id desc
+  </select>
+
+  <select id="selectCountByUids" resultType="String">
+    select uid
+    from  repair_batch_detail rbd
+    join repair_batch  rb on rbd.batch_no=rb.batch_no
+    where rbd.uid in
+    <foreach collection="list" item="item" open="(" close=")" separator=",">
+      #{item.uid}
+    </foreach>
+    and rb.repair_status in(
+    'PENDING','PROCESS','DONE','FAIL'
+    )
+  </select>
+
+  <insert id="insertBatch">
+    insert into repair_batch_detail (batch_no, case_no,custom_no, uid, mobile, phone_num, idno,idno_md5, custom_name, repair_status, created_at, created_by, updated_at, updated_by)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{batchNo}, #{item.caseNo,jdbcType=VARCHAR},
+      #{item.customNo,jdbcType=VARCHAR}, #{item.uid,jdbcType=VARCHAR}, #{item.mobile,jdbcType=VARCHAR},
+      #{item.phoneNum,jdbcType=INTEGER}, #{item.idno,jdbcType=VARCHAR},#{item.idnoMd5,jdbcType=VARCHAR},
+      #{item.customName,jdbcType=VARCHAR}, #{item.repairStatus,jdbcType=VARCHAR},
+      #{item.createdAt,jdbcType=TIMESTAMP}, #{item.createdBy,jdbcType=VARCHAR},
+      #{item.updatedAt,jdbcType=TIMESTAMP}, #{item.updatedBy,jdbcType=VARCHAR})
+    </foreach>
+  </insert>
+  <update id="updateByIdnoMd5">
+        update repair_batch_detail set repair_status=#{repairStatus},case_no=#{caseNo},phone_num=#{repairNum}
+        where idno_md5=#{idnoMd5} and batch_no=#{batchNo}
+  </update>
+
+
+
+</mapper>

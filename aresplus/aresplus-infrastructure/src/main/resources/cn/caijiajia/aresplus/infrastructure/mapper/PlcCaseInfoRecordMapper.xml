@@ -1,0 +1,1214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcCaseInfoRecordMapper">
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.CaseInfoRecord">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="currentCollectorId" column="current_collector_id" jdbcType="BIGINT"/>
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR"/>
+        <result property="currentCollectorCode" column="current_collector_code" jdbcType="VARCHAR"/>
+        <result property="currentDeptId" column="current_dept_id" jdbcType="BIGINT"/>
+        <result property="deptCode" column="dept_code" jdbcType="VARCHAR"/>
+        <result property="caseExpireDate" column="case_expire_date" jdbcType="DATE"/>
+        <result property="assistCollectorId" column="assist_collector_id" jdbcType="BIGINT"/>
+        <result property="assistCollectorRealName" column="assist_collector_real_name" jdbcType="VARCHAR"/>
+        <result property="assistDeptId" column="assist_dept_id" jdbcType="BIGINT"/>
+        <result property="assistDeptCode" column="assist_dept_code" jdbcType="VARCHAR"/>
+        <result property="assistCaseExpireDate" column="assist_case_expire_date" jdbcType="TIMESTAMP"/>
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="ruleCode" column="rule_code" jdbcType="VARCHAR"/>
+        <result property="ruleCode" column="rule_code" jdbcType="VARCHAR"/>
+        <result property="ruleCategory" column="rule_category" jdbcType="VARCHAR"/>
+        <result property="operatorId" column="operator_id" jdbcType="BIGINT"/>
+        <result property="operatorRealName" column="operator_real_name" jdbcType="VARCHAR"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+        <result property="deptName" column="dept_name" jdbcType="VARCHAR"/>
+        <result property="assistDeptName" column="assist_dept_name" jdbcType="VARCHAR"/>
+        <result property="batchNo" column="batch_no" jdbcType="VARCHAR"/>
+        <result property="handLevel" column="hand_level" jdbcType="VARCHAR"/>
+        <result property="orderCount" column="order_count" jdbcType="INTEGER"/>
+        <result property="ptpCode" column="ptp_code" jdbcType="VARCHAR"/>
+        <result property="ptpUpdatedAt" column="ptp_updated_at" jdbcType="TIMESTAMP"/>
+        <result property="handworkCode" column="handwork_code" jdbcType="VARCHAR"/>
+        <result property="lastInboundTime" column="last_inbound_time" jdbcType="TIMESTAMP"/>
+        <result property="tenantCode" column="tenant_code" jdbcType="VARCHAR"/>
+        <result property="source" column="source" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!--    基本返回格式-->
+    <resultMap id="CaseResponseResultMap"  type="cn.caijiajia.aresplus.domain.bo.caseinfo.CaseInfoResultBo">
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="ruleName" column="rule_name" jdbcType="VARCHAR"/>
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="overdueStatus" column="overdue_status" jdbcType="VARCHAR"/>
+        <result property="totalUnpaidAmount" column="total_unpaid_amount" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="outsourceName" column="outsource_name" jdbcType="VARCHAR"/>
+        <result property="allocatedStatus" column="allocated_status" jdbcType="VARCHAR"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="followupStatus" column="followup_status" jdbcType="VARCHAR"/>
+        <result property="overDate" column="over_date" jdbcType="DATE"/>
+        <result property="apiCustomer" column="api_customer" jdbcType="VARCHAR"/>
+        <result property="apiChannelList" column="api_channel_list" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="PersonalCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.TelPersonalCasePoolResultBo">
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidAmount" column="total_unpaid_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="latelyLoginTime" column="lately_login_time" jdbcType="TIMESTAMP"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+        <result property="caseRemark" column="case_remark" jdbcType="VARCHAR"/>
+        <result property="infoRecordId" column="info_record_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <resultMap id="MedPersonalCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.MedPersonalCasePoolResultBo">
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="channelCustNo" column="channel_cust_no" jdbcType="VARCHAR"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="applyName" column="apply_name" jdbcType="VARCHAR"/>
+        <result property="caseStatus" column="case_status" jdbcType="VARCHAR"/>
+        <result property="medFilingDate" column="med_filing_date" jdbcType="TIMESTAMP"/>
+        <result property="medExpiryDate" column="med_expiry_date" jdbcType="TIMESTAMP"/>
+        <result property="medMoney" column="med_money" jdbcType="DECIMAL"/>
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="caseRemark" column="case_remark" jdbcType="VARCHAR"/>
+        <result property="infoRecordId" column="info_record_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <resultMap id="AllCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.TelAllCasePoolResultBo"
+               extends="CaseResponseResultMap">
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="caseExpireDate" column="case_expire_date" jdbcType="DATE"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="assistCaseExpireDate" column="assist_case_expire_date" jdbcType="TIMESTAMP"  />
+        <result property="assistCollectorRealName" column="assist_collector_real_name" jdbcType="VARCHAR" />
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR" />
+        <result property="collectionStatus" column="collection_status" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <resultMap id="MedAllCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.MedAllCasePoolResultBo"
+               extends="CaseResponseResultMap">
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="channelCustNo" column="channel_cust_no" jdbcType="VARCHAR"/>
+        <result property="applyName" column="apply_name" jdbcType="VARCHAR"/>
+        <result property="caseStatus" column="case_status" jdbcType="VARCHAR"/>
+        <result property="ruleName" column="rule_name" jdbcType="VARCHAR"/>
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR" />
+        <result property="assistCollectorRealName" column="assist_collector_real_name" jdbcType="VARCHAR" />
+        <result property="medFilingDate" column="med_filing_date" jdbcType="TIMESTAMP"/>
+        <result property="medExpiryDate" column="med_expiry_date" jdbcType="TIMESTAMP"/>
+        <result property="assistCaseExpireDate" column="assist_case_expire_date" jdbcType="TIMESTAMP"/>
+        <result property="medMoney" column="med_money" jdbcType="DECIMAL"/>
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="caseRemark" column="case_remark" jdbcType="VARCHAR"/>
+        <result property="infoRecordId" column="info_record_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <resultMap id="TeamCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.TelTeamCasePoolResultBo">
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR" />
+        <result property="assistCollectorRealName" column="assist_collector_real_name" jdbcType="VARCHAR" />
+        <result property="assistCaseExpireDate" column="assist_case_expire_date" jdbcType="TIMESTAMP" />
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidAmount" column="total_unpaid_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="latelyLoginTime" column="lately_login_time" jdbcType="TIMESTAMP"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+        <result property="caseRemark" column="case_remark" jdbcType="VARCHAR"/>
+        <result property="infoRecordId" column="info_record_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <resultMap id="MedTeamCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.MedTeamCasePoolResultBo">
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="channelCustNo" column="channel_cust_no" jdbcType="VARCHAR"/>
+        <result property="applyName" column="apply_name" jdbcType="VARCHAR"/>
+        <result property="caseStatus" column="case_status" jdbcType="VARCHAR"/>
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR" />
+        <result property="assistCollectorRealName" column="assist_collector_real_name" jdbcType="VARCHAR" />
+        <result property="medFilingDate" column="med_filing_date" jdbcType="TIMESTAMP"/>
+        <result property="medExpiryDate" column="med_expiry_date" jdbcType="TIMESTAMP"/>
+        <result property="medMoney" column="med_money" jdbcType="DECIMAL"/>
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="distributeTime" column="distribute_time" jdbcType="TIMESTAMP"/>
+        <result property="caseRemark" column="case_remark" jdbcType="VARCHAR"/>
+        <result property="infoRecordId" column="info_record_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <resultMap id="NextCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.NextCasePoolResultBo">
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!--    自动生成的查询结果，未使用-->
+    <sql id="Base_Column_List">
+        `id`, `case_number`, `current_collector_id`, `current_collector_real_name`, `current_collector_code`,
+        `current_dept_id`, `dept_code`, `case_expire_date`, `assist_collector_id`, `assist_collector_real_name`,
+        `assist_dept_id`, `assist_dept_code`, `assist_case_expire_date`, `distribute_time`,
+        `rule_code`, `rule_category`, `operator_id`, `operator_real_name`, `created_at`,
+        `updated_at`, `dept_name`, `assist_dept_name`, `batch_no`, `hand_level`, `order_count`,
+        `ptp_code`, `ptp_updated_at`, `handwork_code`, `last_inbound_time`, `tenant_code`
+    </sql>
+
+    <sql id="Sort_Param">
+        order by
+        <if test="sortsV2 != null and sortsV2.size > 0 ">
+            <foreach collection="sortsV2" item="item" separator="," close=",">
+                ${item.field} ${item.order}
+            </foreach>
+        </if>
+        info.id desc
+    </sql>
+
+    <!--    给个人/下一个/团队案件池用的查询条件-->
+    <sql id="TEL_Select_Param">
+        and info.collection_status = '入催'
+        and info_record.rule_category in ('TEL', 'AI', 'FORECAST')
+    </sql>
+    <sql id="MED_Select_Param">
+        <if test="channelCustNo != null and channelCustNo != ''">
+            and med.channel_cust_no = #{channelCustNo}
+        </if>
+        <if test="channelCustNos != null and channelCustNos.size > 0 ">
+            and (
+            med.channel_cust_no  in
+            <foreach collection="channelCustNos" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+        <if test="applyName != null and applyName != ''">
+            and med.apply_name like #{applyName}
+        </if>
+        <if test="caseStatus != null and caseStatus != ''">
+            and med.case_status = #{caseStatus}
+        </if>
+        <if test="medFilingDateStart != null">
+            and med.med_filing_date >= #{medFilingDateStart}
+        </if>
+        <if test="medFilingDateEnd != null">
+            and med.med_filing_date <![CDATA[ <= ]]> #{medFilingDateEnd}
+        </if>
+        <if test="medExpiryDateStart != null">
+            and med.med_expiry_date >= #{medExpiryDateStart}
+        </if>
+        <if test="medExpiryDateEnd != null">
+            and med.med_expiry_date <![CDATA[ <= ]]> #{medExpiryDateEnd}
+        </if>
+        <if test="medMoneyMin != null">
+            and med.med_money >= #{medMoneyMin}
+        </if>
+        <if test="medMoneyMax != null">
+            and med.med_money <![CDATA[ <= ]]> #{medMoneyMax}
+        </if>
+        <include refid="Common_Select_Param"/>
+    </sql>
+    <sql id="Common_Select_Param">
+        <if test="caseNumber != null and caseNumber != ''">
+            and info.case_number = #{caseNumber}
+        </if>
+
+        <if test="caseNumberList != null and caseNumberList.size > 0 ">
+            and (
+            info.case_number in
+            <foreach collection="caseNumberList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+       <if test="caseNumbers != null and caseNumbers.size > 0 ">
+            and (
+            info.case_number in
+            <foreach collection="caseNumbers" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="uid != null and uid != ''">
+            and info.uid = #{uid}
+        </if>
+
+        <if test="uidList != null and uidList.size > 0 ">
+            and (
+            info.uid in
+            <foreach collection="uidList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="tenantCode != null and tenantCode != ''">
+            and info.tenant_code = #{tenantCode}
+        </if>
+
+        <if test="followupStatus != null and followupStatus != ''">
+            and info.followup_status = #{followupStatus}
+        </if>
+        <if test="collectionAchieve != null">
+        and
+            <choose>
+                <when test='collectionAchieve == "N" '>
+                    not EXISTS
+                </when>
+                <otherwise>
+                    EXISTS
+                </otherwise>
+            </choose>
+            (select pai.case_number
+            from plc_collection_achievement_info pai
+            where
+            info.case_number = pai.case_number
+        )
+        </if>
+
+        <choose>
+            <when test="searchType == 0">
+                and info_record.distribute_time  <![CDATA[ >= ]]> current_date
+            </when>
+            <when test="searchType == 1">
+                and info_record.distribute_time  <![CDATA[ <= ]]> current_date
+            </when>
+            <when test="useCaseInfoExt != null and useCaseInfoExt and searchType == 2">
+                and case_ext.real_time_total_overdue_amount  <![CDATA[ > ]]> 0
+            </when>
+            <when test="searchType == 3">
+                <if test="userTagCaseNumbers != null and userTagCaseNumbers.size > 0 ">
+                    and info.case_number in
+                    <foreach collection="userTagCaseNumbers" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </when>
+            <otherwise>
+                <if test="userTagCaseNumbers != null and userTagCaseNumbers.size > 0 ">
+                    and info_record.case_number in
+                    <foreach collection="userTagCaseNumbers" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </otherwise>
+        </choose>
+
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            <if test="ptpCode != null and ptpCode != ''">
+                and record_ext.ptp_code  in (select telephone_code from plc_phone_code where ptp_status='YES' and enabled_status='ENABLED')
+            </if>
+
+            <if test="caseRemark != null and caseRemark != ''">
+                and record_ext.case_remark like #{caseRemark}
+            </if>
+        </if>
+
+        <if test="source != null and source != ''">
+            and info_record.source = #{source}
+        </if>
+
+        <if test="distributeTimeStart != null">
+            and info_record.distribute_time <![CDATA[ >= ]]> #{distributeTimeStart}
+        </if>
+        <if test="distributeTimeEnd != null">
+            and info_record.distribute_time <![CDATA[ <= ]]> #{distributeTimeEnd}
+        </if>
+
+        <if test="latelyFollowupTimeStart != null">
+            and info.lately_followup_time <![CDATA[ >= ]]> #{latelyFollowupTimeStart}
+        </if>
+        <if test="latelyFollowupTimeEnd != null">
+            and info.lately_followup_time <![CDATA[ <= ]]> #{latelyFollowupTimeEnd}
+        </if>
+
+        <if test="overdueDaysMin == 0 or (overdueDaysMin != null and overdueDaysMin != '')">
+            and info.overdue_days <![CDATA[ >= ]]> #{overdueDaysMin}
+        </if>
+        <if test="overdueDaysMax == 0 or (overdueDaysMax != null and overdueDaysMax != '')">
+            and info.overdue_days <![CDATA[ <= ]]> #{overdueDaysMax}
+        </if>
+
+        <if test="casePrincipalMin == 0 or (casePrincipalMin != null and casePrincipalMin != '')">
+            and info.total_unpaid_principal <![CDATA[ >= ]]> #{casePrincipalMin}
+        </if>
+        <if test="casePrincipalMax == 0 or (casePrincipalMax != null and casePrincipalMax != '')">
+            and info.total_unpaid_principal <![CDATA[ <= ]]> #{casePrincipalMax}
+        </if>
+
+        <if test="totalUnpaidAmountMin == 0 or (totalUnpaidAmountMin != null and totalUnpaidAmountMin != '')">
+            and info.total_unpaid_amount <![CDATA[ >= ]]> #{totalUnpaidAmountMin}
+        </if>
+        <if test="totalUnpaidAmountMax == 0 or (totalUnpaidAmountMax != null and totalUnpaidAmountMax != '')">
+            and info.total_unpaid_amount <![CDATA[ <= ]]> #{totalUnpaidAmountMax}
+        </if>
+
+        <if test="overMoneyMin == 0 or (overMoneyMin != null and overMoneyMin != '')">
+            and info.total_overdue_amount <![CDATA[ >= ]]> #{overMoneyMin}
+        </if>
+        <if test="overMoneyMax == 0 or (overMoneyMax != null and overMoneyMax != '')">
+            and info.total_overdue_amount <![CDATA[ <= ]]> #{overMoneyMax}
+        </if>
+
+        <if test="lastInboundTime != null">
+            and info_record.last_inbound_time <![CDATA[ >= ]]>  #{lastInboundTime}
+        </if>
+
+        <if test="handworkCode != null and handworkCode != ''">
+            and info_record.handwork_code like #{handworkCode}
+        </if>
+
+        <if test="handworkCodes != null and handworkCodes.size > 0">
+           and (
+            <foreach collection="handworkCodes" item="item" separator="or">
+                info_record.handwork_code like #{item}
+            </foreach>
+            )
+        </if>
+
+        <if test="apiCustomer != null and apiCustomer != ''">
+            and info.api_customer like #{apiCustomer}
+        </if>
+
+        <if test="ruleName != null and ruleName != ''">
+            and info.rule_name like #{ruleName}
+        </if>
+
+        <if test="ruleCodes != null and ruleCodes.size > 0">
+            and info.rule_code in
+            <foreach collection="ruleCodes" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="customerName != null and customerName != ''">
+            and info.customer_name like #{customerName}
+        </if>
+
+        <if test="customerNameEq != null and customerNameEq != ''">
+            and info.customer_name = #{customerNameEq}
+        </if>
+
+        <if test="overdueStatus != null and overdueStatus.size > 0 ">
+            and info.overdue_status in
+            <foreach collection="overdueStatus" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+
+        <choose>
+            <when test="isRetainedCase == true ">
+                <if test="retainedCases != null and retainedCases.size > 0 ">
+                    and  info.case_number in
+                    <foreach collection="retainedCases" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </when>
+            <when test="isRetainedCase == false ">
+                <if test="retainedCases != null and retainedCases.size > 0 ">
+                    and info.case_number not in
+                    <foreach collection="retainedCases" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </when>
+        </choose>
+
+        <if test="assistCaseExpireDateStart != null">
+            and info_record.assist_case_expire_date <![CDATA[ >= ]]> #{assistCaseExpireDateStart}
+        </if>
+        <if test="assistCaseExpireDateEnd != null">
+            and info_record.assist_case_expire_date <![CDATA[ <= ]]> #{assistCaseExpireDateEnd}
+        </if>
+    </sql>
+
+    <!--    给全部案件池用的查询条件-->
+    <sql id="All_Select_Param">
+        <if test="caseNumber != null and caseNumber != ''">
+            and info.case_number = #{caseNumber}
+        </if>
+
+        <if test="uid != null and uid != ''">
+            and info.uid = #{uid}
+        </if>
+
+        <if test="collectionStatus != null and collectionStatus != ''">
+            and info.collection_status = #{collectionStatus}
+        </if>
+
+        <if test="caseNumberList != null and caseNumberList.size > 0 ">
+            and (
+            info.case_number in
+            <foreach collection="caseNumberList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="uidList != null and uidList.size > 0 ">
+            and (
+            info.uid in
+            <foreach collection="uidList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="tenantCode != null and tenantCode != ''">
+            and info.tenant_code = #{tenantCode}
+        </if>
+
+        <if test="followupStatus != null and followupStatus != ''">
+            and info.followup_status = #{followupStatus}
+        </if>
+
+        <if test="ptpCode != null and ptpCode != ''">
+            and record_ext.ptp_code = in (select telephone_code from plc_phone_code where ptp_status='YES' and enabled_status='ENABLED')
+        </if>
+
+        and (info.rule_category in ('TEL', 'AI', 'FORECAST') or info.rule_code is null)
+
+        <if test="distributeTimeStart != null">
+            and info_record.distribute_time <![CDATA[ >= ]]> #{distributeTimeStart}
+        </if>
+        <if test="distributeTimeEnd != null">
+            and info_record.distribute_time <![CDATA[ <= ]]> #{distributeTimeEnd}
+        </if>
+
+        <if test="latelyFollowupTimeStart != null">
+            and info.lately_followup_time <![CDATA[ >= ]]> #{latelyFollowupTimeStart}
+        </if>
+        <if test="latelyFollowupTimeEnd != null">
+            and info.lately_followup_time <![CDATA[ <= ]]> #{latelyFollowupTimeEnd}
+        </if>
+
+        <if test="caseExpireDateStart != null">
+            and info_record.case_expire_date <![CDATA[ >= ]]> #{caseExpireDateStart}
+        </if>
+        <if test="caseExpireDateEnd != null">
+            and info_record.case_expire_date <![CDATA[ <= ]]> #{caseExpireDateEnd}
+        </if>
+
+        <if test="assistCaseExpireDateStart != null">
+            and info_record.assist_case_expire_date <![CDATA[ >= ]]> #{assistCaseExpireDateStart}
+        </if>
+        <if test="assistCaseExpireDateEnd != null">
+            and info_record.assist_case_expire_date <![CDATA[ <= ]]> #{assistCaseExpireDateEnd}
+        </if>
+
+        <if test="overdueDaysMin == 0 or (overdueDaysMin != null and overdueDaysMin != '')">
+            and info.overdue_days <![CDATA[ >= ]]> #{overdueDaysMin}
+        </if>
+        <if test="overdueDaysMax == 0 or (overdueDaysMax != null and overdueDaysMax != '')">
+            and info.overdue_days <![CDATA[ <= ]]> #{overdueDaysMax}
+        </if>
+
+        <if test="totalUnpaidAmountMin == 0 or (totalUnpaidAmountMin != null and totalUnpaidAmountMin != '')">
+            and info.total_unpaid_amount <![CDATA[ >= ]]> #{totalUnpaidAmountMin}
+        </if>
+        <if test="totalUnpaidAmountMax == 0 or (totalUnpaidAmountMax != null and totalUnpaidAmountMax != '')">
+            and info.total_unpaid_amount <![CDATA[ <= ]]> #{totalUnpaidAmountMax}
+        </if>
+
+        <if test="overMoneyMin == 0 or (overMoneyMin != null and overMoneyMin != '')">
+            and info.total_overdue_amount <![CDATA[ >= ]]> #{overMoneyMin}
+        </if>
+        <if test="overMoneyMax == 0 or (overMoneyMax != null and overMoneyMax != '')">
+            and info.total_overdue_amount <![CDATA[ <= ]]> #{overMoneyMax}
+        </if>
+
+        <if test="lastInboundTime != null">
+            and info_record.last_inbound_time <![CDATA[ >= ]]>  #{lastInboundTime}
+        </if>
+
+        <if test="apiCustomer != null and apiCustomer != ''">
+            and info.api_customer like #{apiCustomer}
+        </if>
+
+        <if test="ruleName != null and ruleName != ''">
+            and info.rule_name like #{ruleName}
+        </if>
+
+        <if test="customerName != null and customerName != ''">
+            and info.customer_name like #{customerName}
+        </if>
+
+        <if test="currentCollectorRealName != null and currentCollectorRealName != ''">
+            and info_record.current_collector_real_name like #{currentCollectorRealName}
+        </if>
+
+        <if test="assistCollectorRealName != null and assistCollectorRealName != ''">
+            and info_record.assist_collector_real_name like #{assistCollectorRealName}
+        </if>
+
+        <if test="overdueStatus != null and overdueStatus.size > 0 ">
+            and info.overdue_status in
+            <foreach collection="overdueStatus" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="userTagCaseNumbers != null and userTagCaseNumbers.size > 0 ">
+            and info.case_number in
+            <foreach collection="userTagCaseNumbers" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <choose>
+            <when test="stopCollectionWhiteRuleCode != null and stopCollectionWhiteRuleCode.size > 0 ">
+                and ( info.stop_collection_status= 'NO'
+                or info.rule_code in
+                <foreach collection="stopCollectionWhiteRuleCode" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+                )
+            </when>
+            <otherwise>
+                and (info.stop_collection_status= 'NO')
+            </otherwise>
+        </choose>
+
+        <choose>
+            <when test="isRetainedCase == true ">
+                <if test="retainedCases != null and retainedCases.size > 0 ">
+                    and  info.case_number in
+                    <foreach collection="retainedCases" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </when>
+            <otherwise>
+                <if test="retainedCases != null and retainedCases.size > 0 ">
+                    and info.case_number not in
+                    <foreach collection="retainedCases" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="Major_Assist_Param">
+        <if test="deptIds != null and deptIds.size > 0 ">
+            and
+            <if test="collectionType =='MAJOR'">
+                info_record.current_dept_id
+            </if>
+            <if test="collectionType =='ASSIST'">
+                info_record.assist_dept_id
+            </if>
+            in
+            <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds != null and userIds.size > 0 ">
+            <if test="collectionType =='MAJOR'">
+                and info_record.current_collector_id in
+                <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="collectionType =='ASSIST'">
+                and info_record.assist_collector_id in
+                <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </if>
+    </sql>
+
+    <sql id="Team_Default_Data_Param">
+        <if test="userIds != null and userIds.size > 0 ">
+            and (info_record.current_collector_id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+            or info_record.assist_collector_id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+            )
+        </if>
+    </sql>
+
+    <sql id="teamWhereParam">
+        <choose>
+            <when test="collectionType != null and collectionType !=''">
+                <include refid="Major_Assist_Param"/>
+            </when>
+            <otherwise>
+                <include refid="Team_Default_Data_Param"/>
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="queryPersonalCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.PersonalCaseInfoQueryVo"
+            resultMap="PersonalCaseResponseResultMap">
+        select
+        info.`uid`, info.`case_number`, info.`customer_name`,
+        info.`overdue_days`,
+        info.`today_money`,
+        info.`total_overdue_amount`,
+        info.`total_unpaid_amount`,
+        info.`total_unpaid_principal`,
+        info.`phone_code`,
+        info.`lately_followup_time`,
+        info_record.`distribute_time`,
+        info.`lately_login_time`,
+        info.`stop_collection_status`,
+        info_record.id as info_record_id
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            ,record_ext.case_remark
+        </if>
+        from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id = info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+        where  1 = 1
+        <include refid="TEL_Select_Param"/>
+        <include refid="Common_Select_Param"/>
+        <choose>
+            <when test="attribute == null or attribute == ''">
+                and (info_record.current_collector_id= #{userId}
+                or info_record.assist_collector_id= #{userId})
+            </when>
+            <when test="attribute == 'NORMAL' ">
+                and (info_record.current_collector_id= #{userId})
+            </when>
+            <when test="attribute == 'HELP' ">
+                and (info_record.assist_collector_id= #{userId})
+            </when>
+        </choose>
+
+        order by
+        <if test="sorts != null and sorts.size > 0 ">
+            <foreach collection="sorts" item="item" separator="," close=",">
+                ${item}
+            </foreach>
+        </if>
+        info.id desc
+    </select>
+
+    <select id="queryMedPersonalCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.MedPersonalCaseInfoQueryVo"
+            resultMap="MedPersonalCaseResponseResultMap">
+        select  info.uid,
+                info.case_number,
+                med.channel_cust_no,
+                info.customer_name,
+                med.apply_name,
+                med.case_status,
+                med.med_filing_date,
+                med.med_expiry_date,
+                med.med_money,
+                info.overdue_days,
+                info.today_money,
+                info.total_overdue_amount,
+                info.total_unpaid_principal,
+                info.phone_code,
+                info.lately_followup_time,
+                info_record.distribute_time,
+                info_record.id as info_record_id
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+                ,record_ext.case_remark
+        </if>
+        from med_case_info med
+        inner join plc_case_info_record info_record on info_record.case_number = med.case_number
+        inner join plc_case_info info on info.case_number = med.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id = info_record.id
+        </if>
+        where (info_record.current_collector_id = #{userId} or info_record.assist_collector_id = #{userId})
+        and info.collection_status = '入催'
+        and info_record.rule_category = 'MEDIATION'
+        and med.case_status in ('FILING', 'RESOLVED_APPLYING')
+        <include refid="MED_Select_Param"/>
+        <include refid="Sort_Param"/>
+    </select>
+
+    <select id="queryMedPersonalHistoryCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.MedPersonalCaseInfoQueryVo"
+            resultMap="MedPersonalCaseResponseResultMap">
+        select  info.uid,
+                info.case_number,
+                med.channel_cust_no,
+                info.customer_name,
+                med.apply_name,
+                med.case_status,
+                med.med_filing_date,
+                med.med_expiry_date,
+                med.med_money,
+                info.overdue_days,
+                info.today_money,
+                info.total_overdue_amount,
+                info.total_unpaid_principal,
+                info.phone_code,
+                info.lately_followup_time
+        from med_case_info med
+        inner join plc_case_info info on info.case_number = med.case_number
+        where (med.med_operator_id = #{userId} or med.assist_operator_id = #{userId})
+        and med.case_status in ('EXPIRED', 'RESOLVED')
+        <include refid="MED_Select_Param"/>
+        <include refid="Sort_Param"/>
+    </select>
+
+    <select id="queryCaseIfExists" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.NextCaseInfoQueryVo"
+            resultType="int">
+        select count(1) from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        where  1 = 1
+        and info.case_number = #{currentCaseNumber}
+        and info.collection_status= '入催'
+        <choose>
+            <when test="type == 1 ">
+                and (
+                info_record.current_collector_id =  #{userId}
+                or info_record.assist_collector_id= #{userId}
+                )
+            </when>
+            <when test="type == 2">
+                <include refid="teamWhereParam"/>
+            </when>
+        </choose>
+    </select>
+
+    <select id="queryNextCaseNumber" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.NextCaseInfoQueryVo"
+            resultMap="NextCaseResponseResultMap">
+        select info_record.case_number, info.uid, info.stop_collection_status
+        from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id=info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+        where  1 = 1
+        <include refid="TEL_Select_Param"/>
+        <include refid="Common_Select_Param"/>
+        <if test="currentCollectorRealName != null and currentCollectorRealName != ''">
+            and info_record.current_collector_real_name like #{currentCollectorRealName}
+        </if>
+
+        <if test="assistCollectorRealName != null and assistCollectorRealName != ''">
+            and info_record.assist_collector_real_name like #{assistCollectorRealName}
+        </if>
+
+        <if test="assistCaseExpireDateStart != null">
+            and info_record.assist_case_expire_date <![CDATA[ >= ]]> #{assistCaseExpireDateStart}
+        </if>
+        <if test="assistCaseExpireDateEnd != null">
+            and info_record.assist_case_expire_date <![CDATA[ <= ]]> #{assistCaseExpireDateEnd}
+        </if>
+
+        <choose>
+            <when test="type == 1 ">
+                <choose>
+                    <when test="attribute == null or attribute == ''">
+                        and (info_record.current_collector_id= #{userId}
+                        or info_record.assist_collector_id= #{userId})
+                    </when>
+                    <when test="attribute == 'NORMAL' ">
+                        and (info_record.current_collector_id= #{userId})
+                    </when>
+                    <when test="attribute == 'HELP' ">
+                        and (info_record.assist_collector_id= #{userId})
+                    </when>
+                </choose>
+            </when>
+            <when test="type == 2 ">
+                <include refid="teamWhereParam"/>
+            </when>
+        </choose>
+        order by
+        <if test="sorts != null and sorts.size > 0 ">
+            <foreach collection="sorts" item="item" separator="," close=",">
+                ${item}
+            </foreach>
+        </if>
+        info.id desc
+    </select>
+
+    <select id="queryAllCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.AllCaseInfoQueryVo"
+            resultMap="AllCaseResponseResultMap">
+        select  <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Response_Column_List" />
+        from plc_case_info info left join plc_case_info_record info_record  on info.case_number = info_record.case_number
+
+        <if test="ptpCode != null and ptpCode != ''">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id=info_record.id
+        </if>
+
+        where 1 = 1
+        <include refid="All_Select_Param"/>
+        order by info.overdue_days asc, info.total_unpaid_amount desc, info.id desc limit #{startIndex}, #{endIndex}
+    </select>
+
+    <select id="queryMedAllCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.MedAllCaseInfoQueryVo"
+            resultMap="MedAllCaseResponseResultMap">
+        select  info.uid,
+                info.case_number,
+                info.customer_name,
+                med.channel_cust_no,
+                med.apply_name,
+                med.case_status,
+                info.rule_name,
+                info_record.current_collector_real_name,
+                info_record.assist_collector_real_name,
+                med.med_filing_date,
+                med.med_expiry_date,
+                info_record.assist_case_expire_date,
+                med.med_money,
+                info.overdue_days,
+                info.today_money,
+                info.total_overdue_amount,
+                info.total_unpaid_principal,
+                info.phone_code,
+                info.lately_followup_time,
+                info_record.distribute_time,
+                info_record.id as info_record_id
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            ,record_ext.case_remark
+        </if>
+        from med_case_info med
+        inner join plc_case_info_record info_record on info_record.case_number = med.case_number
+        inner join plc_case_info info on info.case_number = med.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id = info_record.id
+        </if>
+        where info.collection_status = '入催'
+        and info_record.rule_category = 'MEDIATION'
+        and med.case_status in ('FILING', 'RESOLVED_APPLYING')
+        <include refid="MED_Select_Param"/>
+        <if test="collectionType != null and collectionType !=''">
+            <if test="deptIds != null and deptIds.size > 0 ">
+                and
+                <if test="collectionType =='MAJOR'">
+                    info_record.current_dept_id
+                </if>
+                <if test="collectionType =='ASSIST'">
+                    info_record.assist_dept_id
+                </if>
+                in
+                <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="userIds != null and userIds.size > 0 ">
+                <if test="collectionType =='MAJOR'">
+                    and info_record.current_collector_id in
+                    <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+                <if test="collectionType =='ASSIST'">
+                    and info_record.assist_collector_id in
+                    <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </if>
+        </if>
+        <include refid="Sort_Param"/>
+    </select>
+
+    <select id="queryMedAllHistoryCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.MedAllCaseInfoQueryVo"
+            resultMap="MedAllCaseResponseResultMap">
+        select  info.uid,
+                info.case_number,
+                info.customer_name,
+                med.channel_cust_no,
+                med.apply_name,
+                med.case_status,
+                info.rule_name,
+                med.med_filing_date,
+                med.med_expiry_date,
+                med.med_money,
+                info.overdue_days,
+                info.today_money,
+                info.total_overdue_amount,
+                info.total_unpaid_principal,
+                info.phone_code,
+                info.lately_followup_time
+        from med_case_info med
+        inner join plc_case_info info on info.case_number = med.case_number
+        where med.case_status in ('EXPIRED', 'RESOLVED')
+        <include refid="MED_Select_Param"/>
+        <include refid="Sort_Param"/>
+    </select>
+
+    <select id="queryTeamCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.TeamCaseInfoQueryVo"
+            resultMap="TeamCaseResponseResultMap">
+        select
+        info.`uid`, info.`case_number`, info.`customer_name`,
+        info_record.current_collector_real_name,
+        info_record.assist_collector_real_name,
+        info_record.assist_case_expire_date,
+        info.`overdue_days`,
+        info.`today_money`,
+        info.`total_overdue_amount`,
+        info.`total_unpaid_amount`,
+        info.`total_unpaid_principal`,
+        info.`phone_code`,
+        info.`lately_followup_time`,
+        info_record.`distribute_time`,
+        info.`lately_login_time`,
+        info.`stop_collection_status`,
+        info_record.id as info_record_id
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            ,record_ext.case_remark
+        </if>
+        from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id = info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+        where 1 = 1
+        <include refid="TEL_Select_Param"/>
+        <include refid="Common_Select_Param"/>
+        <include refid="teamWhereParam"/>
+        order by
+        <if test="sorts != null and sorts.size > 0 ">
+            <foreach collection="sorts" item="item" separator="," close=",">
+                ${item}
+            </foreach>
+        </if>
+        info.id desc limit #{startIndex}, #{endIndex}
+    </select>
+
+    <select id="queryMedTeamCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.MedTeamCaseInfoQueryVo"
+            resultMap="MedTeamCaseResponseResultMap">
+        select  info.uid,
+                info.case_number,
+                info.customer_name,
+                med.channel_cust_no,
+                med.apply_name,
+                med.case_status,
+                info_record.current_collector_real_name,
+                info_record.assist_collector_real_name,
+                med.med_filing_date,
+                med.med_expiry_date,
+                med.med_money,
+                info.overdue_days,
+                info.today_money,
+                info.total_overdue_amount,
+                info.total_unpaid_principal,
+                info.phone_code,
+                info.lately_followup_time,
+                info_record.distribute_time,
+                info_record.id as info_record_id
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            ,record_ext.case_remark
+        </if>
+        from med_case_info med
+        inner join plc_case_info_record info_record on info_record.case_number = med.case_number
+        inner join plc_case_info info on info.case_number = med.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id = info_record.id
+        </if>
+        where info.collection_status = '入催'
+        and info_record.rule_category = 'MEDIATION'
+        and med.case_status in ('FILING', 'RESOLVED_APPLYING')
+        <include refid="MED_Select_Param"/>
+        <include refid="teamWhereParam"/>
+        <include refid="Sort_Param"/>
+    </select>
+
+    <select id="queryMedTeamHistoryCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.MedTeamCaseInfoQueryVo"
+            resultMap="MedTeamCaseResponseResultMap">
+        select  info.uid,
+                info.case_number,
+                info.customer_name,
+                med.channel_cust_no,
+                med.apply_name,
+                med.case_status,
+                med.med_filing_date,
+                med.med_expiry_date,
+                med.med_money,
+                info.overdue_days,
+                info.today_money,
+                info.total_overdue_amount,
+                info.total_unpaid_principal,
+                info.phone_code,
+                info.lately_followup_time
+        from med_case_info med
+        inner join plc_case_info info on info.case_number = med.case_number
+        where med.case_status in ('EXPIRED', 'RESOLVED')
+        <include refid="MED_Select_Param"/>
+        <if test="userIds != null and userIds.size > 0 ">
+            and (med.med_operator_id in
+                <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                   #{item}
+                </foreach>
+                or med.assist_operator_id in
+                <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                   #{item}
+                </foreach>
+            )
+        </if>
+        <include refid="Sort_Param"/>
+    </select>
+
+    <!--若未使用到 info_record 表的查询条件，可以不查询info_record，极大地提升查询速度-->
+    <!--警告！删除 索引 index(idx_b9c76c42484953b8c85a254ec6a75d56, idx_3da1b5590b0f8d5e4b8cefaaecc3d686) 需修改SQL-->
+    <select id="queryAllCaseCountByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.AllCaseInfoQueryVo"
+            resultType="java.lang.Long">
+        select count(1)
+        from plc_case_info info ignore index(idx_b9c76c42484953b8c85a254ec6a75d56, idx_3da1b5590b0f8d5e4b8cefaaecc3d686)
+        <if test=" (source != null and source != '') || distributeTimeEnd != null
+        ||caseExpireDateStart != null || assistCaseExpireDateStart != null || lastInboundTime != null
+        || currentCollectorRealName != null and currentCollectorRealName != ''
+        || assistCollectorRealName != null and assistCollectorRealName != ''">
+            left join plc_case_info_record info_record  on info.case_number = info_record.case_number
+        </if>
+
+        <if test="ptpCode != null and ptpCode != ''">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id=info_record.id
+        </if>
+
+        where 1 = 1
+        <include refid="All_Select_Param"/>
+    </select>
+
+    <select id="queryTeamCaseCountByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.caseinfo.TeamCaseInfoQueryVo"
+            resultType="java.lang.Long">
+        select count(1)
+        from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        <if test="useCaseInfoRecordExt != null and useCaseInfoRecordExt">
+            inner join plc_case_info_record_ext record_ext on record_ext.case_info_record_id=info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+        where 1 = 1
+        <include refid="TEL_Select_Param"/>
+        <include refid="Common_Select_Param"/>
+        <include refid="teamWhereParam"/>
+    </select>
+    <select id="findByCaseNumber" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from plc_case_info_record
+        where case_number = #{caseNumber}
+        limit 0, 1
+    </select>
+    <select id="selectCaseNumberByUserId" resultType="java.lang.String">
+        SELECT case_number
+        FROM plc_case_info_record
+        WHERE (current_collector_id = #{userId,jdbcType=BIGINT} or assist_collector_id = #{userId,jdbcType=BIGINT})
+          and tenant_code = #{tenantCode,jdbcType=VARCHAR}
+    </select>
+    <select id="countCaseNumberByUserId" resultType="java.lang.Long">
+        SELECT count(case_number)
+        FROM plc_case_info_record
+        WHERE (current_collector_id = #{userId,jdbcType=BIGINT} or assist_collector_id = #{userId,jdbcType=BIGINT})
+          and tenant_code = #{tenantCode,jdbcType=VARCHAR}
+    </select>
+    <select id="selectUidByUserId" resultType="java.lang.String">
+        select pci.uid
+        from plc_case_info pci
+        inner join plc_case_info_record pcir on pcir.case_number = pci.case_number
+                   and (pcir.current_collector_id = #{userId,jdbcType=BIGINT}
+                        or pcir.assist_collector_id = #{userId,jdbcType=BIGINT})
+                   and pcir.tenant_code = #{tenantCode,jdbcType=VARCHAR}
+    </select>
+    <select id="getCaseNumberByCurrentCollectorId" resultType="java.lang.String">
+        select distinct case_number
+        from plc_case_info_record
+        where current_collector_id = #{currentCollectorId,jdbcType=BIGINT}
+    </select>
+    <select id="getIdByCurrentCollectorId" resultType="java.lang.Long">
+        select id
+        from plc_case_info_record
+        where current_collector_id = #{currentCollectorId,jdbcType=BIGINT}
+    </select>
+
+    <update id="batchUpdate">
+        <foreach collection="updatedAssistInfo" item="item" separator=";">
+            update plc_case_info_record
+                set assist_collector_id = #{item.assistCollectorId},
+                assist_collector_real_name = #{item.assistCollectorRealName},
+                assist_dept_id = #{item.assistDeptId},
+                assist_dept_code = #{item.assistDeptCode},
+                assist_dept_name = #{item.assistDeptName},
+                assist_case_expire_date = #{item.assistCaseExpireDate},
+                updated_at = now()
+            where case_number = #{item.caseNumber}
+        </foreach>
+    </update>
+
+    <update id="batchUpdateMajor">
+        <foreach collection="updatedMajorInfo" item="item" separator=";">
+            update plc_case_info_record
+            set current_collector_id = #{item.currentCollectorId},
+            current_collector_code = #{item.currentCollectorCode},
+            current_collector_real_name = #{item.currentCollectorRealName},
+            current_dept_id = #{item.currentDeptId},
+            dept_code = #{item.deptCode},
+            dept_name = #{item.deptName},
+            distribute_time = #{item.distributeTime},
+            operator_id = #{item.operatorId},
+            operator_real_name = #{item.operatorRealName},
+            case_expire_date = #{item.caseExpireDate},
+            updated_at = now()
+            where case_number = #{item.caseNumber}
+        </foreach>
+    </update>
+
+    <select id="findByAssistCollectorId" resultMap="BaseResultMap">
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_case_info_record
+        where assist_collector_id = #{userId}
+    </select>
+
+
+</mapper>

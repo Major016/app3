@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcOutSourceCustomerMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcOutSourceCustomer">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="batchNo" column="batch_no" jdbcType="VARCHAR"/>
+            <result property="uid" column="uid" jdbcType="VARCHAR"/>
+            <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+            <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+            <result property="orderCount" column="order_count" jdbcType="INTEGER"/>
+            <result property="totalUnpaidAmount" column="total_unpaid_amount" jdbcType="DECIMAL"/>
+            <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+            <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+            <result property="overdueStatus" column="overdue_status" jdbcType="VARCHAR"/>
+            <result property="realityRecycleDate" column="reality_recycle_date" jdbcType="DATE"/>
+            <result property="customerStatus" column="customer_status" jdbcType="VARCHAR"/>
+            <result property="ruleCode" column="rule_code" jdbcType="VARCHAR"/>
+            <result property="ruleName" column="rule_name" jdbcType="VARCHAR"/>
+            <result property="ruleCategory" column="rule_category" jdbcType="VARCHAR"/>
+            <result property="entrustStartDate" column="entrust_start_date" jdbcType="DATE"/>
+            <result property="entrustEndDate" column="entrust_end_date" jdbcType="DATE"/>
+            <result property="companyName" column="company_name" jdbcType="VARCHAR"/>
+            <result property="companyCode" column="company_code" jdbcType="VARCHAR"/>
+            <result property="handLevel" column="hand_level" jdbcType="VARCHAR"/>
+            <result property="manualFlag" column="manual_flag" jdbcType="VARCHAR"/>
+            <result property="approvalAt" column="approval_at" jdbcType="DATE"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="createdId" column="created_id" jdbcType="BIGINT"/>
+            <result property="createdRealName" column="created_real_name" jdbcType="VARCHAR"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedId" column="updated_id" jdbcType="BIGINT"/>
+            <result property="updatedRealName" column="updated_real_name" jdbcType="VARCHAR"/>
+            <result property="deptId" column="dept_id" jdbcType="BIGINT"/>
+            <result property="tenantCode" column="tenant_code" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <resultMap id="OutSourceAllCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.outsource.OutsourceCaseInfoResultBo"
+               extends="cn.caijiajia.aresplus.infrastructure.mapper.PlcCaseInfoRecordMapper.CaseResponseResultMap">
+        <result property="customerCity" column="customer_city" jdbcType="VARCHAR"/>
+        <result column="batch_no" jdbcType="VARCHAR" property="batchNo" />
+        <result column="order_count" jdbcType="INTEGER" property="orderCount" />
+        <result property="entrustStartDate" column="entrust_start_date" jdbcType="DATE"/>
+        <result property="entrustEndDate" column="entrust_end_date" jdbcType="DATE"/>
+        <result property="caseAmount" column="order_count" jdbcType="INTEGER"/>
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR" />
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+        <result property="handLevel" column="hand_level" jdbcType="VARCHAR"/>
+        <result property="handworkCode" column="handwork_code" jdbcType="VARCHAR"/>
+        <result property="orderType" column="order_type" jdbcType="VARCHAR"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="collectionStatus" column="collection_status" jdbcType="VARCHAR"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+        <result property="customerStatus" column="customer_status" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,batch_no,uid,
+        customer_name,case_number,order_count,
+        total_unpaid_amount,total_overdue_amount,overdue_days,
+        overdue_status,reality_recycle_date,customer_status,
+        rule_code,rule_name,rule_category,
+        entrust_start_date, entrust_end_date, company_name,
+        company_code,hand_level,manual_flag,
+        approval_at,created_at,created_id,
+        created_real_name,updated_at,updated_id,
+        updated_real_name,dept_id,tenant_code
+    </sql>
+
+    <sql id="Outsource_All_Column_List">
+        info.`uid`, info.`case_number`, info.`total_unpaid_amount`, info.`total_overdue_amount`, info.allocated_status,
+        info.`overdue_status`, info.stop_collection_status,
+        info.`outsource_name`, info.`tenant_code`, info.`today_money`, info.collection_status,
+        oc.batch_no, oc.`customer_name`, oc.hand_level, oc.customer_status, oc.overdue_days, oc.order_count,
+        oc.entrust_start_date, oc.entrust_end_date
+    </sql>
+
+
+
+    <!--    这是基本的查询条件-->
+    <sql id="All_Outsource_Select_Param">
+        and oc.entrust_end_date >= current_date
+        <if test="collectionStatus != null and collectionStatus != ''">
+            and info.collection_status = #{collectionStatus}
+        </if>
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+
+        <if test="customerStatus != null and customerStatus != ''">
+            and oc.customer_status = #{customerStatus}
+        </if>
+
+        <if test="caseNumber != null and caseNumber != ''">
+            and info.case_number = #{caseNumber}
+        </if>
+
+        <if test="caseNumberList != null and caseNumberList.size > 0 ">
+            and (
+            info.case_number in
+            <foreach collection="caseNumberList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="uid != null and uid != ''">
+            and oc.uid = #{uid}
+        </if>
+
+        <if test="uidList != null and uidList.size > 0 ">
+            and (
+            oc.uid in
+            <foreach collection="uidList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="tenantCode != null and tenantCode != ''">
+            and oc.tenant_code = #{tenantCode}
+        </if>
+
+        <if test="followupStatus != null and followupStatus != ''">
+            and info.followup_status = #{followupStatus}
+        </if>
+
+        <if test="handLevel != null and handLevel != ''">
+            and oc.hand_level = #{handLevel}
+        </if>
+
+        <if test="latelyFollowupTimeMin != null">
+            and info.lately_followup_time <![CDATA[ >= ]]> #{latelyFollowupTimeMin}
+        </if>
+        <if test="latelyFollowupTimeMax != null">
+            and info.lately_followup_time <![CDATA[ <= ]]> #{latelyFollowupTimeMax}
+        </if>
+
+        <if test="overdueDaysMin == 0 or (overdueDaysMin != null and overdueDaysMin != '')">
+            and oc.overdue_days <![CDATA[ >= ]]> #{overdueDaysMin}
+        </if>
+        <if test="overdueDaysMax == 0 or (overdueDaysMax != null and overdueDaysMax != '')">
+            and oc.overdue_days <![CDATA[ <= ]]> #{overdueDaysMax}
+        </if>
+
+        <if test="casePrincipalMin == 0 or (casePrincipalMin != null and casePrincipalMin != '')">
+            and info.total_unpaid_principal <![CDATA[ >= ]]> #{casePrincipalMin}
+        </if>
+        <if test="casePrincipalMax == 0 or (casePrincipalMax != null and casePrincipalMax != '')">
+            and info.total_unpaid_principal <![CDATA[ <= ]]> #{casePrincipalMax}
+        </if>
+
+        <if test="totalUnpaidAmountMin == 0 or (totalUnpaidAmountMin != null and totalUnpaidAmountMin != '')">
+            and info.total_unpaid_amount <![CDATA[ >= ]]> #{totalUnpaidAmountMin}
+        </if>
+        <if test="totalUnpaidAmountMax == 0 or (totalUnpaidAmountMax != null and totalUnpaidAmountMax != '')">
+            and info.total_unpaid_amount <![CDATA[ <= ]]> #{totalUnpaidAmountMax}
+        </if>
+
+        <if test="totalOverdueAmountMin == 0 or (totalOverdueAmountMin != null and totalOverdueAmountMin != '')">
+            and info.total_overdue_amount <![CDATA[ >= ]]> #{totalOverdueAmountMin}
+        </if>
+        <if test="totalOverdueAmountMax == 0 or (totalOverdueAmountMax != null and totalOverdueAmountMax != '')">
+            and info.total_overdue_amount <![CDATA[ <= ]]> #{totalOverdueAmountMax}
+        </if>
+
+        <if test="todayMoneyMin == 0 or (todayMoneyMin != null and todayMoneyMin != '')">
+            and info.today_money <![CDATA[ >= ]]> #{totalMoneyMin}
+        </if>
+        <if test="todayMoneyMax == 0 or (todayMoneyMax != null and todayMoneyMax != '')">
+            and info.today_money <![CDATA[ <= ]]> #{totalMoneyMax}
+        </if>
+
+        <if test="entrustStartDateMin != null ">
+            and oc.entrust_start_date <![CDATA[ >= ]]> #{entrustStartDateMin}
+        </if>
+        <if test="entrustStartDateMax != null ">
+            and oc.entrust_start_date <![CDATA[ <= ]]> #{entrustStartDateMax}
+        </if>
+
+        <if test="entrustEndDateMin != null">
+            and oc.entrust_end_date <![CDATA[ >= ]]> #{entrustEndDateMin}
+        </if>
+        <if test="entrustEndDateMax != null ">
+            and oc.entrust_end_date <![CDATA[ <= ]]> #{entrustEndDateMax}
+        </if>
+
+        <if test="customerName != null and customerName != ''">
+            and oc.customer_name like #{customerName}
+        </if>
+
+        <if test="userTagCaseNumbers != null and userTagCaseNumbers.size > 0 ">
+            and info.case_number in
+            <foreach collection="userTagCaseNumbers" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+    </sql>
+
+    <select id="queryAllCaseCount" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultType="java.lang.Long">
+        select count(1)
+        from plc_out_source_customer oc
+        left join plc_case_info info ignore index(idx_b9c76c42484953b8c85a254ec6a75d56, idx_3da1b5590b0f8d5e4b8cefaaecc3d686)
+        on info.case_number = oc.case_number
+        left join plc_case_info_record info_record on oc.case_number = info_record.case_number
+        where 1 = 1
+        <include refid="All_Outsource_Select_Param"/>
+
+        <if test="dataAuth == null or dataAuth == '' ">
+            <choose>
+                <when test="isAdmin != true ">
+                    and (
+                    oc.dept_id = #{deptId}
+                    )
+                </when>
+                <when test="isAdmin == true ">
+                    and
+                    (
+                    oc.dept_id in
+                    <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </when>
+            </choose>
+        </if>
+
+        # 如果开启了数据权限，ALL查询全部，这里查询条件为空，DEPARTMENT 查询团队下的案件，和老逻辑相同，和查询团队案件池相同
+        # 如果是SELF，需要查询plc_case_info_record 表下的 current_collector_id
+        <if test="dataAuth != null and dataAuth != '' ">
+            <if test="dataAuth == 'DEPARTMENT' ">
+                and
+                (
+                oc.dept_id in
+                <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+            <if test="dataAuth == 'SELF' ">
+                and (
+                info_record.current_collector_id = #{userId}
+                or info_record.assist_collector_id= #{userId}
+                )
+            </if>
+        </if>
+    </select>
+
+    <select id="queryAllCaseByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultMap="OutSourceAllCaseResponseResultMap">
+        select
+        <include refid="Outsource_All_Column_List"/>
+        from plc_out_source_customer oc
+        left join plc_case_info info ignore index(idx_b9c76c42484953b8c85a254ec6a75d56, idx_3da1b5590b0f8d5e4b8cefaaecc3d686)
+        on info.case_number = oc.case_number
+        left join plc_case_info_record info_record on oc.case_number = info_record.case_number
+        where 1 = 1
+        <include refid="All_Outsource_Select_Param"/>
+
+        <if test="dataAuth == null or dataAuth == '' ">
+            <choose>
+                <when test="isAdmin != true ">
+                    and (
+                    oc.dept_id = #{deptId}
+                    )
+                </when>
+                <when test="isAdmin == true ">
+                    and
+                    (
+                    oc.dept_id in
+                    <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </when>
+            </choose>
+        </if>
+
+        # 如果开启了数据权限，ALL查询全部，这里查询条件为空，DEPARTMENT 查询团队下的案件，和老逻辑相同，和查询团队案件池相同
+        # 如果是SELF，需要查询plc_case_info_record 表下的 current_collector_id
+        <if test="dataAuth != null and dataAuth != '' ">
+            <if test="dataAuth == 'DEPARTMENT' ">
+                and
+                (
+                oc.dept_id in
+                <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+            <if test="dataAuth == 'SELF' ">
+                and (
+                info_record.current_collector_id = #{userId}
+                or info_record.assist_collector_id= #{userId}
+                )
+            </if>
+        </if>
+
+        order by
+        <choose>
+            <when test="sorts != null and sorts.size > 0 ">
+                <foreach collection="sorts" item="item" separator=",">
+                    ${item}
+                </foreach>
+            </when>
+            <otherwise>
+                oc.entrust_end_date desc
+            </otherwise>
+        </choose>
+
+        limit #{startIndex}, #{endIndex}
+    </select>
+
+
+
+
+</mapper>

@@ -1,0 +1,210 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-渠道催记
+name: 渠道催记
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 渠道催记流水列表(原AI催记)，展示智催平台、委外及外包实时催收记录，支持播放录音和查看录音文本
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 渠道催记
+  component: src/pages/collection-workbench/flowing-module/AI-flowing-tab.vue
+  route: ''
+  type: tab
+  trigger: null
+  area_id: '361'
+props: []
+entry_apis:
+- name: 查询智催平台催记
+  method: POST
+  url: /api/collectionHistory/queryAiCallRecord
+  service: CaseFollowSpaceController.queryAiCallRecord
+  request_params:
+    collectionType: searchForm.collectionType
+    contactsName: searchForm.contactsName
+    collectionStatus: searchForm.collectionStatus
+    custNo: caseInfo.caseNumber
+    collectionStartAt: searchForm.date[0]
+    collectionEndAt: searchForm.date[1]
+    currentPage: pageIndex
+    pageSize: pageSize
+  response_use: 返回 infoList / recordTotalCount
+  note: platform=NEW 时调用
+- name: 查询委外催记流水
+  method: GET
+  url: /api/collectionHistory/queryOutSourceAiFollowup
+  service: CaseFollowSpaceController.queryOutSourceAiFollowup
+  request_params: 同 queryAiCallRecord
+  response_use: 返回 infoList / recordTotalCount
+  note: platform=OLD_OUTTER 时调用
+- name: 查询外包实时催记
+  method: POST
+  url: /api/collectionHistory/outsourcing/realTimeRecords
+  service: axios post
+  request_params: 同 queryAiCallRecord
+  response_use: 返回 data.infoList / data.recordTotalCount
+  note: platform 其他值时调用(兜底)
+layout_tree:
+- type: search_form
+  component: time-search
+  fields:
+  - label: 类别
+    name: collectionType
+    type: select
+  - label: 联络人
+    name: contactsName
+    type: input
+  - label: 结果
+    name: collectionStatus
+    type: select
+  options:
+    dateRequired: false
+    platform: 平台参数(NEW/OLD_OUTTER/其他)
+  buttons:
+  - name: 搜索
+    btn_id: '362'
+    trigger: click → refresh()
+  - name: 重置
+    btn_id: '363'
+    trigger: click → reset()
+- type: data_view
+  name: 渠道催记表格
+  component: el-table
+  apis:
+  - name: 查询智催平台催记
+    method: POST
+    url: /api/collectionHistory/queryAiCallRecord
+  - name: 查询委外催记流水
+    method: GET
+    url: /api/collectionHistory/queryOutSourceAiFollowup
+  - name: 查询外包实时催记
+    method: POST
+    url: /api/collectionHistory/outsourcing/realTimeRecords
+  columns:
+  - prop: collectionAt
+    label: 操作时间
+    width: 200
+    format: $filter.dateTimeFormat(JSON.parse(value))
+  - prop: collectionType
+    label: 类别
+  - prop: contactsName
+    label: 联络人
+    show-overflow-tooltip: true
+  - prop: contactsTelphone
+    label: 联系方式
+  - prop: contactTelation
+    label: 联络人类型
+    show-overflow-tooltip: true
+  - prop: collectionStatus
+    label: 结果
+    show-overflow-tooltip: true
+  - prop: tag
+    label: 标签
+    show-overflow-tooltip: true
+  - prop: remark
+    label: 备注
+    show-overflow-tooltip: true
+  - prop: sourceName
+    label: 操作人
+  - label: 操作
+    width: 260
+    actions:
+    - name: 播放录音
+      btn_id: '364'
+      auth: auth.a
+      condition: row.isPlay
+      trigger: click → playRecord() → getRecordFile()
+      api:
+        name: 获取渠道催记录音
+        method: GET
+        url: /api/collectionHistory/queryAiCallRecordFile
+        service: direct XHR
+        request_params:
+          bizSerial: row.callSerial (query param)
+        response_use: blob 音频文件播放
+    - name: 查看文本
+      btn_id: '365'
+      auth: auth.b
+      condition: row.isPlay
+      trigger: click → emit(handleClickAudioText, row)
+  pagination:
+    component: el-pagination
+    pageSize: 20
+    pageSizeOpts:
+    - 20
+    - 40
+    - 60
+    - 100
+    - 200
+auth_system:
+  description: 基于路由 from 参数和 case-pool 工具获取按钮权限映射(auth)
+  permission_variable_descriptions:
+    auth: getAuthBtn($route.query.from) 返回按钮权限映射对象
+  hardcoded_permissions: {}
+  dynamic_auth_mapping:
+    auth.a: 播放录音按钮权限
+    auth.b: 查看文本按钮权限
+  tab_auth: null
+special_logic:
+  copy_protection:
+    description: 非 isOpenPaste 用户禁止复制页面内容，禁用在 AI-tab DOM 上
+  platform_routing:
+    description: 通过 time-search 的 platform 参数路由到不同接口：NEW→智催平台 / OLD_OUTTER→委外 / 其他→外包实时
+  record_playback:
+    description: 通过 XHR GET /api/collectionHistory/queryAiCallRecordFile?bizSerial={serial}
+      获取音频
+store_interactions:
+  state:
+  - userData
+  - collection-workbench/caseInfo
+  mutations: []
+  actions: []
+watchers: []
+emit_events:
+- name: handleClickAudioText
+  payload: row
+  description: 触发查看录音文本
+test_points:
+- point: 列表加载-智催平台
+  description: platform=NEW 时调用智催平台接口
+  preconditions:
+  - caseInfo.caseNumber: 有效案件号
+  - time-search.platform: NEW
+  input: 页面挂载
+  expected: 调用 queryAiCallRecord, POST /api/collectionHistory/queryAiCallRecord
+- point: 列表加载-委外
+  description: platform=OLD_OUTTER 时调用委外催记接口
+  preconditions:
+  - caseInfo.caseNumber: 有效案件号
+  - time-search.platform: OLD_OUTTER
+  input: 页面挂载
+  expected: 调用 queryOutSourceAiFollowup, GET /api/collectionHistory/queryOutSourceAiFollowup
+- point: 列表加载-外包兜底
+  description: platform 不为 NEW 或 OLD_OUTTER 时调用外包实时接口
+  preconditions:
+  - caseInfo.caseNumber: 有效案件号
+  - time-search.platform: 其他值
+  input: 页面挂载
+  expected: 调用 axios POST /api/collectionHistory/outsourcing/realTimeRecords
+- point: 按钮-播放录音
+  description: 点击播放录音按钮获取渠道催记录音
+  preconditions:
+  - row.isPlay: true
+  input: 点击"播放录音"按钮
+  expected: 调用 XHR GET /api/collectionHistory/queryAiCallRecordFile?bizSerial={serial}，获取音频播放
+- point: 按钮-查看文本
+  description: 点击查看文本按钮触发 handleClickAudioText 事件
+  preconditions:
+  - row.isPlay: true
+  input: 点击"查看文本"按钮
+  expected: emit handleClickAudioText 事件，携带 row 数据
+- point: 类别筛选
+  description: 按类别/联络人/结果筛选
+  preconditions:
+  - caseInfo.caseNumber: 有效案件号
+  input: 选择类别筛选条件，点击搜索
+  expected: request params 包含 collectionType

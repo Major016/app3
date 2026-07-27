@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcDepartmentExtMapper">
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresjob.ares.domain.PlcDepartment">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="dept_code" property="deptCode" jdbcType="VARCHAR"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="dept_status" property="deptStatus" jdbcType="VARCHAR"/>
+        <result column="dept_type" property="deptType" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="BIGINT"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="operator_id" property="operatorId" jdbcType="BIGINT"/>
+        <result column="operator_real_name" property="operatorRealName" jdbcType="VARCHAR"/>
+        <result column="operator_code" property="operatorCode" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <result column="dept_owner_user_name" property="deptOwnerUserName" jdbcType="VARCHAR"/>
+        <result column="dept_owner_real_name" property="deptOwnerRealName" jdbcType="VARCHAR"/>
+    </resultMap>
+    <resultMap id="simpleResultMap" type="cn.caijiajia.collectionbase.resp.DepartmentTreeVo">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="parent_id" property="parentId" jdbcType="BIGINT"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        `id`, `dept_code`, `dept_name`, `dept_status`, `dept_type`, `parent_id`, `description`,
+        `operator_id`, `operator_real_name`, `operator_code`, `created_at`, `updated_at`,
+        `dept_owner_user_name`, `dept_owner_real_name`
+    </sql>
+    <select id="selectSimpleAll" resultMap="simpleResultMap">
+        select id, parent_id
+        from plc_department
+    </select>
+</mapper>

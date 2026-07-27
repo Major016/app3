@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcLostContactDetailMapper">
+
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresjob.ares.domain.PlcLostContactDetail">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="batch_no" jdbcType="VARCHAR" property="batchNo" />
+    <result column="uid" jdbcType="VARCHAR" property="uid" />
+    <result column="case_number" jdbcType="VARCHAR" property="caseNumber" />
+    <result column="contact_id" jdbcType="BIGINT" property="contactId" />
+    <result column="submit_time" jdbcType="TIMESTAMP" property="submitTime" />
+    <result column="status" jdbcType="VARCHAR" property="status" />
+    <result column="repair_type" jdbcType="VARCHAR" property="repairType" />
+    <result column="repair_success_time" jdbcType="TIMESTAMP" property="repairSuccessTime" />
+    <result column="repair_expire_time" jdbcType="TIMESTAMP" property="repairExpireTime" />
+    <result column="created_by" jdbcType="VARCHAR" property="createdBy" />
+    <result column="updated_by" jdbcType="VARCHAR" property="updatedBy" />
+    <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+    <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    `id`, `batch_no`, `uid`, `case_number`, `contact_id`, `submit_time`, `status`,
+    `repair_type`, `repair_success_time`, `repair_expire_time`,
+    `created_by`, `updated_by`, `created_at`, `updated_at`
+  </sql>
+
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    SELECT
+    <include refid="Base_Column_List" />
+    FROM plc_lost_contact_detail
+    WHERE id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByBatchNo" parameterType="java.lang.String" resultMap="BaseResultMap">
+    SELECT
+    <include refid="Base_Column_List" />
+    FROM plc_lost_contact_detail
+    WHERE batch_no = #{batchNo,jdbcType=VARCHAR}
+  </select>
+
+  <update id="batchUpdateRepairInfo">
+    <foreach collection="list" item="item" separator=";">
+      UPDATE plc_lost_contact_detail
+      <set>
+        <if test="item.status != null">status = #{item.status,jdbcType=VARCHAR},</if>
+        <if test="item.repairType != null">repair_type = #{item.repairType,jdbcType=VARCHAR},</if>
+        <if test="item.repairSuccessTime != null">repair_success_time = #{item.repairSuccessTime,jdbcType=TIMESTAMP},</if>
+        <if test="item.repairExpireTime != null">repair_expire_time = #{item.repairExpireTime,jdbcType=TIMESTAMP},</if>
+        <if test="item.updatedBy != null">updated_by = #{item.updatedBy,jdbcType=VARCHAR},</if>
+      </set>
+      WHERE id = #{item.id,jdbcType=BIGINT}
+    </foreach>
+  </update>
+
+  <insert id="insert" parameterType="cn.caijiajia.aresjob.ares.domain.PlcLostContactDetail">
+    INSERT INTO plc_lost_contact_detail
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">id,</if>
+      <if test="batchNo != null">batch_no,</if>
+      <if test="uid != null">uid,</if>
+      <if test="caseNumber != null">case_number,</if>
+      <if test="contactId != null">contact_id,</if>
+      <if test="submitTime != null">submit_time,</if>
+      <if test="status != null">status,</if>
+      <if test="repairType != null">repair_type,</if>
+      <if test="repairSuccessTime != null">repair_success_time,</if>
+      <if test="repairExpireTime != null">repair_expire_time,</if>
+      <if test="createdBy != null">created_by,</if>
+      <if test="updatedBy != null">updated_by,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">#{id,jdbcType=BIGINT},</if>
+      <if test="batchNo != null">#{batchNo,jdbcType=VARCHAR},</if>
+      <if test="uid != null">#{uid,jdbcType=VARCHAR},</if>
+      <if test="caseNumber != null">#{caseNumber,jdbcType=VARCHAR},</if>
+      <if test="contactId != null">#{contactId,jdbcType=BIGINT},</if>
+      <if test="submitTime != null">#{submitTime,jdbcType=TIMESTAMP},</if>
+      <if test="status != null">#{status,jdbcType=VARCHAR},</if>
+      <if test="repairType != null">#{repairType,jdbcType=VARCHAR},</if>
+      <if test="repairSuccessTime != null">#{repairSuccessTime,jdbcType=TIMESTAMP},</if>
+      <if test="repairExpireTime != null">#{repairExpireTime,jdbcType=TIMESTAMP},</if>
+      <if test="createdBy != null">#{createdBy,jdbcType=VARCHAR},</if>
+      <if test="updatedBy != null">#{updatedBy,jdbcType=VARCHAR},</if>
+    </trim>
+  </insert>
+
+  <insert id="insertSelective" parameterType="cn.caijiajia.aresjob.ares.domain.PlcLostContactDetail">
+    INSERT INTO plc_lost_contact_detail
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">id,</if>
+      <if test="batchNo != null">batch_no,</if>
+      <if test="uid != null">uid,</if>
+      <if test="caseNumber != null">case_number,</if>
+      <if test="contactId != null">contact_id,</if>
+      <if test="submitTime != null">submit_time,</if>
+      <if test="status != null">status,</if>
+      <if test="repairType != null">repair_type,</if>
+      <if test="repairSuccessTime != null">repair_success_time,</if>
+      <if test="repairExpireTime != null">repair_expire_time,</if>
+      <if test="createdBy != null">created_by,</if>
+      <if test="updatedBy != null">updated_by,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">#{id,jdbcType=BIGINT},</if>
+      <if test="batchNo != null">#{batchNo,jdbcType=VARCHAR},</if>
+      <if test="uid != null">#{uid,jdbcType=VARCHAR},</if>
+      <if test="caseNumber != null">#{caseNumber,jdbcType=VARCHAR},</if>
+      <if test="contactId != null">#{contactId,jdbcType=BIGINT},</if>
+      <if test="submitTime != null">#{submitTime,jdbcType=TIMESTAMP},</if>
+      <if test="status != null">#{status,jdbcType=VARCHAR},</if>
+      <if test="repairType != null">#{repairType,jdbcType=VARCHAR},</if>
+      <if test="repairSuccessTime != null">#{repairSuccessTime,jdbcType=TIMESTAMP},</if>
+      <if test="repairExpireTime != null">#{repairExpireTime,jdbcType=TIMESTAMP},</if>
+      <if test="createdBy != null">#{createdBy,jdbcType=VARCHAR},</if>
+      <if test="updatedBy != null">#{updatedBy,jdbcType=VARCHAR},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="cn.caijiajia.aresjob.ares.domain.PlcLostContactDetail">
+    UPDATE plc_lost_contact_detail
+    <set>
+      <if test="batchNo != null">batch_no = #{batchNo,jdbcType=VARCHAR},</if>
+      <if test="uid != null">uid = #{uid,jdbcType=VARCHAR},</if>
+      <if test="caseNumber != null">case_number = #{caseNumber,jdbcType=VARCHAR},</if>
+      <if test="contactId != null">contact_id = #{contactId,jdbcType=BIGINT},</if>
+      <if test="submitTime != null">submit_time = #{submitTime,jdbcType=TIMESTAMP},</if>
+      <if test="status != null">status = #{status,jdbcType=VARCHAR},</if>
+      <if test="repairType != null">repair_type = #{repairType,jdbcType=VARCHAR},</if>
+      <if test="repairSuccessTime != null">repair_success_time = #{repairSuccessTime,jdbcType=TIMESTAMP},</if>
+      <if test="repairExpireTime != null">repair_expire_time = #{repairExpireTime,jdbcType=TIMESTAMP},</if>
+      <if test="updatedBy != null">updated_by = #{updatedBy,jdbcType=VARCHAR},</if>
+    </set>
+    WHERE id = #{id,jdbcType=BIGINT}
+  </update>
+
+</mapper>

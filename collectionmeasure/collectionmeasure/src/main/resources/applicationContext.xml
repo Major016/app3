@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd
+                           http://www.caijiajia.cn/schema/cjjrabbit
+                            http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd">
+
+    <!-- 计划任务完成事件生产者 -->
+    <rabbit:fanout-exchange name="collectionmeasure.exchange.measurePlanSuccess"/>
+
+    <!--Bpm消息单-->
+    <cjjrabbit:queue name="collectionmeasure.fee.bpm"/>
+
+    <!-- Bpm消息 -->
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectionmeasure.fee.bpm" pattern="bpm_reconciliation_process.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="bpmConsumer" queues="collectionmeasure.fee.bpm"
+                            method="processBpmMsg"/>
+    </cjjrabbit:listener-container>
+
+    <cjjrabbit:queue name="collectionmeasure.badge.measure"/>
+    <rabbit:fanout-exchange name="collectionmeasure.exchange.measurePlanSuccess">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectionmeasure.badge.measure"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="badgeMeasureConsumer" queues="collectionmeasure.badge.measure"
+                            method="processBadgeMeasureMsg"/>
+    </cjjrabbit:listener-container>
+
+</beans>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.QualityOrderInfoMapper" >
+
+    <select id="selectByConditions"
+            resultType="cn.caijiajia.collectioncore.common.resp.QualityOrderInfoQueryResp">
+        SELECT tb.id                   AS id,
+        tb.tenant       AS bizSceneCode,
+        tb.quality_order_no     AS qualityOrderNo,
+        tb.liable_staff_name    AS liableStaffName,
+        tb.bpm_order_no         AS bpmOrderNo,
+        tb.quality_order_status AS qualityOrderStatus,
+        tb.bpm_illegal_result   AS bpmIllegalResult,
+        tb.created_by           AS createdBy,
+        tb.created_at           AS createdAt,
+        tb.updated_at           AS updatedAt,
+        tb.illegal_item_code       illegalItemCode,
+        tb.illegal_item_name    AS illegalItemName,
+        tb.classify_code        AS classifyCode,
+        tb.quality_item_name    AS qualityItemName,
+        tb.bpm_staff_names      AS bpmStaffNames,
+        tb.bpm_staff_ids        AS bpmStaffIds,
+        tb.updated_by           AS updatedBy
+        FROM (
+        SELECT oi.id,
+        oi.tenant,
+        oi.quality_order_no,
+        oi.liable_staff_name,
+        oi.bpm_order_no,
+        oi.quality_order_status,
+        oi.bpm_illegal_result,
+        oi.created_by,
+        oi.updated_by,
+        oi.created_at,
+        oi.updated_at,
+        itdf.illegal_item_code,
+        itd.illegal_item_name,
+        itd.classify_code,
+        idi.quality_item_name,
+        ofr.bpm_staff_names,
+        ofr.bpm_staff_ids,
+        itdf.quality_item_flag
+        FROM quality_order_info oi
+        INNER JOIN quality_item_define_info idi ON
+        oi.quality_item_code = idi.quality_item_code
+        AND oi.tenant = idi.tenant
+        LEFT JOIN quality_order_illegal_item_record itdf ON
+        itdf.quality_order_no = oi.quality_order_no
+        LEFT JOIN quality_illegal_item_define itd ON
+        itd.illegal_item_code = itdf.illegal_item_code
+        AND itd.del_flag = 0
+        INNER JOIN quality_order_flow_record ofr ON
+        ofr.quality_order_no = oi.quality_order_no
+        AND ((oi.quality_order_status IN ('INIT', 'PROCESSING')
+        AND itdf.quality_item_flag = 'INIT')
+        OR (oi.quality_order_status = 'FINISHED'
+        AND itdf.quality_item_flag = 'FINAL'))
+        where 1 = 1
+        #业务场景
+        <if test="bizSceneCode != null and bizSceneCode.size > 0">
+            and oi.tenant in
+            <foreach collection="bizSceneCode" index="index" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        #质检单流水号
+        <if test="qualityOrderNo != null and qualityOrderNo != ''">
+            and oi.quality_order_no = #{qualityOrderNo}
+        </if>
+        #质检项
+        <if test="qualityItemName != null and qualityItemName.size > 0">
+            and idi.quality_item_name in
+            <foreach collection="qualityItemName" index="index" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        #处理状态
+        <if test="qualityOrderStatus != null and qualityOrderStatus != ''">
+            and oi.quality_order_status = #{qualityOrderStatus}
+        </if>
+        #创建时间
+        <if test="from != null">
+            and oi.created_at >= #{from}
+        </if>
+        <if test="to != null">
+            and oi.created_at &lt;= #{to}
+        </if>
+        #责任人
+        <if test="liableStaffName != null and liableStaffName != ''">
+            and oi.liable_staff_name like CONCAT('%',#{liableStaffName},'%')
+        </if>
+        #是否违规
+        <if test="isIllegal != null and isIllegal != ''">
+            and oi.bpm_illegal_result = #{isIllegal}
+        </if>
+        #违规项
+        <if test="illegalItemCode != null and illegalItemCode.size > 0">
+            and itdf.illegal_item_code in
+            <foreach collection="illegalItemCode" index="index" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        #违规分类
+        <if test="classifyCodes != null and classifyCodes.size > 0 and isQuery==0">
+            and itd.classify_code in
+            <foreach collection="classifyCodes" index="index" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        #当前处理人
+        <if test="newBpmStaffNames != null ">
+            and ofr.bpm_staff_names REGEXP#{newBpmStaffNames}
+        </if>
+        ) tb GROUP BY tb.quality_order_no ORDER BY tb.created_at DESC
+    </select>
+</mapper>

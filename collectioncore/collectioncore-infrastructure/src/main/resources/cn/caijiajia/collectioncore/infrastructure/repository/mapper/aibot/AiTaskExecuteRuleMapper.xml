@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiTaskExecuteRuleMapper">
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiTaskExecuteRule">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="task_no" jdbcType="VARCHAR" property="taskNo"/>
+        <result column="execute_code" jdbcType="VARCHAR" property="executeCode"/>
+        <result column="execute_service_provider" jdbcType="VARCHAR" property="executeServiceProvider"/>
+        <result column="taskType" jdbcType="INTEGER" property="taskType"/>
+        <result column="holiday_flag" jdbcType="INTEGER" property="holidayFlag"/>
+        <result column="frequency" jdbcType="INTEGER" property="frequency"/>
+        <result column="start_time" jdbcType="VARCHAR" property="startTime"/>
+        <result column="end_time" jdbcType="VARCHAR" property="endTime"/>
+        <result column="total_score_config" jdbcType="INTEGER" property="totalScoreConfig"/>
+        <result column="finish_time" jdbcType="INTEGER" property="finishTime"/>
+        <result column="is_deleted" jdbcType="INTEGER" property="isDeleted"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`task_no`,`execute_code`,`execute_service_provider`,`taskType`,`holiday_flag`,`frequency`,`start_time`,`end_time`,`total_score_config`,`finish_time`,`is_deleted`,`created_by`,`updated_by`,`created_at`,`updated_at`
+    </sql>
+
+</mapper>

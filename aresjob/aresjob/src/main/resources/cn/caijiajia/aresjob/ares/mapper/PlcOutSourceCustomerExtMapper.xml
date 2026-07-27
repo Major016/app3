@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcOutSourceCustomerExtMapper" >
+
+    <insert id="batchInsertForAutoOut">
+        insert ignore into `plc_out_source_customer`
+        (batch_no,case_number,order_count,customer_name,overdue_days,overdue_status,total_unpaid_amount,total_overdue_amount,
+         rule_code,rule_name,rule_category,entrust_end_date,created_id,created_at,created_real_name,company_code,company_name,
+         updated_id,updated_real_name,customer_status,hand_level,uid,manual_flag,entrust_start_date,updated_at,approval_at,dept_id,
+         tenant_code)
+        values
+        <foreach collection="list" index="index" item="item" separator=",">
+            ( #{item.batchNo,jdbcType=VARCHAR}, #{item.caseNumber,jdbcType=VARCHAR},#{item.orderCount,jdbcType=INTEGER},
+            #{item.customerName,jdbcType=VARCHAR},#{item.overdueDays,jdbcType=BIGINT},#{item.overdueStatus,jdbcType=VARCHAR},
+            #{item.totalUnpaidAmount,jdbcType=DECIMAL},#{item.totalOverdueAmount,jdbcType=DECIMAL},#{item.ruleCode,jdbcType=VARCHAR},
+            #{item.ruleName,jdbcType=VARCHAR},#{item.ruleCategory,jdbcType=VARCHAR},#{item.entrustEndDate,jdbcType=DATE},
+            #{item.createdId,jdbcType=BIGINT},#{item.createdAt,jdbcType=TIMESTAMP},#{item.createdRealName,jdbcType=VARCHAR},
+            #{item.companyCode,jdbcType=VARCHAR},#{item.companyName,jdbcType=VARCHAR},#{item.updatedId,jdbcType=BIGINT},
+            #{item.updatedRealName,jdbcType=VARCHAR},#{item.customerStatus,jdbcType=VARCHAR},#{item.handLevel,jdbcType=VARCHAR},
+            #{item.uid,jdbcType=VARCHAR},#{item.manualFlag,jdbcType=VARCHAR},#{item.entrustStartDate,jdbcType=DATE},#{item.updatedAt,jdbcType=TIMESTAMP},
+            #{item.approvalAt,jdbcType=DATE},#{item.deptId,jdbcType=BIGINT},#{item.tenantCode,jdbcType=VARCHAR})
+        </foreach>
+    </insert>
+    <update id="updatedCustomerStatusByCaseNumberList">
+        UPDATE plc_out_source_customer
+        set customer_status = #{customerStatus,jdbcType=VARCHAR}, reality_recycle_date = #{realityRecycleDate,jdbcType=DATE}
+        where case_number in
+                <foreach collection="caseNumberList" item="caseNumber" open="(" separator="," close=")">
+                    #{caseNumber,jdbcType=VARCHAR}
+                </foreach>
+              and customer_status in ('IN_THE_OUTSOURCING','LEAVE_A_CASE')
+    </update>
+    <update id="updatedCustomerStatusByCaseNumber">
+        UPDATE plc_out_source_customer
+        set customer_status = #{customerStatus,jdbcType=VARCHAR}, reality_recycle_date = #{realityRecycleDate,jdbcType=DATE}
+        where case_number = #{caseNumber,jdbcType=VARCHAR}
+              and customer_status in ('IN_THE_OUTSOURCING','LEAVE_A_CASE')
+    </update>
+</mapper>

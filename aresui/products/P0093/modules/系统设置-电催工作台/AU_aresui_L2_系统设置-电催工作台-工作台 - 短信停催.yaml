@@ -1,0 +1,241 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-工作台 - 短信停催
+name: 工作台 - 短信停催
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 电催工作台电话/短信/客户停催管理弹框，支持停催申请提交、附件上传和相似度查询
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 工作台 - 短信停催
+  component: src/pages/collection-workbench/sms-phone-customer-stop-manage.vue
+  route: ''
+  type: dialog
+  trigger: null
+  area_id: null
+props:
+- name: stopAuth
+  type: String
+  description: 永久停催权限标识
+  required: false
+  source: L1 催收工作台
+- name: urlid
+  type: Number
+  description: 埋点URL ID
+  required: true
+  source: L1 催收工作台
+- name: traceValues
+  type: Object
+  description: 埋点追踪值，包含 cancel 和 submit 的 btnId
+  required: false
+  source: L1 催收工作台
+- name: operType
+  type: String
+  description: 操作类型，STOP_CASE 为客户停催，其他附带联系人
+  required: false
+  source: L1 催收工作台
+- name: uid
+  type: String
+  description: 用户ID，用于相似度查询
+  required: false
+  source: L1 催收工作台
+entry_apis:
+- name: 查询停催原因常量列表
+  trigger: mounted → getStopReasonList()
+  method: GET
+  protocol: http
+  url: /api/constantconfig/query
+  service: ConstantConfigService.queryConstant
+  request_params:
+    parentParamCode: stopUrgingReason
+    paramStatus: 1
+  response_use: 渲染停催原因下拉选项列表
+layout_tree:
+- type: form
+  fields:
+  - label: 客户姓名
+    name: customerName
+    type: display
+    component: el-form-item
+  - label: 客户号
+    name: caseNumber
+    type: display
+    component: el-form-item
+  - label: 停催原因
+    name: applyReason
+    type: select
+    component: el-select
+    required: true
+    options_source: socialRelationList
+    options:
+    - label: '{{paramName}}'
+      value: '{{paramCode}}'
+  - label: 停催天数
+    name: stopCollectionDays
+    type: input
+    component: el-input
+    required: true
+    disabled_condition: stopModel.forever
+    validations:
+    - type: required
+      message: 请输入停催天数
+    - type: pattern
+      message: 请输入正整数
+      rule: isNumber
+  - label: 是否永久停催
+    name: forever
+    type: checkbox
+    component: el-checkbox
+    show_condition: stopAuth
+    auth: stopAuth
+  - label: 备注
+    name: remark
+    type: textarea
+    component: el-input
+    required: true
+    validations:
+    - type: required
+      message: 请填写备注
+  - label: 上传附件
+    name: fileIdEn
+    type: upload
+    component: el-upload
+    show_condition: operType
+    upload_config:
+      action: /api/uploadFileController/commonUploadFile
+      category: APPLY_PAUSE_CASE
+      accept: .jpg,.jpeg,.png
+      limit: 1
+      max_size_mb: 20
+- type: button
+  name: 提交
+  trigger: click → commit()
+  apis:
+  - name: 提交停催申请
+    method: POST
+    url: /api/caseOperatorPage/stopAndReleaseOperator
+    service: CaseOperatorPageService.casePauseActive
+    request_params:
+      caseNumber: stopModel.caseNumber
+      applyReason: stopModel.applyReason
+      stopCollectionDays: stopModel.stopCollectionDays
+      applyCategory: stopModel.applyCategory
+      remark: stopModel.remark
+      forever: stopModel.forever
+      fileIdEn: stopModel.fileIdEn
+      urlid: urlid
+    response_use: 提交成功后提示成功信息，触发 refreshList 和 close
+- type: button
+  name: 取消
+  trigger: click → close()
+  apis: []
+- type: dialog
+  code: dlg_similarityQuery
+  title: 相似度查询
+  trigger: handleSimilarityQuery()
+  dialog_type: component
+  width: 700px
+  children:
+  - type: component_ref
+    component: SimilarityQuery
+    props:
+      uid: prop.uid
+      scene: 停催申请
+      uploadId: stopModel.fileIdEn
+auth_system:
+  description: 永久停催功能由 stopAuth 权限控制显隐
+  permission_variable_descriptions:
+    stopAuth: 是否永久停催权限
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  stopDaysAutoFill:
+    watch: stopModel.applyReason
+    action: 选择停催原因后自动填充对应停催天数
+  stopDaysLimit:
+    description: 停催天数输入限制1-365天，超出自动修正
+store_interactions:
+  state: []
+  mutations: []
+  actions: []
+watchers:
+- watch: stopModel.applyReason
+  handler: auto(val)
+  description: 停催原因变更时自动填充停催天数
+  apis: []
+emit_events:
+- name: close
+  description: 弹窗关闭事件
+- name: refreshList
+  description: 停催提交成功后通知父组件刷新列表
+test_points:
+- point: 页面加载-获取停催原因列表
+  description: mounted 时加载停催原因常量列表
+  preconditions: {}
+  input: 弹窗打开
+  expected: 停催原因下拉框渲染出选项列表
+- point: 停催原因联动-自动填充天数
+  description: 选择停催原因后自动填充默认停催天数
+  preconditions:
+  - field: applyReason
+    description: 选中某个停催原因（paramValue=30）
+  input: 选择停催原因
+  expected: 停催天数自动填充为 30
+- point: 表单校验-必填项为空
+  description: 必填项为空时点击提交，触发校验提示
+  preconditions:
+  - field: applyReason
+    description: applyReason 为空
+  input: 点击提交按钮
+  expected: 提示"请选择停催原因"
+- point: 停催天数超限修正
+  description: 输入超过365天自动修正为365天
+  preconditions:
+  - field: stopCollectionDays
+    description: 输入400
+  input: 输入停催天数
+  expected: 停催天数自动修正为 365
+- point: 停催天数最小值校验
+  description: 输入小于1天时清空并警告
+  preconditions:
+  - field: stopCollectionDays
+    description: 输入0
+  input: 输入停催天数
+  expected: 停催天数清空，提示"停催天数不得小于1天"
+- point: 权限控制-永久停催显隐
+  description: 无 stopAuth 权限时永久停催选项不展示
+  preconditions:
+  - auth: stopAuth
+    description: 当前用户无 stopAuth 权限
+  input: 弹窗打开
+  expected: 是否永久停催表单项不显示
+- point: 正常提交-停催成功
+  description: 填写所有必填项后提交，调用停催接口
+  preconditions:
+  - field: applyReason
+    description: 已选择停催原因
+  - field: stopCollectionDays
+    description: 已输入30
+  - field: remark
+    description: 已填写备注
+  input: 点击提交按钮
+  expected: 接口返回200，提示成功，触发 refreshList 和 close
+- point: 附件上传-类型校验
+  description: 上传非 jpg/jpeg/png 文件时拒绝
+  preconditions:
+  - prop: operType
+    description: operType 有值，显示上传区域
+  input: 选择 .pdf 文件上传
+  expected: 提示"文件类型错误，请重新上传"
+- point: 相似度查询-打开弹窗
+  description: 上传附件成功后，点击相似度查询链接打开相似度弹窗
+  preconditions:
+  - field: fileIdEn
+    description: fileIdEn 不为空
+  input: 点击相似度查询链接
+  expected: 相似度查询弹窗打开，传入 uid、scene、uploadId

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcHandleMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcHandle" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="user_id" property="userId" jdbcType="BIGINT" />
+    <result column="rule_id" property="ruleId" jdbcType="BIGINT" />
+    <result column="created_id" property="createdId" jdbcType="BIGINT" />
+    <result column="created_real_name" property="createdRealName" jdbcType="VARCHAR" />
+    <result column="updated_id" property="updatedId" jdbcType="BIGINT" />
+    <result column="updated_real_name" property="updatedRealName" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `user_id`, `rule_id`, `created_id`, `created_real_name`, `updated_id`, `updated_real_name`,
+    `created_at`, `updated_at`
+  </sql>
+
+  <select id="selectAllRuleCodeByUserId" resultType="java.lang.String">
+    select prc.rule_code
+    from plc_rule_code prc
+    where prc.id in (select ph.rule_id
+                     from plc_handle ph
+                     where ph.user_id = #{userId,jdbcType=BIGINT})
+      and prc.status = 'ENABLED'
+  </select>
+</mapper>

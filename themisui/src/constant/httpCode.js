@@ -1,0 +1,5 @@
+export const HTTP_CODE = {
+  SUCCESS: 17000200,
+  ZERO: 0,
+  SUCCESS_STATUS: 200,
+};

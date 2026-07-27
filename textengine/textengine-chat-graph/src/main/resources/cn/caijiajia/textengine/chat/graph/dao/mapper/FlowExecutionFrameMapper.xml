@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowExecutionFrameMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowExecutionFrame">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="instance_id" property="instanceId" />
+        <result column="scope_path" property="scopePath" />
+        <result column="stack_order" property="stackOrder" />
+        <result column="flow_code" property="flowCode" />
+        <result column="node_instance_id" property="nodeInstanceId" />
+        <result column="node_code" property="nodeCode" />
+        <result column="parent_node_instance_id" property="parentNodeInstanceId" />
+        <result column="vendor_params" property="vendorParams" />
+        <result column="slot_variables" property="slotVariables" />
+        <result column="svc_variables" property="svcVariables" />
+        <result column="frame_status" property="frameStatus" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, instance_id, scope_path, stack_order, flow_code,
+        node_instance_id, node_code, parent_node_instance_id,
+        vendor_params, slot_variables, svc_variables, frame_status,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectActiveFramesByInstanceId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_execution_frame
+        WHERE instance_id = #{instanceId}
+          AND frame_status = 'ACTIVE'
+        ORDER BY stack_order ASC
+    </select>
+
+    <insert id="batchUpsert">
+        INSERT INTO flow_execution_frame (
+            tenant_code, instance_id, scope_path, stack_order, flow_code,
+            node_instance_id, node_code, parent_node_instance_id,
+            vendor_params, slot_variables, svc_variables, frame_status,
+            created_by, updated_by, created_at, updated_at
+        )
+        VALUES
+        <foreach collection="frames" item="frame" separator=",">
+            (
+                #{frame.tenantCode}, #{frame.instanceId}, #{frame.scopePath}, #{frame.stackOrder},
+                #{frame.flowCode}, #{frame.nodeInstanceId}, #{frame.nodeCode},
+                #{frame.parentNodeInstanceId}, #{frame.vendorParams}, #{frame.slotVariables},
+                #{frame.svcVariables}, #{frame.frameStatus}, #{frame.createdBy}, #{frame.updatedBy},
+                #{frame.createdAt}, #{frame.updatedAt}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            stack_order = VALUES(stack_order),
+            flow_code = VALUES(flow_code),
+            node_instance_id = VALUES(node_instance_id),
+            node_code = VALUES(node_code),
+            parent_node_instance_id = VALUES(parent_node_instance_id),
+            vendor_params = VALUES(vendor_params),
+            slot_variables = VALUES(slot_variables),
+            svc_variables = VALUES(svc_variables),
+            frame_status = VALUES(frame_status),
+            updated_by = VALUES(updated_by),
+            updated_at = VALUES(updated_at)
+    </insert>
+
+    <update id="markInactiveFramesCompleted">
+        UPDATE flow_execution_frame
+        SET frame_status = 'COMPLETED',
+            updated_at = NOW()
+        WHERE instance_id = #{instanceId}
+          AND frame_status = 'ACTIVE'
+        <choose>
+            <when test="scopePaths != null and scopePaths.size() > 0">
+                AND scope_path NOT IN
+                <foreach collection="scopePaths" item="scopePath" open="(" close=")" separator=",">
+                    #{scopePath}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 1
+            </otherwise>
+        </choose>
+    </update>
+
+    <update id="markAllActiveFramesCompleted">
+        UPDATE flow_execution_frame
+        SET frame_status = 'COMPLETED',
+            updated_at = NOW()
+        WHERE instance_id = #{instanceId}
+          AND frame_status = 'ACTIVE'
+    </update>
+
+</mapper>

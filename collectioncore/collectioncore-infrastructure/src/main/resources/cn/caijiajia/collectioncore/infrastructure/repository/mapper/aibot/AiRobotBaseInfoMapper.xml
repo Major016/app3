@@ -1,0 +1,641 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiRobotBaseInfoMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiRobotBaseInfo">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="ai_robot_id" jdbcType="VARCHAR" property="aiRobotId"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="icon" jdbcType="VARCHAR" property="icon"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="business_type" jdbcType="VARCHAR" property="businessType"/>
+        <result column="channels" jdbcType="VARCHAR" property="channels"/>
+        <result column="scene" jdbcType="INTEGER" property="scene"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="creator_name" jdbcType="VARCHAR" property="creatorName"/>
+        <result column="is_deleted" jdbcType="INTEGER" property="isDeleted"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="data_flag" jdbcType="INTEGER" property="dataFlag"/>
+    </resultMap>
+
+    <!-- 机器人及版本信息的结果映射 -->
+    <resultMap id="RobotWithVersionResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiRobotBaseInfoWithVersion">
+        <!-- 基础信息 -->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="ai_robot_id" jdbcType="VARCHAR" property="aiRobotId"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="icon" jdbcType="VARCHAR" property="icon"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="business_type" jdbcType="VARCHAR" property="businessType"/>
+        <result column="scene" jdbcType="INTEGER" property="scene"/>
+        <result column="channels" jdbcType="VARCHAR" property="channels"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="creator_name" jdbcType="VARCHAR" property="creatorName"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="updated_by_name" jdbcType="VARCHAR" property="updatedByName"/>
+        <result column="data_flag" jdbcType="INTEGER" property="dataFlag"/>
+
+
+        <!-- 生效版本信息 -->
+        <result column="effective_version_id" jdbcType="BIGINT" property="effectiveVersionId"/>
+        <result column="effective_timbre_key" jdbcType="VARCHAR" property="effectiveTimbreKey"/>
+        <result column="effective_timbre_provider" jdbcType="VARCHAR" property="effectiveTimbreProvider"/>
+        <result column="effective_version_number" jdbcType="INTEGER" property="effectiveVersionNumber"/>
+        <result column="effective_version_description" jdbcType="VARCHAR" property="effectiveVersionDescription"/>
+        <result column="effective_version_status" jdbcType="INTEGER" property="effectiveVersionStatus"/>
+
+        <!-- 最新版本信息 -->
+        <result column="latest_version_id" jdbcType="BIGINT" property="latestVersionId"/>
+        <result column="latest_timbre_key" jdbcType="VARCHAR" property="latestTimbreKey"/>
+        <result column="latest_timbre_provider" jdbcType="VARCHAR" property="latestTimbreProvider"/>
+        <result column="latest_version_number" jdbcType="INTEGER" property="latestVersionNumber"/>
+        <result column="latest_version_description" jdbcType="VARCHAR" property="latestVersionDescription"/>
+        <result column="latest_version_status" jdbcType="INTEGER" property="latestVersionStatus"/>
+    </resultMap>
+
+    <!-- ResultMap：处理数据库字段到Java属性的映射 -->
+    <resultMap id="CopyDetailResultMap"
+               type="cn.caijiajia.collectioncore.common.resp.deepspeaker.AiRobotManageResp">
+        <!-- 基础信息字段 -->
+        <result column="icon" property="icon"/>
+        <result column="name" property="name"/>
+        <result column="tenant" property="tenant"/>
+        <result column="scene" property="scene"/>
+
+        <!-- 版本信息字段 -->
+        <result column="business_type" property="businessType"/>
+        <result column="description" property="description"/>
+        <result column="timbre_key" property="timbreKey"/>
+        <result column="ai_robot_character" property="aiRobotCharacter"/>
+        <result column="ai_robot_dialogue_process" property="aiRobotDialogueProcess"/>
+        <result column="version" property="version"/>
+        <result column="description" property="description"/>
+
+        <!-- 新增字段 -->
+        <result column="agent_id" property="agentId"/>
+        <result column="summary_id" property="summaryId"/>
+        <result column="llm_id" property="llmId"/>
+        <result column="platform" property="platform"/>
+        <result column="ai_robot_dialogue_limit" property="aiRobotDialogueLimit"/>
+        <result column="ai_robot_special_scene" property="aiRobotSpecialScene"/>
+        <result column="robot_version_id" property="robotVersionId"/>
+        <result column="user_data" property="userData"/>
+        <result column="user_prompt_info" property="userPromptInfo"/>
+        <result column="system_prompt_info" property="systemPromptInfo"/>
+        <result column="bottom_tags" property="bottomTags"/>
+        <result column="knowledge_categories" property="knowledgeCategories"/>
+        <result column="common_questions" property="commonQuestions"/>
+        <result column="channels" property="channels"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, ai_robot_id, tenant, icon, `name`, business_type, scene, status,
+        creator_name, is_deleted, created_at, updated_at, created_by, updated_by, data_flag, channels
+    </sql>
+
+    <!-- 根据AI机器人ID查询机器人基础信息 -->
+    <select id="selectByAiRobotId" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_robot_base_info
+        WHERE ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+    </select>
+
+    <!-- 查询所有未删除的机器人名称 -->
+    <select id="selectAllRobotNames" resultType="java.lang.String">
+        SELECT `name`
+        FROM ai_robot_base_info
+        WHERE is_deleted = 0
+        <if test="tenant != null and tenant != ''">
+            AND tenant = #{tenant, jdbcType=VARCHAR}
+        </if>
+    </select>
+
+
+    <!-- 插入AI机器人基础信息 -->
+    <insert id="insertAiRobotBaseInfo" parameterType="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiRobotBaseInfo">
+        INSERT INTO ai_robot_base_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <!-- 业务字段 -->
+            <if test="tenant != null">tenant,</if>
+            <if test="icon != null">icon,</if>
+            <if test="name != null">`name`,</if>
+            <if test="businessType != null">business_type,</if>
+            <if test="scene != null">scene,</if>
+            status,
+            is_deleted,
+            <if test="aiRobotId != null">ai_robot_id,</if>
+            <if test="channels != null">channels,</if>
+            <if test="creatorName != null">creator_name,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="updatedBy != null">updated_by,</if>
+            <if test="dataFlag != null">data_flag,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <!-- 业务字段 -->
+            <if test="tenant != null">#{tenant, jdbcType=VARCHAR},</if>
+            <if test="icon != null">#{icon, jdbcType=VARCHAR},</if>
+            <if test="name != null">#{name, jdbcType=VARCHAR},</if>
+            <if test="businessType != null">#{businessType, jdbcType=VARCHAR},</if>
+            <if test="scene != null">#{scene, jdbcType=INTEGER},</if>
+            1,<!-- status: 1=未生效 -->
+            0,<!-- is_deleted: 0=未删除 -->
+            <if test="aiRobotId != null">#{aiRobotId, jdbcType=VARCHAR},</if>
+            <if test="channels != null">#{channels, jdbcType=VARCHAR},</if>
+            <if test="creatorName != null">#{creatorName, jdbcType=VARCHAR},</if>
+            <if test="createdBy != null">#{createdBy, jdbcType=VARCHAR},</if>
+            <if test="updatedBy != null">#{updatedBy, jdbcType=VARCHAR},</if>
+            <if test="dataFlag != null">#{dataFlag, jdbcType=INTEGER},</if>
+        </trim>
+    </insert>
+
+    <!-- 查询AI机器人详情列表 -->
+    <select id="selectAiRobotDetailList"
+            parameterType="cn.caijiajia.collectioncore.common.req.deepspeaker.AiRobotManageListReq"
+            resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        ai_robot_base_info
+        WHERE
+        is_deleted = 0
+        <if test="req.tenant != null and req.tenant != ''">
+            AND tenant = #{req.tenant, jdbcType=VARCHAR}
+        </if>
+        <if test="req.businessType != null and req.businessType != ''">
+            AND business_type = #{req.businessType, jdbcType=VARCHAR}
+        </if>
+        <if test="req.scene != null">
+            AND scene = #{req.scene, jdbcType=INTEGER}
+        </if>
+        <if test="name != null and name.size() > 0">
+            AND base.`name` IN
+            <foreach collection="name" item="item" open="(" separator="," close=")">
+                #{item, jdbcType=VARCHAR}
+            </foreach>
+        </if>
+        <if test="req.updateStartTime != null">
+            AND updated_at <![CDATA[ >= ]]> #{req.updateStartTime}
+        </if>
+        <if test="req.updateEndTime != null">
+            AND updated_at <![CDATA[ <= ]]> #{req.updateEndTime}
+        </if>
+        <if test="req.updatedBy != null and req.updatedBy != ''">
+            AND updated_by = #{req.updatedBy, jdbcType=VARCHAR}
+        </if>
+        ORDER BY
+        updated_at DESC
+    </select>
+
+    <!-- 根据机器人ID更新机器人名称 -->
+    <update id="updateNameByRobotId">
+        UPDATE ai_robot_base_info
+        <set>
+            <if test="name != null">
+                `name` = #{name, jdbcType=VARCHAR},
+            </if>
+            <if test="updatedBy != null">
+                updated_by = #{updatedBy, jdbcType=VARCHAR},
+            </if>
+        </set>
+        WHERE ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+    </update>
+
+
+    <!-- 查询机器人及其版本信息 -->
+    <select id="selectAiRobotDetailListWithVersion"
+            parameterType="cn.caijiajia.collectioncore.common.req.deepspeaker.AiRobotManageListReq"
+            resultMap="RobotWithVersionResultMap">
+        SELECT
+        base.id,
+        base.ai_robot_id,
+        base.tenant,
+        base.icon,
+        base.`name`,
+        base.channels,
+        base.business_type,
+        base.scene,
+        base.status,
+        base.creator_name,
+        base.created_at,
+        base.updated_at,
+        base.created_by,
+        base.data_flag,
+        effective.id AS effective_version_id,
+        effective.ai_robot_timbre_key AS effective_timbre_key,
+        effective.ai_robot_timbre_service_provider AS effective_timbre_provider,
+        effective.version AS effective_version_number,
+        effective.status AS effective_version_status,
+        effective.description AS effective_version_description,
+        latest.id AS latest_version_id,
+        latest.ai_robot_timbre_key AS latest_timbre_key,
+        latest.ai_robot_timbre_service_provider AS latest_timbre_provider,
+        latest.version AS latest_version_number,
+        latest.status AS latest_version_status,
+        latest.description AS latest_version_description,
+        latest.updater_name AS updated_by_name,
+        latest.updated_by AS updated_by
+        FROM
+        ai_robot_base_info base
+        LEFT JOIN (
+        -- 生效版本：status=5 且版本号最大，每个机器人只有一条
+        SELECT
+        v1.id,
+        v1.ai_robot_id,
+        v1.ai_robot_timbre_key,
+        v1.ai_robot_timbre_service_provider,
+        v1.version,
+        v1.status,
+        v1.description
+        FROM
+        ai_robot_version_info v1
+        INNER JOIN (
+        SELECT
+        ai_robot_id,
+        MAX(version) AS max_version,
+        MAX(id) AS max_id
+        FROM
+        ai_robot_version_info
+        WHERE
+        status = 5
+        AND is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        GROUP BY
+        ai_robot_id
+        ) v2 ON v1.ai_robot_id = v2.ai_robot_id
+        AND v1.version = v2.max_version
+        AND v1.id = v2.max_id
+        WHERE
+        v1.status = 5
+        AND v1.is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        ) effective ON base.ai_robot_id = effective.ai_robot_id
+        LEFT JOIN (
+        -- 最新版本：版本号最大，每个机器人只有一条
+        SELECT
+        v1.id,
+        v1.ai_robot_id,
+        v1.ai_robot_timbre_key,
+        v1.ai_robot_timbre_service_provider,
+        v1.version,
+        v1.status,
+        v1.description,
+        v1.updater_name,
+        v1.updated_by
+        FROM
+        ai_robot_version_info v1
+        INNER JOIN (
+        SELECT
+        ai_robot_id,
+        MAX(version) AS max_version,
+        MAX(id) AS max_id
+        FROM
+        ai_robot_version_info
+        WHERE
+        is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        GROUP BY
+        ai_robot_id
+        ) v2 ON v1.ai_robot_id = v2.ai_robot_id
+        AND v1.version = v2.max_version
+        AND v1.id = v2.max_id
+        WHERE
+        v1.is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        ) latest ON base.ai_robot_id = latest.ai_robot_id
+        WHERE
+        base.is_deleted = 0
+        <if test="tenant != null and tenant != ''">
+            AND base.tenant = #{tenant, jdbcType=VARCHAR}
+        </if>
+        <if test="tenants != null and tenants.size() > 0">
+            AND base.tenant IN
+            <foreach collection="tenants" item="item" open="(" separator="," close=")">
+                #{item, jdbcType=VARCHAR}
+            </foreach>
+        </if>
+        <if test="businessType != null and businessType.size() > 0">
+            AND base.business_type IN
+            <foreach collection="businessType" item="item" open="(" separator="," close=")">
+                #{item, jdbcType=VARCHAR}
+            </foreach>
+        </if>
+        <if test="channels != null and channels.size() > 0">
+            AND (
+            <foreach collection="channels" item="item" separator="or">
+                base.channels like CONCAT("%", #{item} ,"%")
+            </foreach>
+            )
+        </if>
+        <if test="scene != null">
+            AND base.scene = #{scene, jdbcType=INTEGER}
+        </if>
+        <if test="name != null and name.size() > 0">
+            AND base.`name` IN
+            <foreach collection="name" item="item" open="(" separator="," close=")">
+                #{item, jdbcType=VARCHAR}
+            </foreach>
+        </if>
+        <if test="status != null and status.size() > 0">
+            AND base.`status` IN
+            <foreach collection="status" item="item" open="(" separator="," close=")">
+                #{item, jdbcType=INTEGER}
+            </foreach>
+        </if>
+        <if test="updateStartTime != null">
+            AND base.updated_at <![CDATA[ >= ]]> #{updateStartTime}
+        </if>
+        <if test="updateEndTime != null">
+            AND base.updated_at <![CDATA[ <= ]]> #{updateEndTime}
+        </if>
+        <if test="updatedBy != null and updatedBy != ''">
+            AND latest.updater_name = #{updatedBy, jdbcType=VARCHAR}
+        </if>
+        ORDER BY
+        base.updated_at DESC
+    </select>
+
+    <!-- 根据AI机器人ID查询机器人及其版本信息 -->
+    <select id="selectAiRobotDetailWithVersion"
+            parameterType="java.lang.String"
+            resultMap="RobotWithVersionResultMap">
+        SELECT
+        base.id,
+        base.ai_robot_id,
+        base.tenant,
+        base.icon,
+        base.`name`,
+        base.business_type,
+        base.channels,
+        base.scene,
+        base.status,
+        base.creator_name,
+        base.created_at,
+        base.updated_at,
+        base.created_by,
+        base.updated_by,
+        base.data_flag,
+        effective.id AS effective_version_id,
+        effective.ai_robot_timbre_key AS effective_timbre_key,
+        effective.ai_robot_timbre_service_provider AS effective_timbre_provider,
+        effective.version AS effective_version_number,
+        effective.status AS effective_version_status,
+        effective.description AS effective_version_description,
+        latest.id AS latest_version_id,
+        latest.ai_robot_timbre_key AS latest_timbre_key,
+        latest.ai_robot_timbre_service_provider AS latest_timbre_provider,
+        latest.version AS latest_version_number,
+        latest.status AS latest_version_status,
+        latest.description AS latest_version_description
+        FROM
+        ai_robot_base_info base
+        LEFT JOIN (
+        -- 生效版本：status=5 且版本号最大
+        SELECT
+        v1.id,
+        v1.ai_robot_id,
+        v1.ai_robot_timbre_key,
+        v1.ai_robot_timbre_service_provider,
+        v1.version,
+        v1.status,
+        v1.description
+        FROM
+        ai_robot_version_info v1
+        INNER JOIN (
+        SELECT
+        ai_robot_id,
+        MAX(version) AS max_version,
+        MAX(id) AS max_id
+        FROM
+        ai_robot_version_info
+        WHERE
+        status = 5
+        AND is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        GROUP BY
+        ai_robot_id
+        ) v2 ON v1.ai_robot_id = v2.ai_robot_id
+        AND v1.version = v2.max_version
+        AND v1.id = v2.max_id
+        WHERE
+        v1.status = 5
+        AND v1.is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        ) effective ON base.ai_robot_id = effective.ai_robot_id
+        LEFT JOIN (
+        -- 最新版本：版本号最大的记录
+        SELECT
+        v1.id,
+        v1.ai_robot_id,
+        v1.ai_robot_timbre_key,
+        v1.ai_robot_timbre_service_provider,
+        v1.version,
+        v1.status,
+        v1.description
+        FROM
+        ai_robot_version_info v1
+        INNER JOIN (
+        SELECT
+        ai_robot_id,
+        MAX(version) AS max_version,
+        MAX(id) AS max_id
+        FROM
+        ai_robot_version_info
+        WHERE
+        is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        GROUP BY
+        ai_robot_id
+        ) v2 ON v1.ai_robot_id = v2.ai_robot_id
+        AND v1.version = v2.max_version
+        AND v1.id = v2.max_id
+        WHERE
+        v1.is_deleted = 0  <!-- 过滤已删除的版本记录 -->
+        ) latest ON base.ai_robot_id = latest.ai_robot_id
+        WHERE
+        base.is_deleted = 0
+        AND base.ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+    </select>
+
+    <!-- 根据状态查询机器人ID和名称 -->
+    <select id="selectActiveRobot" resultType="cn.caijiajia.collectioncore.common.vo.AiRobotSimpleVo">
+        SELECT
+            ai_robot_id AS aiRobotId,
+            name
+        FROM ai_robot_base_info
+        WHERE status = 2
+          AND is_deleted = 0
+        ORDER BY updated_at, created_at DESC
+    </select>
+
+    <!-- 根据状态查询机器人ID和名称 -->
+    <select id="selectAllRobot" resultType="cn.caijiajia.collectioncore.common.vo.AiRobotSimpleVo">
+        SELECT
+            ai_robot_id AS aiRobotId,
+            name
+        FROM ai_robot_base_info
+        WHERE is_deleted = 0
+        ORDER BY updated_at, created_at DESC
+    </select>
+
+    <!-- 查询机器人复制详情 -->
+    <select id="selectCopyDetailByAiRobotId" resultMap="CopyDetailResultMap">
+        SELECT
+            base.icon,
+            base.name,
+            base.tenant,
+            base.scene,
+            base.channels,
+            ver.business_type,
+            ver.description,
+            ver.ai_robot_timbre_key AS timbre_key,
+            ver.ai_robot_character,
+            ver.ai_robot_dialogue_process,
+            ver.version,
+            ver.id AS robot_version_id,
+            ver.user_data,
+            ver.agent_id,
+            ver.summary_id,
+            ver.llm_id,
+            ver.platform,
+            ver.ai_robot_dialogue_limit,
+            ver.ai_robot_special_scene,
+            ver.user_prompt_info,
+            ver.system_prompt_info,
+            ver.bottom_tags,
+            ver.knowledge_categories,
+            ver.common_questions
+        FROM ai_robot_base_info base
+        LEFT JOIN ai_robot_version_info ver
+            ON base.ai_robot_id = ver.ai_robot_id
+        WHERE base.ai_robot_id = #{aiRobotId}
+          AND ver.version = #{version}
+          AND base.is_deleted = 0
+          AND ver.is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 优先返回 status = 5 的记录，如果没有则返回 version 最大的记录 -->
+    <select id="selectCopyRobotDetailByAiRobotId" resultMap="CopyDetailResultMap">
+        SELECT
+            base.icon,
+            base.name,
+            base.tenant,
+            base.scene,
+            base.channels,
+            ver.business_type,
+            ver.description,
+            ver.ai_robot_timbre_key AS timbre_key,
+            ver.ai_robot_character,
+            ver.ai_robot_dialogue_process,
+            ver.version,
+            ver.status,
+            ver.id AS robot_version_id,
+            ver.user_data,
+            ver.agent_id,
+            ver.summary_id,
+            ver.llm_id,
+            ver.platform,
+            ver.ai_robot_dialogue_limit,
+            ver.description,
+            ver.ai_robot_special_scene,
+            ver.user_prompt_info,
+            ver.system_prompt_info,
+            ver.bottom_tags,
+            ver.knowledge_categories,
+            ver.common_questions
+        FROM ai_robot_base_info base
+                 INNER JOIN ai_robot_version_info ver
+                            ON base.ai_robot_id = ver.ai_robot_id
+        WHERE base.ai_robot_id = #{aiRobotId}
+          AND base.is_deleted = 0 AND ver.is_deleted = 0
+        ORDER BY
+            CASE WHEN ver.status = 5 THEN 0 ELSE 1 END,
+            ver.version DESC
+            LIMIT 1
+    </select>
+
+    <!-- 根据 ai_robot_id 更新状态 -->
+    <update id="updateStatusByAiRobotId">
+        UPDATE ai_robot_base_info
+        SET status = #{status},
+            updated_by = #{updatedBy}
+        WHERE ai_robot_id = #{aiRobotId}
+          AND is_deleted = 0
+    </update>
+
+
+    <!-- 根据 ai_robot_id 软删除 -->
+    <update id="softDeleteByAiRobotId">
+        UPDATE ai_robot_base_info
+        SET is_deleted = 1,
+            updated_by = #{updatedBy}
+        WHERE ai_robot_id = #{aiRobotId}
+          AND is_deleted = 0
+    </update>
+
+
+    <!-- 根据AI机器人ID和版本号查询机器人详细信息 -->
+    <select id="selectAiRobotVersionByAiRobotIdAndVersion" resultType="cn.caijiajia.collectioncore.common.resp.deepspeaker.AiRobotManageVersionInfoResp">
+        SELECT
+            base.ai_robot_id AS aiRobotId,
+            base.icon,
+            base.name,
+            base.tenant,
+            base.business_type AS businessType,
+            base.scene,
+            base.channels,
+            version_info.description,
+            version_info.ai_robot_timbre_key AS timbreKey,
+            version_info.ai_robot_timbre_service_provider AS timbreConfig,
+            version_info.ai_robot_character AS aiRobotCharacter,
+            version_info.ai_robot_dialogue_process AS aiRobotDialogueProcess,
+            version_info.version AS version,
+            version_info.id AS robotVersionId,
+            version_info.user_data AS userData,
+            version_info.agent_id AS agentId,
+            version_info.summary_id AS summaryId,
+            version_info.llm_id AS llmId,
+            version_info.platform AS platform,
+            version_info.ai_robot_dialogue_limit AS aiRobotDialogueLimit,
+            version_info.ai_robot_special_scene AS aiRobotSpecialScene,
+            version_info.user_prompt_info AS userPromptInfo,
+            version_info.system_prompt_info AS systemPromptInfo,
+            version_info.bottom_tags as bottomTags,
+            version_info.knowledge_categories as knowledgeCategories,
+            version_info.common_questions as commonQuestions
+        FROM ai_robot_base_info base
+                 INNER JOIN ai_robot_version_info version_info
+                            ON base.ai_robot_id = version_info.ai_robot_id
+        WHERE base.ai_robot_id = #{aiRobotId}
+          AND version_info.version = #{version}
+          AND base.is_deleted = 0
+          AND version_info.is_deleted = 0
+    </select>
+
+
+    <!-- 根据状态查询机器人ID和名称 -->
+    <select id="selectActiveRobotByTenant" resultType="cn.caijiajia.collectioncore.common.vo.AiRobotSimpleVo">
+        SELECT
+            ai_robot_id AS aiRobotId,
+            name,
+            created_by AS createdBy
+        FROM ai_robot_base_info
+        WHERE status = 2
+          AND is_deleted = 0
+          AND tenant = #{tenant}
+        ORDER BY updated_at, created_at DESC
+    </select>
+
+    <!-- 根据租户和场景查询机器人基础信息 -->
+    <select id="selectByTenantAndScene" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_robot_base_info
+        WHERE tenant = #{tenant}
+        AND scene = #{scene}
+        AND is_deleted = 0
+        and status in (1,2)
+    </select>
+</mapper>

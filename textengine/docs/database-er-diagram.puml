@@ -1,0 +1,126 @@
+@startuml text_engine_er_diagram
+
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define primary_key(x) <b>PK: x</b>
+!define foreign_key(x) <color:red>FK: x</color>
+!define unique(x) <color:blue>UK: x</color>
+
+skinparam linetype ortho
+skinparam class {
+    BackgroundColor<<Table>> LightYellow
+    BorderColor<<Table>> Black
+}
+
+entity "text_engine_accessor" as accessor {
+    primary_key(id): bigint
+    --
+    unique(accessor_code): varchar(64)
+    accessor_name: varchar(128)
+    unique(api_key): varchar(128)
+    status: varchar(16)
+    remark: varchar(512)
+    is_deleted: tinyint(1)
+    created_by: varchar(64)
+    updated_by: varchar(64)
+    created_at: datetime
+    updated_at: datetime
+}
+
+entity "text_engine_robot" as robot {
+    primary_key(id): bigint
+    --
+    unique(robot_uuid): varchar(64)
+    robot_name: varchar(64)
+    before_flow_id: varchar(64)
+    ai_flow_id: varchar(64)
+    after_flow_id: varchar(64)
+    status: varchar(16)
+    remark: varchar(512)
+    is_deleted: tinyint(1)
+    created_by: varchar(64)
+    updated_by: varchar(64)
+    created_at: datetime
+    updated_at: datetime
+}
+
+entity "text_engine_accessor_robot_auth" as auth {
+    primary_key(id): bigint
+    --
+    foreign_key(accessor_id): bigint
+    foreign_key(accessor_code): varchar(64)
+    foreign_key(robot_uuid): varchar(64)
+    status: varchar(16)
+    remark: varchar(512)
+    is_deleted: tinyint(1)
+    created_by: varchar(64)
+    updated_by: varchar(64)
+    created_at: datetime
+    updated_at: datetime
+}
+
+entity "text_engine_message" as message {
+    primary_key(id): bigint
+    --
+    foreign_key(robot_uuid): varchar(64)
+    foreign_key(accessor_code): varchar(64)
+    unique(message_id): varchar(64)
+    session_id: varchar(64)
+    uid: varchar(64)
+    before_flow_invoke_id: varchar(64)
+    ai_flow_invoke_id: varchar(64)
+    after_flow_invoke_id: varchar(64)
+    question_id: varchar(64)
+    question_type: varchar(64)
+    robot_content: text
+    user_content: text
+    emotion: varchar(64)
+    intention: varchar(64)
+    extended_data: text
+    is_deleted: tinyint(1)
+    created_at: datetime
+    updated_at: datetime
+}
+
+entity "text_engine_message_details" as message_details {
+    primary_key(id): bigint
+    --
+    foreign_key(engine_message_id): varchar(64)
+    extended_data: text
+    is_deleted: tinyint(1)
+    created_at: datetime
+    updated_at: datetime
+}
+
+' Relationships
+accessor ||--o{ auth : "has authorization"
+robot ||--o{ auth : "authorized for"
+robot ||--o{ message : "generates"
+accessor ||--o{ message : "sends"
+message ||--o{ message_details : "has details"
+
+note right of accessor
+  AI对话接入方管理表
+  管理接入方的基本信息和API密钥
+end note
+
+note right of robot
+  AI对话机器人信息表
+  配置机器人的流程信息
+end note
+
+note top of auth
+  AI对话接入方文本机器人授权关系表
+  管理接入方和机器人的授权关系
+end note
+
+note bottom of message
+  AI对话消息表
+  存储对话消息的核心信息
+end note
+
+note bottom of message_details
+  AI对话消息详情表
+  存储消息的扩展详细信息
+end note
+
+@enduml

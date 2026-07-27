@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collection.datahub.mapper.CollectionFCollectionAiTaskMapper">
+
+    <resultMap type="cn.caijiajia.collection.datahub.domain.CollectionFCollectionAiTask"
+               id="CollectionFCollectionAiTaskMap">
+        <result property="etlId" column="etl_id" jdbcType="INTEGER"/>
+        <result property="cusNo" column="cus_no" jdbcType="VARCHAR"/>
+        <result property="ordNo" column="ord_no" jdbcType="VARCHAR"/>
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="cusNam" column="cus_nam" jdbcType="VARCHAR"/>
+        <result property="cusPhnNum" column="cus_phn_num" jdbcType="VARCHAR"/>
+        <result property="cusGen" column="cus_gen" jdbcType="VARCHAR"/>
+        <result property="cusCer" column="cus_cer" jdbcType="VARCHAR"/>
+        <result property="cttNam" column="ctt_nam" jdbcType="VARCHAR"/>
+        <result property="cttPhnNum" column="ctt_phn_num" jdbcType="VARCHAR"/>
+        <result property="cttRel" column="ctt_rel" jdbcType="VARCHAR"/>
+        <result property="ovdDay" column="ovd_day" jdbcType="INTEGER"/>
+        <result property="rcdTim" column="rcd_tim" jdbcType="TIMESTAMP"/>
+        <result property="day" column="day" jdbcType="VARCHAR"/>
+        <result property="srcCod" column="src_cod" jdbcType="VARCHAR"/>
+        <result property="srvTyp" column="srv_typ" jdbcType="VARCHAR"/>
+        <result property="etlCrtTim" column="etl_crt_tim" jdbcType="TIMESTAMP"/>
+        <result property="etlUpdTim" column="etl_upd_tim" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="CollectionFCollectionAiTaskMap">
+        select
+          etl_id, cus_no, ord_no, uid, cus_nam, cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num, ctt_rel, ovd_day, rcd_tim, day, src_cod, srv_typ, etl_crt_tim, etl_upd_tim
+        from datahub.collection_f_collection_ai_task
+        where etl_id = #{etlId}
+    </select>
+
+    <!--查询指定行数据-->
+    <select id="queryAllByLimit" resultMap="CollectionFCollectionAiTaskMap">
+        select
+          etl_id, cus_no, ord_no, uid, cus_nam, cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num, ctt_rel, ovd_day, rcd_tim, day, src_cod, srv_typ, etl_crt_tim, etl_upd_tim
+        from datahub.collection_f_collection_ai_task
+        limit #{offset}, #{limit}
+    </select>
+
+    <!--通过实体作为筛选条件查询-->
+    <select id="queryAll" resultMap="CollectionFCollectionAiTaskMap">
+        select
+        etl_id, cus_no, ord_no, uid, cus_nam, cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num,
+        ctt_rel, ovd_day, rcd_tim, day, src_cod, srv_typ, etl_crt_tim, etl_upd_tim
+        from datahub.collection_f_collection_ai_task
+        <where>
+            <if test="etlId != null">
+                and etl_id = #{etlId}
+            </if>
+            <if test="cusNo != null and cusNo != ''">
+                and cus_no = #{cusNo}
+            </if>
+            <if test="ordNo != null and ordNo != ''">
+                and ord_no = #{ordNo}
+            </if>
+            <if test="uid != null and uid != ''">
+                and uid = #{uid}
+            </if>
+            <if test="cusNam != null and cusNam != ''">
+                and cus_nam = #{cusNam}
+            </if>
+            <if test="cusPhnNum != null and cusPhnNum != ''">
+                and cus_phn_num = #{cusPhnNum}
+            </if>
+            <if test="cusGen != null and cusGen != ''">
+                and cus_gen = #{cusGen}
+            </if>
+            <if test="cusCer != null and cusCer != ''">
+                and cus_cer = #{cusCer}
+            </if>
+            <if test="cttNam != null and cttNam != ''">
+                and ctt_nam = #{cttNam}
+            </if>
+            <if test="cttPhnNum != null and cttPhnNum != ''">
+                and ctt_phn_num = #{cttPhnNum}
+            </if>
+            <if test="cttRel != null and cttRel != ''">
+                and ctt_rel = #{cttRel}
+            </if>
+            <if test="ovdDay != null">
+                and ovd_day = #{ovdDay}
+            </if>
+            <if test="rcdTim != null">
+                and rcd_tim = #{rcdTim}
+            </if>
+            <if test="day != null and day != ''">
+                and day = #{day}
+            </if>
+            <if test="srcCod != null and srcCod != ''">
+                and src_cod = #{srcCod}
+            </if>
+            <if test="srvTyp != null and srvTyp != ''">
+                and srv_typ = #{srvTyp}
+            </if>
+            <if test="etlCrtTim != null">
+                and etl_crt_tim = #{etlCrtTim}
+            </if>
+            <if test="etlUpdTim != null">
+                and etl_upd_tim = #{etlUpdTim}
+            </if>
+        </where>
+    </select>
+
+    <!--新增所有列-->
+    <insert id="insert" keyProperty="etlId" useGeneratedKeys="true">
+        insert into datahub.collection_f_collection_ai_task(cus_no, ord_no, uid, cus_nam, cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num, ctt_rel, ovd_day, rcd_tim, day, src_cod, srv_typ, etl_crt_tim, etl_upd_tim)
+        values (#{cusNo}, #{ordNo}, #{uid}, #{cusNam}, #{cusPhnNum}, #{cusGen}, #{cusCer}, #{cttNam}, #{cttPhnNum}, #{cttRel}, #{ovdDay}, #{rcdTim}, #{day}, #{srcCod}, #{srvTyp}, #{etlCrtTim}, #{etlUpdTim})
+    </insert>
+
+    <insert id="insertBatch" keyProperty="etlId" useGeneratedKeys="true">
+        insert into datahub.collection_f_collection_ai_task(cus_no, ord_no, uid, cus_nam,
+        cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num, ctt_rel, ovd_day, rcd_tim, day,
+        src_cod, srv_typ, etl_crt_tim, etl_upd_tim)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.cusNo}, #{entity.ordNo}, #{entity.uid}, #{entity.cusNam},
+            #{entity.cusPhnNum}, #{entity.cusGen}, #{entity.cusCer}, #{entity.cttNam},
+            #{entity.cttPhnNum}, #{entity.cttRel}, #{entity.ovdDay}, #{entity.rcdTim},
+            #{entity.day}, #{entity.srcCod}, #{entity.srvTyp}, #{entity.etlCrtTim},
+            #{entity.etlUpdTim})
+        </foreach>
+    </insert>
+
+    <insert id="insertOrUpdateBatch" keyProperty="etlId" useGeneratedKeys="true">
+        insert into datahub.collection_f_collection_ai_task(cus_no, ord_no, uid, cus_nam,
+        cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num, ctt_rel, ovd_day, rcd_tim, day,
+        src_cod, srv_typ, etl_crt_tim, etl_upd_tim)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.cusNo}, #{entity.ordNo}, #{entity.uid}, #{entity.cusNam},
+            #{entity.cusPhnNum}, #{entity.cusGen}, #{entity.cusCer}, #{entity.cttNam},
+            #{entity.cttPhnNum}, #{entity.cttRel}, #{entity.ovdDay}, #{entity.rcdTim},
+            #{entity.day}, #{entity.srcCod}, #{entity.srvTyp}, #{entity.etlCrtTim},
+            #{entity.etlUpdTim})
+        </foreach>
+        on duplicate key update
+        cus_no = values(cus_no) , ord_no = values(ord_no) , uid = values(uid) , cus_nam =
+        values(cus_nam) , cus_phn_num = values(cus_phn_num) , cus_gen = values(cus_gen) , cus_cer =
+        values(cus_cer) , ctt_nam = values(ctt_nam) , ctt_phn_num = values(ctt_phn_num) , ctt_rel =
+        values(ctt_rel) , ovd_day = values(ovd_day) , rcd_tim = values(rcd_tim) , day = values(day)
+        , src_cod = values(src_cod) , srv_typ = values(srv_typ) , etl_crt_tim = values(etl_crt_tim)
+        , etl_upd_tim = values(etl_upd_tim)
+    </insert>
+
+    <!--通过主键修改数据-->
+    <update id="update">
+        update datahub.collection_f_collection_ai_task
+        <set>
+            <if test="cusNo != null and cusNo != ''">
+                cus_no = #{cusNo},
+            </if>
+            <if test="ordNo != null and ordNo != ''">
+                ord_no = #{ordNo},
+            </if>
+            <if test="uid != null and uid != ''">
+                uid = #{uid},
+            </if>
+            <if test="cusNam != null and cusNam != ''">
+                cus_nam = #{cusNam},
+            </if>
+            <if test="cusPhnNum != null and cusPhnNum != ''">
+                cus_phn_num = #{cusPhnNum},
+            </if>
+            <if test="cusGen != null and cusGen != ''">
+                cus_gen = #{cusGen},
+            </if>
+            <if test="cusCer != null and cusCer != ''">
+                cus_cer = #{cusCer},
+            </if>
+            <if test="cttNam != null and cttNam != ''">
+                ctt_nam = #{cttNam},
+            </if>
+            <if test="cttPhnNum != null and cttPhnNum != ''">
+                ctt_phn_num = #{cttPhnNum},
+            </if>
+            <if test="cttRel != null and cttRel != ''">
+                ctt_rel = #{cttRel},
+            </if>
+            <if test="ovdDay != null">
+                ovd_day = #{ovdDay},
+            </if>
+            <if test="rcdTim != null">
+                rcd_tim = #{rcdTim},
+            </if>
+            <if test="day != null and day != ''">
+                day = #{day},
+            </if>
+            <if test="srcCod != null and srcCod != ''">
+                src_cod = #{srcCod},
+            </if>
+            <if test="srvTyp != null and srvTyp != ''">
+                srv_typ = #{srvTyp},
+            </if>
+            <if test="etlCrtTim != null">
+                etl_crt_tim = #{etlCrtTim},
+            </if>
+            <if test="etlUpdTim != null">
+                etl_upd_tim = #{etlUpdTim},
+            </if>
+        </set>
+        where etl_id = #{etlId}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from datahub.collection_f_collection_ai_task where etl_id = #{etlId}
+    </delete>
+
+    <select id="selectByDatePageLimit" resultMap="CollectionFCollectionAiTaskMap">
+        select
+        etl_id, cus_no, ord_no, uid, cus_nam, cus_phn_num, cus_gen, cus_cer, ctt_nam, ctt_phn_num, ctt_rel, ovd_day, rcd_tim, day, src_cod, srv_typ, etl_crt_tim, etl_upd_tim
+        from datahub.collection_f_collection_ai_task
+        where
+          src_cod = #{sourceCode}
+          and srv_typ = '1'
+          and rcd_tim between #{startDay} and #{endDay}
+          <if test="etlId != null">
+             and etl_id > #{etlId}
+          </if>
+        order by etl_id ASC
+        LIMIT #{pageLimit}
+    </select>
+
+</mapper>

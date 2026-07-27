@@ -1,0 +1,44 @@
+{
+  "defaultSeverity": "error",
+  "extends": ["tslint:latest", "tslint-config-prettier"],
+  "linterOptions": {
+    "exclude": ["node_modules/**"]
+  },
+  "jsRules": {},
+  "rules": {
+    "no-submodule-imports": [
+      true,
+      "~",
+      "vue",
+      "rxjs",
+      "element-ui",
+      "nprogress",
+      "hacktimer"
+    ],
+    "radix": false,
+    "no-empty": [true, "allow-empty-functions"],
+    "no-shadowed-variable": false,
+    "only-arrow-functions": false,
+    "no-var-requires": false,
+    "no-string-literal": false,
+    "ordered-imports": false,
+    "no-implicit-dependencies": false,
+    "object-literal-sort-keys": false,
+    "eofline": false,
+    "no-trailing-whitespace": false,
+    "comment-format": false,
+    "quotemark": false,
+    "no-console": false,
+    "one-line": false,
+    "no-consecutive-blank-lines": false,
+    "curly": false,
+    "interface-name": false,
+    "interface-over-type-literal": false,
+    "@typescript-eslint/no-this-alias": false,
+    "no-this-alias": false,
+    "no-this-assignment": false,
+    "no-debugger": false,
+    "variable-name": false
+  },
+  "rulesDirectory": []
+}

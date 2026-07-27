@@ -1,0 +1,14 @@
+package cn.caijiajia.collection.common.constant;
+
+/**
+ * Created by roderickWang on 12/28/15.
+ */
+public enum JobTypes {
+    PROCESS_CUST_INFO, DATA_PROCESS,PROCESS_ORDER_INFO,PROCESS_CONTACT, PROCESS_DIALER_RESULT, PROCESS_OUT_COLLECTION, PROCESS_MODEL_SCORE, PROCESS_CUST_LEBAL, PROCESS_LABEL, PROCESS_OUTBOUND_NO_RESP_DETAIL, PROCESS_PUNCTUAL_ORDER_INFO,
+
+    /**
+     * 反委托 reverse
+     */
+    REVERSE_ENTRUST_JOB
+
+}

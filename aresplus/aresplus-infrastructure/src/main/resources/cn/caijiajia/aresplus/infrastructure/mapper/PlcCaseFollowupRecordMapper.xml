@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcCaseFollowupRecordMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcCaseFollowupRecord" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="call_id" property="callId" jdbcType="VARCHAR" />
+    <result column="case_number" property="caseNumber" jdbcType="VARCHAR" />
+    <result column="relation_ship" property="relationShip" jdbcType="VARCHAR" />
+    <result column="cont_name" property="contName" jdbcType="VARCHAR" />
+    <result column="target_phone" property="targetPhone" jdbcType="VARCHAR" />
+    <result column="phone_code" property="phoneCode" jdbcType="VARCHAR" />
+    <result column="follow_amount" property="followAmount" jdbcType="DECIMAL" />
+    <result column="check_time" property="checkTime" jdbcType="TIMESTAMP" />
+    <result column="follow_content" property="followContent" jdbcType="VARCHAR" />
+    <result column="operator_id" property="operatorId" jdbcType="BIGINT" />
+    <result column="operator_real_name" property="operatorRealName" jdbcType="VARCHAR" />
+    <result column="operator_time" property="operatorTime" jdbcType="TIMESTAMP" />
+    <result column="check_at" property="checkAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="call_type" property="callType" jdbcType="INTEGER" />
+    <result column="reminder_content" property="reminderContent" jdbcType="VARCHAR" />
+    <result column="inbound_reason_id" property="inboundReasonId" jdbcType="VARCHAR" />
+    <result column="inbound_reason" property="inboundReason" jdbcType="VARCHAR" />
+    <result column="source" property="source" jdbcType="VARCHAR" />
+    <result column="source_scene" property="sourceScene" jdbcType="VARCHAR" />
+    <result column="contact_service_id" property="contactServiceId" jdbcType="VARCHAR" />
+  </resultMap>
+
+
+  <sql id="Base_Column_List" >
+    `id`, `call_id`, `case_number`, `relation_ship`, `cont_name`, `target_phone`, `phone_code`, 
+    `follow_amount`, `check_time`, `follow_content`, `operator_id`, `operator_real_name`, 
+    `operator_time`, `check_at`, `updated_at`, `created_at`, `call_type`, `reminder_content`, 
+    `inbound_reason_id`, `inbound_reason`, `source`, `source_scene`, `contact_service_id`
+  </sql>
+  <select id="findFirstPhoneCode" resultMap="BaseResultMap">
+    select
+        <include refid="Base_Column_List"></include>
+    from plc_case_followup_record
+    where case_number = #{caseNumber}
+    order by id desc
+    limit 1
+  </select>
+  <select id="queryFollowupForMcp" resultType="cn.caijiajia.aresplus.domain.bo.call.McpCallRecordBo">
+    select
+      b.call_id as callId,
+      b.created_at as callTime,
+      b.call_type as callType,
+      b.social_relations as relationship,
+      a.communicate_result as phoneCode,
+      a.summary as aiNote
+    from plc_ai_auto_record a
+    join plc_call_record b on a.call_id = b.call_id
+    where b.created_at <![CDATA[>=]]> #{vo.stime}
+    and b.case_number=#{vo.caseNumber}
+    and b.talk_length <![CDATA[>=]]> #{vo.duration}
+    <if test="vo.phoneCodes != null and vo.phoneCodes.size() > 0">
+      and a.communicate_result in
+      <foreach close=")" collection="vo.phoneCodes" index="index" item="phoneCode" open="(" separator=",">
+        #{phoneCode}
+      </foreach>
+    </if>
+    order by b.created_at desc
+    limit #{vo.limit}
+  </select>
+  <select id="queryFollowUpRecordList" resultType="cn.caijiajia.aresplus.domain.bo.call.CaseFollowupRecordBo">
+    select
+    fr.id as id,
+    fr.call_id as callId,
+    fr.case_number as caseNumber,
+    fr.operator_id as operatorId,
+    fr.created_at as operatorTime,
+    fr.call_type as callType,
+    fr.cont_name as contName,
+    fr.relation_ship as relationShip,
+    fr.target_phone as targetPhone,
+    fr.phone_code as phoneCode,
+    fr.operator_real_name as operatorRealName,
+    fr.follow_content as followContent
+    <choose>
+      <when test="vo.searchHistory == true">
+        from plc_case_followup_record_history fr
+      </when>
+      <otherwise>
+        from plc_case_followup_record fr
+      </otherwise>
+    </choose>
+    <where>
+      <choose>
+        <when test="vo.caseNumbers.size == 1">
+          and fr.case_number = #{vo.caseNumbers[0],jdbcType=VARCHAR}
+        </when>
+        <otherwise>
+          <if test="vo.caseNumbers.size > 1">
+            and fr.case_number in
+            <foreach collection="vo.caseNumbers" index="index" item="caseNumber" open="(" close=")" separator=",">
+              #{caseNumber,jdbcType=VARCHAR}
+            </foreach>
+          </if>
+        </otherwise>
+      </choose>
+      <if test="vo.operatorAtMin != null">
+        and fr.created_at >= #{vo.operatorAtMin,jdbcType=TIMESTAMP}
+      </if>
+      <if test="vo.operatorAtMax != null">
+        and fr.created_at <![CDATA[<=]]> #{vo.operatorAtMax,jdbcType=TIMESTAMP}
+      </if>
+      <if test="vo.callType != null">
+        and fr.call_type = #{vo.callType,jdbcType=INTEGER}
+      </if>
+      <if test="vo.contName != null">
+        and fr.cont_name = #{vo.contName,jdbcType=VARCHAR}
+      </if>
+      <if test="vo.relationShip != null">
+        and fr.relation_ship = #{vo.relationShip,jdbcType=VARCHAR}
+      </if>
+      <choose>
+        <when test="vo.phoneCode != null">
+          and fr.phone_code = #{vo.phoneCode,jdbcType=VARCHAR}
+        </when>
+        <otherwise>
+          <if test="vo.phoneCodes != null and vo.phoneCodes.size > 0">
+            and fr.phone_code in
+            <foreach close=")" collection="vo.phoneCodes" index="index" item="phoneCode" open="(" separator=",">
+              #{phoneCode,jdbcType=VARCHAR}
+            </foreach>
+          </if>
+        </otherwise>
+      </choose>
+      <if test="vo.operatorRealName != null">
+        and fr.operator_real_name in (#{vo.operatorRealName,jdbcType=VARCHAR},'ai')
+      </if>
+    </where>
+    order by fr.created_at desc
+  </select>
+  <select id="queryFollowUpRecordList_COUNT" resultType="java.lang.Long">
+    select
+      count(*)
+    <choose>
+      <when test="vo.searchHistory == true">
+        from plc_case_followup_record_history fr
+      </when>
+      <otherwise>
+        from plc_case_followup_record fr
+      </otherwise>
+    </choose>
+    <where>
+      <choose>
+        <when test="vo.caseNumbers.size == 1">
+          and fr.case_number = #{vo.caseNumbers[0],jdbcType=VARCHAR}
+        </when>
+        <otherwise>
+          <if test="vo.caseNumbers.size > 1">
+            and fr.case_number in
+            <foreach collection="vo.caseNumbers" index="index" item="caseNumber" open="(" close=")" separator=",">
+              #{caseNumber,jdbcType=VARCHAR}
+            </foreach>
+          </if>
+        </otherwise>
+      </choose>
+      <if test="vo.operatorAtMin != null">
+        and fr.created_at >= #{vo.operatorAtMin}
+      </if>
+      <if test="vo.operatorAtMax != null">
+        and fr.created_at <![CDATA[<=]]> #{vo.operatorAtMax}
+      </if>
+      <if test="vo.callType != null">
+        and fr.call_type = #{vo.callType,jdbcType=INTEGER}
+      </if>
+      <if test="vo.contName != null">
+        and fr.cont_name = #{vo.contName,jdbcType=VARCHAR}
+      </if>
+      <if test="vo.relationShip != null">
+        and fr.relation_ship = #{vo.relationShip,jdbcType=VARCHAR}
+      </if>
+      <choose>
+        <when test="vo.phoneCode != null">
+          and fr.phone_code = #{vo.phoneCode,jdbcType=VARCHAR}
+        </when>
+        <otherwise>
+          <if test="vo.phoneCodes != null and vo.phoneCodes.size > 0">
+            and fr.phone_code in
+            <foreach collection="vo.phoneCodes" item="phoneCode" open="(" close=")" separator=",">
+              #{phoneCode,jdbcType=VARCHAR}
+            </foreach>
+          </if>
+        </otherwise>
+      </choose>
+      <if test="vo.operatorRealName != null">
+        and fr.operator_real_name = #{vo.operatorRealName,jdbcType=VARCHAR}
+      </if>
+    </where>
+  </select>
+
+  <select id="queryFollowUpByCallId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"></include>
+    from plc_case_followup_record
+    where call_id = #{callId}
+    order by id desc
+    limit 1
+  </select>
+
+  <update id="updateByPrimaryKeySelective" parameterType="cn.caijiajia.aresplus.infrastructure.pojo.PlcCaseFollowupRecord">
+    <!--
+      WARNING - @mbggenerated
+      This element is automatically generated by MyBatis Generator, do not modify.
+    -->
+    update `plc_case_followup_record`
+    <set>
+      <if test="callId != null">
+        `call_id` = #{callId,jdbcType=VARCHAR},
+      </if>
+      <if test="caseNumber != null">
+        `case_number` = #{caseNumber,jdbcType=VARCHAR},
+      </if>
+      <if test="operatorTime != null">
+        `operator_time` = #{operatorTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="checkAt != null">
+        `check_at` = #{checkAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="reminderContent != null">
+        `reminder_content` = #{reminderContent,jdbcType=VARCHAR},
+      </if>
+      <if test="inboundReasonId != null">
+        `inbound_reason_id` = #{inboundReasonId,jdbcType=VARCHAR},
+      </if>
+      <if test="inboundReason != null">
+        `inbound_reason` = #{inboundReason,jdbcType=VARCHAR},
+      </if>
+      <if test="source != null">
+        `source` = #{source,jdbcType=VARCHAR},
+      </if>
+      <if test="sourceScene != null">
+        `source_scene` = #{sourceScene,jdbcType=VARCHAR},
+      </if>
+      <if test="contactServiceId != null">
+        `contact_service_id` = #{contactServiceId,jdbcType=VARCHAR},
+      </if>
+      <if test="operatorId != null">
+        `operator_id` = #{operatorId,jdbcType=BIGINT},
+      </if>
+      <if test="operatorRealName != null">
+        `operator_real_name` = #{operatorRealName,jdbcType=VARCHAR},
+      </if>
+      <if test="callType != null">
+        `call_type` = #{callType,jdbcType=INTEGER},
+      </if>
+      <if test="contName != null">
+        `cont_name` = #{contName,jdbcType=VARCHAR},
+      </if>
+      <if test="relationShip != null">
+        `relation_ship` = #{relationShip,jdbcType=VARCHAR},
+      </if>
+      <if test="targetPhone != null">
+        `target_phone` = #{targetPhone,jdbcType=VARCHAR},
+      </if>
+      <if test="phoneCode != null">
+        `phone_code` = #{phoneCode,jdbcType=VARCHAR},
+      </if>
+      <if test="followContent != null">
+        `follow_content` = #{followContent,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null">
+        `updated_at` = #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where `id` = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectSimpleByCallId" resultMap="BaseResultMap">
+    select call_id, follow_content
+    from plc_case_followup_record
+    where call_id in
+    <foreach collection="callIdList" item="callId" index="index" open="(" separator="," close=")">
+      #{callId,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+</mapper>

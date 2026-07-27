@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.mapper.RepairBatchMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.collection.domain.RepairBatch" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="batch_no" property="batchNo" jdbcType="VARCHAR" />
+    <result column="upload_num" property="uploadNum" jdbcType="INTEGER" />
+    <result column="repair_num" property="repairNum" jdbcType="INTEGER" />
+    <result column="upload_type" property="uploadType" jdbcType="VARCHAR" />
+    <result column="repair_status" property="repairStatus" jdbcType="VARCHAR" />
+    <result column="repair_time" property="repairTime" jdbcType="TIMESTAMP" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+  </resultMap>
+  <resultMap id="ResultMapWithBLOBs" type="cn.caijiajia.collection.domain.RepairBatch" extends="BaseResultMap" >
+    <result column="resp_content" property="respContent" jdbcType="LONGVARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    id, batch_no, upload_num, repair_num, upload_type, repair_status, repair_time, created_at, 
+    created_by, updated_at, updated_by
+  </sql>
+  <sql id="Blob_Column_List" >
+    resp_content
+  </sql>
+  <insert id="insertSelective" parameterType="cn.caijiajia.collection.domain.RepairBatch" >
+    <selectKey resultType="java.lang.Long" keyProperty="id" order="AFTER" >
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+    insert into repair_batch
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="batchNo != null" >
+        batch_no,
+      </if>
+      <if test="uploadNum != null" >
+        upload_num,
+      </if>
+      <if test="repairNum != null" >
+        repair_num,
+      </if>
+      <if test="uploadType != null" >
+        upload_type,
+      </if>
+      <if test="repairStatus != null" >
+        repair_status,
+      </if>
+      <if test="repairTime != null" >
+        repair_time,
+      </if>
+      <if test="createdAt != null" >
+        created_at,
+      </if>
+      <if test="createdBy != null" >
+        created_by,
+      </if>
+      <if test="updatedAt != null" >
+        updated_at,
+      </if>
+      <if test="updatedBy != null" >
+        updated_by,
+      </if>
+      <if test="respContent != null" >
+        resp_content,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="batchNo != null" >
+        #{batchNo,jdbcType=VARCHAR},
+      </if>
+      <if test="uploadNum != null" >
+        #{uploadNum,jdbcType=INTEGER},
+      </if>
+      <if test="repairNum != null" >
+        #{repairNum,jdbcType=INTEGER},
+      </if>
+      <if test="uploadType != null" >
+        #{uploadType,jdbcType=VARCHAR},
+      </if>
+      <if test="repairStatus != null" >
+        #{repairStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="repairTime != null" >
+        #{repairTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdAt != null" >
+        #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        #{updatedBy,jdbcType=VARCHAR},
+      </if>
+      <if test="respContent != null" >
+        #{respContent,jdbcType=LONGVARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="cn.caijiajia.collection.domain.RepairBatch" >
+    update repair_batch
+    <set >
+      <if test="batchNo != null" >
+        batch_no = #{batchNo,jdbcType=VARCHAR},
+      </if>
+      <if test="uploadNum != null" >
+        upload_num = #{uploadNum,jdbcType=INTEGER},
+      </if>
+      <if test="repairNum != null" >
+        repair_num = #{repairNum,jdbcType=INTEGER},
+      </if>
+      <if test="uploadType != null" >
+        upload_type = #{uploadType,jdbcType=VARCHAR},
+      </if>
+      <if test="repairStatus != null" >
+        repair_status = #{repairStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="repairTime != null" >
+        repair_time = #{repairTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdAt != null" >
+        created_at = #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        created_by = #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        updated_at = #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        updated_by = #{updatedBy,jdbcType=VARCHAR},
+      </if>
+      <if test="respContent != null" >
+        resp_content = #{respContent,jdbcType=LONGVARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <resultMap id="repairBatchListResp" type="cn.caijiajia.collection.form.resp.RepairBatchListResp" extends="BaseResultMap" >
+  </resultMap>
+  <select id="list" resultMap="repairBatchListResp" parameterType="cn.caijiajia.collection.form.req.RepairBatchListReq">
+    select  *
+    from repair_batch
+    where 1=1
+    <if test="param.batchNo !=null and param.batchNo!=''">
+      and batch_no=#{param.batchNo}
+    </if>
+    <if test="param.repairStatus!=null and param.repairStatus!=''">
+      and repair_status=#{param.repairStatus}
+    </if>
+    <if test="param.uploadType!=null and param.uploadType!=''">
+      and upload_type=#{param.uploadType}
+    </if>
+    <if test="param.startTime!=null and param.startTime!=''">
+      and created_at >=#{param.startTime}
+    </if>
+    <if test="param.endTime!=null and param.endTime!=''">
+      and created_at &lt;=#{param.endTime}
+    </if>
+    order by id desc
+  </select>
+
+  <update id="repairBatchBack">
+    update repair_batch set repair_status='RECYCLING'
+    where created_at &lt;=DATE_SUB(now(),INTERVAL ${dayUnit} DAY)
+    and repair_status !='RECYCLING'
+  </update>
+
+</mapper>

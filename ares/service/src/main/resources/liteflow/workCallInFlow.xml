@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<flow>
+    <!-- 工作手机呼入入口 -->
+    <chain name="workCallInEntrance">
+        <!-- 保存通话记录 -->
+        <then value="workCallInSavePlcCallInRecord"/>
+        <!-- 过滤电话号码 -->
+        <then value="workCallInMobileFilter(workCallInQueryCallInUserXml|workCallInUpdatePlcCallInRecord)"/>
+    </chain>
+
+    <!-- 查找来电号码的客户 -->
+    <chain name="workCallInQueryCallInUserXml">
+        <then value="workCallInQueryCallInUser(workCallInQueryCollectorXml|workCallInQueryMobileUserXml)"/>
+    </chain>
+    <!-- 查根据客户号查找主催协催 -->
+    <chain name="workCallInQueryCollectorXml">
+        <then value="workCallInQueryCollector(updateCallRecordAndNoticeXml|workCallInQueryMobileUserXml)"/>
+    </chain>
+    <!-- 更新通话记录并通知 -->
+    <chain name="updateCallRecordAndNoticeXml">
+        <!-- 更新通话记录-->
+        <then value="workCallInUpdatePlcCallInRecord"/>
+        <!-- 通知-->
+        <then value="workCallInNotice"/>
+    </chain>
+
+    <!-- 查找持卡人 -->
+    <chain name="workCallInQueryMobileUserXml">
+        <then value="workCallInQueryMobileUser(workCallInEnd|updateCallRecordAndNoticeXml)"/>
+    </chain>
+</flow>

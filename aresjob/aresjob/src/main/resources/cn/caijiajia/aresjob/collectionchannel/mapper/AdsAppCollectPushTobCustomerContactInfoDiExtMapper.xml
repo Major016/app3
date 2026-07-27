@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.collectionchannel.mapper.AdsAppCollectPushTobCustomerContactInfoDiExtMapper" >
+  <select id="queryAllId" resultType="java.lang.Long">
+    SELECT id from `ads_app_collect_push_tob_customer_contact_info_di` where batch_no = #{batchNo} and `tenant_code` = #{tenantCode}
+  </select>
+
+  <select id="queryAllIdBySharding" resultType="java.lang.Long">
+    SELECT id
+    FROM `ads_app_collect_push_tob_customer_contact_info_di`
+    WHERE `batch_no` = #{batchNo}
+    and `tenant_code` = #{tenantCode}
+    AND `id` % #{shardingTotal} = #{shardingItem}
+  </select>
+
+  <select id="findMaxIdByBatchNo" resultType="long">
+    select max(id) from ads_app_collect_push_tob_customer_contact_info_di  where batch_no =#{batchNo} and tenant_code = #{tenantCode}
+  </select>
+
+  <select id="findMinIdByBatchNo" resultType="long">
+    select min(id) from ads_app_collect_push_tob_customer_contact_info_di  where batch_no =#{batchNo} and tenant_code = #{tenantCode}
+  </select>
+
+</mapper>

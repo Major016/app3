@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcLostContactDetailMapper" >
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcLostContactDetail" >
+        <id column="id" property="id" jdbcType="BIGINT" />
+        <result column="batch_no" property="batchNo" jdbcType="VARCHAR" />
+        <result column="uid" property="uid" jdbcType="VARCHAR" />
+        <result column="case_number" property="caseNumber" jdbcType="VARCHAR" />
+        <result column="contact_id" property="contactId" jdbcType="BIGINT" />
+        <result column="submit_time" property="submitTime" jdbcType="TIMESTAMP" />
+        <result column="status" property="status" jdbcType="VARCHAR" />
+        <result column="repair_type" property="repairType" jdbcType="VARCHAR" />
+        <result column="repair_success_time" property="repairSuccessTime" jdbcType="TIMESTAMP" />
+        <result column="repair_expire_time" property="repairExpireTime" jdbcType="TIMESTAMP" />
+        <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+        <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    </resultMap>
+
+    <sql id="Base_Column_List" >
+        `id`, `batch_no`, `uid`, `case_number`, `contact_id`, `submit_time`, `status`,
+        `repair_type`, `repair_success_time`, `repair_expire_time`, `created_by`, `updated_by`,
+        `created_at`, `updated_at`
+    </sql>
+
+    <select id="selectProcessingOrValidRecords" resultMap="BaseResultMap" parameterType="java.lang.String" >
+        select
+        <include refid="Base_Column_List" />
+        from `plc_lost_contact_detail`
+        where `case_number` = #{caseNumber,jdbcType=VARCHAR}
+        and (
+            `status` = 'PROCESSING'
+            or (`status` = 'SUCCESS' and `repair_expire_time` > NOW())
+        )
+    </select>
+
+    <insert id="insert" parameterType="cn.caijiajia.aresplus.infrastructure.pojo.PlcLostContactDetail" >
+        <selectKey resultType="java.lang.Long" keyProperty="id" order="AFTER" >
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+        insert into `plc_lost_contact_detail` (
+            `batch_no`, `uid`, `case_number`, `contact_id`, `submit_time`, `status`,
+            `repair_type`, `repair_success_time`, `repair_expire_time`,
+            `created_by`, `updated_by`, `created_at`, `updated_at`
+        )
+        values (
+            #{batchNo,jdbcType=VARCHAR},
+            #{uid,jdbcType=VARCHAR},
+            #{caseNumber,jdbcType=VARCHAR},
+            #{contactId,jdbcType=BIGINT},
+            #{submitTime,jdbcType=TIMESTAMP},
+            #{status,jdbcType=VARCHAR},
+            #{repairType,jdbcType=VARCHAR},
+            #{repairSuccessTime,jdbcType=TIMESTAMP},
+            #{repairExpireTime,jdbcType=TIMESTAMP},
+            #{createdBy,jdbcType=VARCHAR},
+            #{updatedBy,jdbcType=VARCHAR},
+            #{createdAt,jdbcType=TIMESTAMP},
+            #{updatedAt,jdbcType=TIMESTAMP}
+        )
+    </insert>
+
+    <update id="updateByPrimaryKey" parameterType="cn.caijiajia.aresplus.infrastructure.pojo.PlcLostContactDetail" >
+        update `plc_lost_contact_detail`
+        set
+            `batch_no` = #{batchNo,jdbcType=VARCHAR},
+            `uid` = #{uid,jdbcType=VARCHAR},
+            `case_number` = #{caseNumber,jdbcType=VARCHAR},
+            `contact_id` = #{contactId,jdbcType=BIGINT},
+            `submit_time` = #{submitTime,jdbcType=TIMESTAMP},
+            `status` = #{status,jdbcType=VARCHAR},
+            `repair_type` = #{repairType,jdbcType=VARCHAR},
+            `repair_success_time` = #{repairSuccessTime,jdbcType=TIMESTAMP},
+            `repair_expire_time` = #{repairExpireTime,jdbcType=TIMESTAMP},
+            `updated_by` = #{updatedBy,jdbcType=VARCHAR},
+            `updated_at` = #{updatedAt,jdbcType=TIMESTAMP}
+        where `id` = #{id,jdbcType=BIGINT}
+    </update>
+
+  <select id="selectSuccessAndNotExpiredByCaseNumberOrUid" resultMap="BaseResultMap">
+    select
+      <include refid="Base_Column_List" />
+    from plc_lost_contact_detail
+    where status = 'SUCCESS'
+      and repair_expire_time <![CDATA[ > ]]> #{now}
+      <trim prefix="and (" suffix=")" prefixOverrides="or">
+        <if test="caseNumber != null and caseNumber != ''">
+          or case_number = #{caseNumber}
+        </if>
+        <if test="uid != null and uid != ''">
+          or uid = #{uid}
+        </if>
+      </trim>
+    order by repair_success_time desc, id desc
+  </select>
+</mapper>

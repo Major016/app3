@@ -1,0 +1,201 @@
+@startuml 系统总体架构图
+title 多轮对话流程引擎 · 系统总体架构图
+
+' ====== 外部角色 ======
+actor "终端客户\n(channel=小程序/APP等)" as CUST
+actor "客服运营\n(流程配置/测试/回看)" as OPS
+
+' ====== 对客主链路（左侧） ======
+rectangle "对客主链路" as MAIN_FLOW {
+
+  rectangle "ChatUI\n(客户对话前端)" as CHATUI
+
+  rectangle "API 网关" as GW
+
+  rectangle "ChatBotFlow\n(对话路由/会话编排)" as CBF
+}
+
+' ====== 运营管理链路 ======
+rectangle "运营管理链路" as OPS_FLOW {
+
+  rectangle "AIRobotUI\n(运营管理前端)" as AIROBOT_UI
+}
+
+' ====== TextEngine 本系统 ======
+package "TextEngine（本系统）" as TE {
+
+  rectangle "OpenAI 兼容接入层\nPOST /openai/v1/chat/completions" as API_IN
+
+  package "管理 API" as TE_MGMT {
+    rectangle "流程管理\nCRUD / 版本流转 / 启停" as SVC_FLOW
+    rectangle "API 服务管理\n注册 / 编辑 / 关联查询" as SVC_API
+    rectangle "场景管理\n测试场景 CRUD" as SVC_SCN
+    rectangle "YAML 校验器\n语法 + 结构双重校验" as SVC_VAL
+    rectangle "会话日志查询\n列表 / 详情 / 统计" as SVC_LOG
+  }
+
+  package "客服规则机器人\ncs-knowledge-rule-robot" as CS_ROBOT {
+
+    package "消息路由" as RECALL {
+      rectangle "① 消息类型判断" as STEP1
+      rectangle "② 工作流状态检查" as STEP_WF
+      rectangle "③ 知识召回\n(RAG 检索)" as STEP1_RAG
+      rectangle "④ 知识类型路由" as STEP2
+    }
+
+    package "现有知识类型实现" as EXIST_BOT {
+      rectangle "QA 问答" as BOT_QA
+      rectangle "导图对话" as BOT_MAP
+      rectangle "多轮对话" as BOT_MULTI
+    }
+
+    package "对话工作流引擎（本次新增）" as FLOW_BOT {
+      rectangle "节点执行器\n步进循环" as ENG_CORE
+      rectangle "意图分类器\nINTENT_CLASSIFY" as ENG_INT
+      rectangle "槽位提取器\nPARAM_EXTRACT" as ENG_SLOT
+      rectangle "回复生成器\nREPLY_GENERATE" as ENG_REPLY
+      rectangle "条件评估器\nAviator" as ENG_COND
+      rectangle "模板引擎\n{{source.path}}" as ENG_TPL
+      rectangle "变量上下文\nvendor/slot/svc" as ENG_VAR
+      rectangle "服务执行器\nHTTP → 业务 API" as ENG_SVC
+      rectangle "日志采集器\n会话事件双流" as ENG_DBG
+    }
+  }
+}
+
+' ====== 外部依赖 ======
+cloud "CollectionCore\n(机器人配置 / 版本灰度)" as EXT_CC
+cloud "LLM 网关" as EXT_LLM_GW
+cloud "LLM 服务" as EXT_LLM
+cloud "业务 API\n(订单/用户/工单等)" as EXT_BIZ
+
+' ====== 存储层 ======
+database "MySQL" as ST_DB
+
+' ====== 对客链路连线 ======
+CUST --> CHATUI : 发起对话
+CHATUI --> GW : 会话消息
+GW --> CBF
+CBF --> EXT_CC : 根据 channel 获取机器人配置
+CBF --> API_IN : OpenAI 协议\n(透传 robotId)
+
+API_IN --> STEP1 : 机器人引擎入口
+
+STEP1 --> STEP_WF : MessageType=USER_TEXT\n首次/新问题
+STEP_WF --> STEP1_RAG : by sessionId 判断工作流已结束\n或不在工作流中
+STEP_WF --> ENG_CORE : by sessionId 判断工作流未结束\n路由到工作流引擎
+STEP1_RAG --> EXT_CC : 根据 robotId\n获取机器人配置 \n(版本灰度命中)
+STEP1_RAG --> STEP2
+STEP2 --> BOT_QA : 知识类型 = QA
+STEP2 --> BOT_MAP : 知识类型 = 导图
+STEP2 --> BOT_MULTI : 知识类型 = 多轮
+STEP2 --> ENG_CORE : 知识类型 = 工作流\n（本次新增）
+
+STEP1 --> BOT_MAP : MessageType=USER_KNOWLEDGE_MAP_REPLY\n导图回复直接路由
+STEP1 --> BOT_MULTI : MessageType=USER_FORM_REPLY-词槽回复/USER_SELECTION_REPLY-选择回复直接路由
+
+BOT_QA --> EXT_LLM_GW
+BOT_MAP --> EXT_LLM_GW
+BOT_MULTI --> EXT_LLM_GW
+
+ENG_CORE --> ENG_INT
+ENG_CORE --> ENG_SLOT
+ENG_CORE --> ENG_REPLY
+ENG_CORE --> ENG_COND
+ENG_CORE --> ENG_TPL
+ENG_CORE --> ENG_VAR
+ENG_CORE --> ENG_SVC
+ENG_CORE --> ENG_DBG
+
+ENG_INT --> EXT_LLM_GW
+ENG_SLOT --> EXT_LLM_GW
+ENG_REPLY --> EXT_LLM_GW
+ENG_SVC --> EXT_BIZ
+
+EXT_LLM_GW --> EXT_LLM
+
+' ====== 运营链路连线 ======
+OPS --> AIROBOT_UI : 配置 / 测试 / 回看
+AIROBOT_UI --> SVC_FLOW : 调用 TextEngine\n管理接口
+AIROBOT_UI --> SVC_API
+AIROBOT_UI --> SVC_SCN
+AIROBOT_UI --> SVC_VAL
+AIROBOT_UI --> SVC_LOG
+
+' ====== 存储连线 ======
+SVC_FLOW --> ST_DB
+SVC_API --> ST_DB
+SVC_SCN --> ST_DB
+SVC_LOG --> ST_DB
+ENG_DBG --> ST_DB : 会话事件写入
+
+' ====== 对话工作流加载 ======
+ENG_CORE ..> ST_DB : 加载流程/服务配置
+
+' ====== 注释 ======
+note right of STEP1
+  三步消息路由机制：
+  ═════════════════════════
+  ① 消息类型判断
+  ─────────────────────────
+  ▶ USER_KNOWLEDGE_MAP_REPLY
+    → 直接路由到「导图对话」
+  ▶ USER_FORM_REPLY
+    → 直接路由到「多轮对话」
+  ▶ USER_SELECTION_REPLY
+    → 直接路由到「多轮对话」
+  ▶ USER_TEXT（首次/新问题）
+    → 进入 ② 工作流状态检查
+  ─────────────────────────
+  ② 工作流状态检查
+  ─────────────────────────
+  ▶ 查询自身会话数据
+  ▶ 判断是否有进行中的工作流
+  ▶ 未结束 → 路由到「对话工作流引擎」
+  ▶ 已结束/不在工作流中 → 进入 ③
+  ─────────────────────────
+  ③ 知识召回（RAG 检索）
+  → ④ 按知识类型路由：
+     QA → QA问答
+     导图 → 导图对话
+     多轮 → 多轮对话
+     工作流 → 对话工作流引擎
+  ═════════════════════════
+  【出站】服务端 → 客户端
+  流程未结束时按节点类型返回:
+  ─────────────────────────
+  ▶ BOT_TEXT — 文本回复（富文本html）
+  ▶ BOT_OPTIONS — 选项回复（快捷选项列表）
+  ▶ BOT_FORM — 表单回复（词槽收集）
+  ▶ BOT_KNOWLEDGE_MAP — 知识导图回复
+  ▶ BOT_RECOMMEND_QUESTION — 猜你想问
+  ─────────────────────────
+  流程结束时统一回复 BOT_TEXT
+end note
+
+note right of CBF
+  ChatBotFlow:
+  ─────────────────────────
+  ▶ 调用 CollectionCore
+    根据 channel 匹配 机器人配置
+  ▶ 透传 robotId 给 TextEngine
+end note
+
+note right of STEP1_RAG
+  TextEngine:
+  ─────────────────────────
+  ▶ 调用 CollectionCore
+    根据 robotId 获取机器人配置：知识类型下可查询的知识分类
+    (版本灰度命中对应配置)
+  ▶ 调用 Kbcore
+    召回知识点
+end note
+
+note right of ENG_CORE
+  子流程 sub_flow 节点递归实例化
+  同一 对话工作流引擎 + 新 SessionContext
+  inputs/outputs 变量桥接
+end note
+
+
+@enduml

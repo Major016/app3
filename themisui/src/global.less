@@ -1,0 +1,63 @@
+@import '~@dataseed/amis/sdk/iconfont.css';
+@import '~@dataseed/amis/lib/themes/antd.css';
+@import '~@fortawesome/fontawesome-free/css/all.css';
+@import '~@dataseed/amis/lib/helper.css';
+
+body #root {
+  height: 100%;
+  background-color: #fff;
+}
+
+.justify-center {
+  display: flex;
+  justify-content: center;
+}
+
+.justify-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.page-last-row {
+  margin: 50px 0 20px;
+}
+
+.antd-Select-arrow {
+  svg.icon {
+    width: 0.8em;
+    height: 0.8em;
+  }
+}
+
+.ant-modal-close {
+  display: none;
+}
+
+.ant-message {
+  z-index: 99999;
+}
+
+.input-date-className {
+  .ant-picker.ant-picker-range {
+    width: 100% !important;
+  }
+}
+
+// 修复范围组件在crud中的样式
+.antd-Crud-advance-search .antd-Form-value .antd-Form-groupColumn {
+  margin: 0;
+  padding: 0;
+
+  .pm-rang-width-for-two:last-child {
+    margin-right: 0;
+  }
+}
+
+// 去除默认样式
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-transition: color 99999s ease-out, background-color 99999s ease-out;
+  -webkit-transition-delay: 99999s;
+}

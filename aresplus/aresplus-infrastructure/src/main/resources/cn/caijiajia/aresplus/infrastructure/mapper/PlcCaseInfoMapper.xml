@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcCaseInfoMapper" >
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.CaseInfo">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="allocatedStatus" column="allocated_status" jdbcType="VARCHAR"/>
+        <result property="batchNumber" column="batch_number" jdbcType="VARCHAR"/>
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="totalLimit" column="total_limit" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidAmount" column="total_unpaid_amount" jdbcType="DECIMAL"/>
+        <result property="totalOverdueAmount" column="total_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="totalUnpaidPrincipal" column="total_unpaid_principal" jdbcType="DECIMAL"/>
+        <result property="totalOverduePrincipal" column="total_overdue_principal" jdbcType="DECIMAL"/>
+        <result property="limitRate" column="limit_rate" jdbcType="DECIMAL"/>
+        <result property="historyMaxOverdueAmount" column="history_max_overdue_amount" jdbcType="DECIMAL"/>
+        <result property="historyMaxOverduePeriodDays" column="history_max_overdue_period_days" jdbcType="BIGINT"/>
+        <result property="dueDate" column="due_date" jdbcType="VARCHAR"/>
+        <result property="lastRepaymentTime" column="last_repayment_time" jdbcType="TIMESTAMP"/>
+        <result property="overdueStatus" column="overdue_status" jdbcType="VARCHAR"/>
+        <result property="collectionAllCount" column="collection_all_count" jdbcType="BIGINT"/>
+        <result property="collectionM2Count" column="collection_m2_count" jdbcType="BIGINT"/>
+        <result property="currentScheduleTotalAmount" column="current_schedule_total_amount" jdbcType="DECIMAL"/>
+        <result property="overdueDays" column="overdue_days" jdbcType="BIGINT"/>
+        <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+        <result property="customerNation" column="customer_nation" jdbcType="VARCHAR"/>
+        <result property="educationDegree" column="education_degree" jdbcType="VARCHAR"/>
+        <result property="customerCity" column="customer_city" jdbcType="VARCHAR"/>
+        <result property="idCard" column="id_card" jdbcType="VARCHAR"/>
+        <result property="outsourceId" column="outsource_id" jdbcType="BIGINT"/>
+        <result property="outsourceName" column="outsource_name" jdbcType="VARCHAR"/>
+        <result property="entrustDate" column="entrust_date" jdbcType="DATE"/>
+        <result property="overDate" column="over_date" jdbcType="DATE"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="ruleCode" column="rule_code" jdbcType="VARCHAR"/>
+        <result property="ruleName" column="rule_name" jdbcType="VARCHAR"/>
+        <result property="ruleCategory" column="rule_category" jdbcType="VARCHAR"/>
+        <result property="collectionStatus" column="collection_status" jdbcType="VARCHAR"/>
+        <result property="stopOverDate" column="stop_over_date" jdbcType="DATE"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+        <result property="latelyFollowupTime" column="lately_followup_time" jdbcType="TIMESTAMP"/>
+        <result property="phoneCode" column="phone_code" jdbcType="VARCHAR"/>
+        <result property="followupStatus" column="followup_status" jdbcType="VARCHAR"/>
+        <result property="outerSign" column="outer_sign" jdbcType="TINYINT"/>
+        <result property="entrustEndDate" column="entrust_end_date" jdbcType="DATE"/>
+        <result property="preOutSourceId" column="pre_out_source_id" jdbcType="BIGINT"/>
+        <result property="outSourceCode" column="out_source_code" jdbcType="VARCHAR"/>
+        <result property="strategyCode" column="strategy_code" jdbcType="VARCHAR"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+        <result property="stopExpireDate" column="stop_expire_date" jdbcType="DATE"/>
+        <result property="preOutSourceName" column="pre_out_source_name" jdbcType="VARCHAR"/>
+        <result property="apiCustomer" column="api_customer" jdbcType="VARCHAR"/>
+        <result property="apiChannelList" column="api_channel_list" jdbcType="VARCHAR"/>
+        <result property="newFlag" column="new_flag" jdbcType="VARCHAR"/>
+        <result property="stopExpirationDate" column="stop_expiration_date" jdbcType="DATE"/>
+        <result property="orderType" column="order_type" jdbcType="VARCHAR"/>
+        <result property="latelyLoginTime" column="lately_login_time" jdbcType="DATE"/>
+        <result property="recommendScore" column="recommend_score" jdbcType="INTEGER"/>
+        <result property="tenantCode" column="tenant_code" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List" >
+        `id`, `uid`, `allocated_status`, `batch_number`, `case_number`, `total_limit`, `total_unpaid_amount`,
+        `total_overdue_amount`, `total_unpaid_principal`, `total_overdue_principal`, `limit_rate`,
+        `history_max_overdue_amount`, `history_max_overdue_period_days`, `due_date`, `last_repayment_time`,
+        `overdue_status`, `collection_all_count`, `collection_m2_count`, `current_schedule_total_amount`,
+        `overdue_days`, `customer_name`, `customer_nation`, `education_degree`, `customer_city`,
+        `id_card`, `outsource_id`, `outsource_name`, `entrust_date`, `over_date`, `today_money`,
+        `rule_code`, `rule_name`, `rule_category`, `collection_status`, `stop_over_date`,
+        `created_at`, `updated_at`, `lately_followup_time`, `phone_code`, `followup_status`,
+        `outer_sign`, `entrust_end_date`, `pre_out_source_id`, `out_source_code`, `strategy_code`,
+        `stop_collection_status`, `stop_expire_date`, `pre_out_source_name`, `api_customer`,
+        `api_channel_list`, `new_flag`, `stop_expiration_date`, `order_type`, `lately_login_time`,
+        `tenant_code`, `recommend_score`
+    </sql>
+    <sql id="Simple_Column_List" >
+        `id`, `uid`, `case_number`, `order_type`
+    </sql>
+    <select id="selectByCaseNumber" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from plc_case_info
+        where case_number = #{caseNumber}
+        limit 0, 1
+    </select>
+    <select id="selectCaseNumberByUid" resultType="java.lang.String">
+        select case_number
+        from plc_case_info
+        where uid = #{uid}
+              and tenant_code = #{tenantCode}
+        limit 0, 1
+    </select>
+    <select id="selectUidByCaseNumber" resultType="java.lang.String">
+        select uid
+        from plc_case_info
+        where case_number = #{caseNumber,jdbcType=VARCHAR}
+        limit 0, 1
+    </select>
+    <select id="findByUid" resultMap="BaseResultMap" >
+        select
+        <include refid="Base_Column_List"></include>
+        from plc_case_info
+        where uid = #{uid}
+        limit 0,1
+    </select>
+    <select id="findSimpleByUidList" resultMap="BaseResultMap">
+        select <include refid="Simple_Column_List"/>
+        from plc_case_info
+        where uid in
+        <foreach collection="uidList" item="uid" separator="," open="(" close=")">
+            #{uid}
+        </foreach>
+    </select>
+
+
+    <select id="findAiAssistCaseInfoByUserId" resultType="cn.caijiajia.aresplus.domain.vo.aiassist.AiAssistCaseInfoVo" >
+        select
+        a.case_number as caseNumber ,a.uid,a.customer_name customerName,a.total_overdue_amount as totalOverdueAmount ,a.overdue_days as overdueDays
+        from
+        plc_case_info_record b
+        join plc_case_info a on a.case_number = b.case_number
+        where
+        a.total_overdue_amount > 0
+        and (b.current_collector_id = #{userId} or b.assist_collector_id=#{userId})
+    </select>
+
+
+
+
+    <select id="findByUidAndTenantCode" resultMap="BaseResultMap" >
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_case_info
+        where uid = #{uid} and tenant_code = #{tenantCode}
+    </select>
+
+    <select id="findByCaseNumberAndTenantCode" resultMap="BaseResultMap" >
+        select
+        <include refid="Base_Column_List"></include>
+        from plc_case_info
+        where case_number = #{caseNumber} and tenant_code = #{tenantCode}
+    </select>
+
+    <select id="findByCaseNumberListForAllot" resultMap="BaseResultMap">
+        select
+            case_number, total_overdue_principal, total_unpaid_principal, total_limit, rule_code,rule_category,allocated_status,
+            total_unpaid_amount, overdue_days, total_overdue_amount, customer_name, tenant_code, entrust_end_date
+        from plc_case_info
+        where case_number in
+        <foreach collection="caseNumberList" item="caseNumber" open="(" close=")" separator=",">
+            #{caseNumber}
+        </foreach>
+    </select>
+    <select id="getTotalOverdueAmount" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(total_overdue_amount),0)
+        from plc_case_info
+        where case_number in
+        <foreach collection="caseNumberList" item="caseNumber" open="(" close=")" separator=",">
+            #{caseNumber}
+        </foreach>
+    </select>
+
+    <update id="batchUpdateAllotStatus">
+        <foreach collection="caseInfoList" item="item" separator=";">
+            update plc_case_info
+            set allocated_status = #{item.allocatedStatus},
+            updated_at = now()
+            where case_number = #{item.caseNumber}
+        </foreach>
+    </update>
+
+    <update id="updateById" parameterType="cn.caijiajia.aresplus.infrastructure.pojo.CaseInfo">
+        update `plc_case_info`
+        set `uid` = #{uid,jdbcType=VARCHAR},
+            `allocated_status` = #{allocatedStatus,jdbcType=VARCHAR},
+            `batch_number` = #{batchNumber,jdbcType=VARCHAR},
+            `case_number` = #{caseNumber,jdbcType=VARCHAR},
+            `total_limit` = #{totalLimit,jdbcType=DECIMAL},
+            `total_unpaid_amount` = #{totalUnpaidAmount,jdbcType=DECIMAL},
+            `total_overdue_amount` = #{totalOverdueAmount,jdbcType=DECIMAL},
+            `total_unpaid_principal` = #{totalUnpaidPrincipal,jdbcType=DECIMAL},
+            `total_overdue_principal` = #{totalOverduePrincipal,jdbcType=DECIMAL},
+            `limit_rate` = #{limitRate,jdbcType=DECIMAL},
+            `history_max_overdue_amount` = #{historyMaxOverdueAmount,jdbcType=DECIMAL},
+            `history_max_overdue_period_days` = #{historyMaxOverduePeriodDays,jdbcType=BIGINT},
+            `due_date` = #{dueDate,jdbcType=VARCHAR},
+            `last_repayment_time` = #{lastRepaymentTime,jdbcType=TIMESTAMP},
+            `overdue_status` = #{overdueStatus,jdbcType=VARCHAR},
+            `collection_all_count` = #{collectionAllCount,jdbcType=BIGINT},
+            `collection_m2_count` = #{collectionM2Count,jdbcType=BIGINT},
+            `current_schedule_total_amount` = #{currentScheduleTotalAmount,jdbcType=DECIMAL},
+            `overdue_days` = #{overdueDays,jdbcType=BIGINT},
+            `customer_name` = #{customerName,jdbcType=VARCHAR},
+            `customer_nation` = #{customerNation,jdbcType=VARCHAR},
+            `education_degree` = #{educationDegree,jdbcType=VARCHAR},
+            `customer_city` = #{customerCity,jdbcType=VARCHAR},
+            `id_card` = #{idCard,jdbcType=VARCHAR},
+            `outsource_id` = #{outsourceId,jdbcType=BIGINT},
+            `outsource_name` = #{outsourceName,jdbcType=VARCHAR},
+            `entrust_date` = #{entrustDate,jdbcType=DATE},
+            `over_date` = #{overDate,jdbcType=DATE},
+            `today_money` = #{todayMoney,jdbcType=DECIMAL},
+            `rule_code` = #{ruleCode,jdbcType=VARCHAR},
+            `rule_name` = #{ruleName,jdbcType=VARCHAR},
+            `rule_category` = #{ruleCategory,jdbcType=VARCHAR},
+            `collection_status` = #{collectionStatus,jdbcType=VARCHAR},
+            `stop_over_date` = #{stopOverDate,jdbcType=DATE},
+            `created_at` = #{createdAt,jdbcType=TIMESTAMP},
+            `updated_at` = #{updatedAt,jdbcType=TIMESTAMP},
+            `lately_followup_time` = #{latelyFollowupTime,jdbcType=TIMESTAMP},
+            `phone_code` = #{phoneCode,jdbcType=VARCHAR},
+            `followup_status` = #{followupStatus,jdbcType=VARCHAR},
+            `outer_sign` = #{outerSign,jdbcType=TINYINT},
+            `entrust_end_date` = #{entrustEndDate,jdbcType=DATE},
+            `pre_out_source_id` = #{preOutSourceId,jdbcType=BIGINT},
+            `out_source_code` = #{outSourceCode,jdbcType=VARCHAR},
+            `strategy_code` = #{strategyCode,jdbcType=VARCHAR},
+            `stop_collection_status` = #{stopCollectionStatus,jdbcType=VARCHAR},
+            `stop_expire_date` = #{stopExpireDate,jdbcType=DATE},
+            `pre_out_source_name` = #{preOutSourceName,jdbcType=VARCHAR},
+            `api_customer` = #{apiCustomer,jdbcType=VARCHAR},
+            `api_channel_list` = #{apiChannelList,jdbcType=VARCHAR},
+            `new_flag` = #{newFlag,jdbcType=VARCHAR},
+            `stop_expiration_date` = #{stopExpirationDate,jdbcType=DATE},
+            `order_type` = #{orderType,jdbcType=VARCHAR},
+            `lately_login_time` = #{latelyLoginTime,jdbcType=DATE},
+            `tenant_code` = #{tenantCode,jdbcType=VARCHAR},
+            `recommend_score` = #{recommendScore,jdbcType=INTEGER}
+        where `id` = #{id,jdbcType=BIGINT}
+    </update>
+
+    <select id="selectByCaseNumbersForCustomer" resultMap="BaseResultMap">
+        select
+        case_number,
+        uid,
+        customer_name
+        from plc_case_info
+        where case_number in
+        <foreach collection="caseNumbers" item="caseNumber" open="(" close=")" separator=",">
+            #{caseNumber}
+        </foreach>
+    </select>
+
+</mapper>

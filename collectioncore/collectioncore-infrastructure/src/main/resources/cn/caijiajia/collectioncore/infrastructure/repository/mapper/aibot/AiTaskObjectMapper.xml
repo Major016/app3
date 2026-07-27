@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiTaskObjectMapper">
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiTaskObject">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="task_no" jdbcType="VARCHAR" property="taskNo"/>
+        <result column="object_id" jdbcType="VARCHAR" property="objectId"/>
+        <result column="object_name" jdbcType="VARCHAR" property="objectName"/>
+        <result column="object_extra_info" jdbcType="VARCHAR" property="objectExtraInfo"/>
+        <result column="is_deleted" jdbcType="INTEGER" property="isDeleted"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`tenant`,`task_no`,`object_id`,`object_name`,`object_extra_info`,`is_deleted`,`created_by`,`updated_by`,`created_at`,`updated_at`
+    </sql>
+
+    <select id="queryAiTaskObjectByCondition" resultMap="ResultMap">
+        select
+        <include refid="Base_Columns"/>
+        from `ai_task_object`
+        WHERE task_no = #{taskNo}
+        ORDER BY id ASC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+</mapper>

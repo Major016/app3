@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.cycle.SmsChatRecordMainMapper" >
+
+    <select id="selectByConditions" resultType="cn.caijiajia.collectioncore.common.resp.SmsRecordResp">
+        SELECT scrm.uid as uid,
+        scrm.mobile as mobile,
+        scrm.staff_id as staffId,
+        scrd.`role` as role,
+        scrd.content as content,
+        scrd.send_time as sendTime
+        from sms_chat_record_main scrm
+        left join sms_chat_record_detail scrd on scrm.id = scrd.sms_session_id
+        where 1=1
+        <if test="uid != null and uid != ''">
+            AND scrm.uid = #{uid}
+        </if>
+        <if test="mobile != null and mobile != ''">
+            AND scrm.mobile = #{mobile}
+        </if>
+        <if test="role != null and role != ''">
+            AND scrd.`role` = #{role}
+        </if>
+        <if test="from != null and from != ''">
+            AND scrd.send_time >= #{from}
+        </if>
+        <if test="to != null and to != ''">
+            AND scrd.send_time &lt;= #{to}
+        </if>
+        ORDER BY scrd.send_time DESC
+    </select>
+    <select id="selectByConditionsByUids" resultType="cn.caijiajia.collectioncore.common.resp.SmsRecordResp">
+        SELECT scrm.uid  as uid,
+        scrm.mobile    as mobile,
+        scrm.staff_id  as staffId,
+        scrd.`role`    as role,
+        scrd.content   as content,
+        scrd.send_time as sendTime
+        from sms_chat_record_main scrm
+        left join sms_chat_record_detail scrd on scrm.id = scrd.sms_session_id
+        where 1=1
+        <if test="uids != null and uids.size > 0">
+            and scrm.uid in
+            <foreach collection="uids" index="index" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="mobile != null and mobile != ''">
+            AND scrm.mobile = #{mobile}
+        </if>
+        <if test="role != null and role != ''">
+            AND scrd.`role` = #{role}
+        </if>
+        <if test="from != null and from != ''">
+            AND scrd.send_time >= #{from}
+        </if>
+        <if test="to != null and to != ''">
+            AND scrd.send_time &lt;= #{to}
+        </if>
+        ORDER BY scrd.send_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.Flow">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="flow_code" property="flowCode" />
+        <result column="flow_name" property="flowName" />
+        <result column="description" property="description" />
+        <result column="flow_type" property="flowType" />
+        <result column="flow_level" property="flowLevel" />
+        <result column="biz_domain" property="bizDomain" />
+        <result column="enable_status" property="enableStatus" />
+        <result column="effective_version" property="effectiveVersion" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, tenant_code, flow_code, flow_name, description, flow_type, flow_level, biz_domain,
+        enable_status, effective_version, created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <!-- 流程列表VO的ResultMap（下划线列→驼峰属性） -->
+    <resultMap id="FlowListRespResultMap" type="cn.caijiajia.textengine.common.resp.api.csflow.FlowListResp">
+        <result column="tenant_code" property="tenantCode" />
+        <result column="flow_code" property="flowCode" />
+        <result column="flow_name" property="flowName" />
+        <result column="flow_type" property="flowType" />
+        <result column="flow_level" property="flowLevel" />
+        <result column="biz_domain" property="bizDomain" />
+        <result column="enable_status" property="enableStatus" />
+        <result column="effective_version" property="effectiveVersion" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <!-- 流程列表VO查询（只查需要的字段） -->
+    <sql id="FlowListResp_Column_List">
+        tenant_code, flow_code, flow_name, flow_type, flow_level, biz_domain,
+        enable_status, effective_version, updated_by, updated_at
+    </sql>
+
+    <sql id="FlowListResp_Where">
+        <where>
+            <if test="tenantCode != null and tenantCode != ''">
+                tenant_code = #{tenantCode}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (flow_code LIKE CONCAT('%', #{keyword}, '%') OR flow_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="flowType != null and flowType != ''">
+                AND flow_type = #{flowType}
+            </if>
+            <if test="flowLevel != null and flowLevel != ''">
+                AND flow_level = #{flowLevel}
+            </if>
+            <if test="bizDomain != null and bizDomain != ''">
+                AND biz_domain = #{bizDomain}
+            </if>
+            <if test="enableStatus != null and enableStatus != ''">
+                AND enable_status = #{enableStatus}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectFlowListPage" resultMap="FlowListRespResultMap">
+        SELECT
+            <include refid="FlowListResp_Column_List" />
+        FROM flow
+        <include refid="FlowListResp_Where" />
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据流程编码查询流程 -->
+    <select id="selectByFlowCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow
+        WHERE flow_code = #{flowCode}
+    </select>
+
+</mapper>

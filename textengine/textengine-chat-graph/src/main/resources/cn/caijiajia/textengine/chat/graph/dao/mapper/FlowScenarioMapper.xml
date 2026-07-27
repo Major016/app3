@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowScenarioMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowScenario">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="flow_code" property="flowCode" />
+        <result column="scenario_code" property="scenarioCode" />
+        <result column="scenario_name" property="scenarioName" />
+        <result column="is_default" property="isDefault" />
+        <result column="scenario_yaml" property="scenarioYaml" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, tenant_code, flow_code, scenario_code, scenario_name, is_default, scenario_yaml, sort_order,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <!-- 查询流程下场景的最大排序号 -->
+    <select id="selectMaxSortOrder" resultType="java.lang.Integer">
+        SELECT MAX(sort_order) FROM flow_scenario WHERE flow_code = #{flowCode}
+    </select>
+
+    <!-- 查询流程下所有场景（按排序号升序） -->
+    <select id="selectByFlowCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_scenario
+        WHERE flow_code = #{flowCode}
+        ORDER BY sort_order ASC
+    </select>
+
+    <!-- 根据场景编码查询场景 -->
+    <select id="selectByCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_scenario
+        WHERE flow_code = #{flowCode} AND scenario_code = #{scenarioCode}
+    </select>
+
+</mapper>

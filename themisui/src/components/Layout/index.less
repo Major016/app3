@@ -1,0 +1,43 @@
+.ant-layout {
+  height: 100%;
+  overflow: hidden;
+}
+
+.layout-sider {
+  .ant-layout-sider-children {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .head-title-box {
+    display: flex;
+    flex-basis: 60px;
+    align-items: center;
+    justify-content: center;
+    max-width: 200px;
+    color: #fff;
+    line-height: 60px;
+    text-align: left;
+    background: #2a69c9;
+
+    span {
+      font-weight: bold;
+      font-size: 16px;
+      background: 50% 100%/50% 50% no-repeat
+        radial-gradient(ellipse at bottom, #dca6a6, transparent, transparent);
+      background-clip: text;
+      animation: glow 2000ms linear infinite 1000ms;
+    }
+  }
+}
+
+.ant-layout-content {
+  height: calc(100vh - 60px);
+  overflow: auto;
+}
+
+@keyframes glow {
+  50% {
+    text-shadow: 0 0 10px #fff;
+  }
+}

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AiTaskBatchMapper">
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AiTaskBatch">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="task_no" jdbcType="VARCHAR" property="taskNo"/>
+        <result column="batch_no" jdbcType="VARCHAR" property="batchNo"/>
+        <result column="start_time" jdbcType="TIMESTAMP" property="startTime"/>
+        <result column="end_time" jdbcType="TIMESTAMP" property="endTime"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="is_deleted" jdbcType="INTEGER" property="isDeleted"/>
+        <result column="detail_flag" jdbcType="INTEGER" property="detailFlag"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`task_no`,`batch_no`,`start_time`,`end_time`,`status`,`detail_flag`,`is_deleted`,`created_by`,`updated_by`,`created_at`,`updated_at`
+    </sql>
+
+    <update id="batchUpdateAiTaskBatchStatus" parameterType="java.util.List">
+        <foreach collection="entities" item="entity" separator=";">
+            UPDATE ai_task_batch
+            <set>
+                <if test=" entity.status != null">
+                    status=#{entity.status},
+                </if>
+            </set>
+            WHERE id = #{entity.id}
+        </foreach>
+    </update>
+
+    <select id="queryAiTaskBatchByCondition" resultType="cn.caijiajia.collectioncore.common.resp.deepspeaker.AiTaskBatchListResp">
+        SELECT
+            atb.batch_no AS batchNo,
+            atb.task_no AS taskNo,
+            atb.start_time AS startTime,
+            atb.end_time AS endTime,
+            arbi.name AS aiBotName,
+            atb.status,
+            atb.updated_at AS updatedAt,
+            CASE ati.scene
+                WHEN 1 THEN '陪练'
+                WHEN 2 THEN '外呼'
+                ELSE '未知类型'
+            END AS taskType,
+            COUNT(atr.id) AS totalNum,
+            SUM(CASE WHEN atr.status = 2 THEN 1 ELSE 0 END) AS finishNum
+        FROM `ai_task_batch` atb
+        LEFT JOIN `ai_task_info` ati ON atb.task_no = ati.task_no
+        LEFT JOIN `ai_task_execute_rule` ater ON atb.task_no = ater.task_no
+        LEFT JOIN `ai_robot_base_info` arbi ON arbi.ai_robot_id = ater.execute_code
+        LEFT JOIN `ai_task_record` atr ON atb.batch_no = atr.batch_no
+        WHERE atb.task_no = #{taskNo}
+        GROUP BY atb.batch_no
+        ORDER BY atb.updated_at DESC, atb.id DESC
+    </select>
+
+    <select id="queryPendingBatchesToStart" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_batch`
+        WHERE status = 1
+        AND is_deleted = 0
+        AND start_time <![CDATA[ <= ]]> #{currentTime}
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="queryRunningBatches" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_batch`
+        WHERE status = 2
+        AND is_deleted = 0
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="queryRunningBatchesToEnd" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_batch`
+        WHERE status = 2
+        AND is_deleted = 0
+        AND end_time <![CDATA[ <= ]]> #{currentTime}
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="querySuspendedBatchesToEnd" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_batch`
+        WHERE status = 3
+        AND is_deleted = 0
+        AND end_time <![CDATA[ <= ]]> #{currentTime}
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="batchUpdateStatus">
+        UPDATE `ai_task_batch`
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id IN
+        <foreach collection="batchIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="queryRunningBatchByTaskNo" resultMap="ResultMap">
+        SELECT
+        <include refid="Base_Columns"/>
+        FROM `ai_task_batch`
+        WHERE task_no = #{taskNo}
+        AND status = 2
+        AND is_deleted = 0
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+</mapper>

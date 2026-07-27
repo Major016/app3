@@ -1,0 +1,143 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-客服小结
+name: 客服小结
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 客服小结Tab，展示客服通话小结记录列表，支持按创建时间范围筛选查询
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 客服小结
+  component: src/pages/collection-workbench/case-info-module/customer-tab.vue
+  route: /collection-workbench
+  type: tab
+  trigger: null
+  area_id: 267
+props:
+- name: readInfo
+  type: Object
+  description: 只读信息，含 uid
+  required: false
+  source: L1 催收工作台 - case-info-module
+entry_apis:
+- name: 查询客服小结列表
+  trigger: mounted → requestTableList()
+  method: GET
+  protocol: http
+  url: /api/caseOperatorPageController/KFInboundRecord
+  service: SoftphoneService.businessService
+  request_params:
+    uid: caseInfo.uid || readInfo.uid
+    startTime: formValues.date[0] (格式化)
+    endTime: formValues.date[1] (格式化)
+    page: pageService.pageIndex
+    size: pageService.pageSize
+  response_use: 渲染小结表格 notList 及分页 total
+layout_tree:
+- type: search_form
+  fields:
+  - label: 创建时间
+    name: date
+    type: datetimerange
+    props:
+      range-separator: '-'
+      start-placeholder: 开始日期
+      end-placeholder: 结束日期
+  actions:
+  - name: 搜索
+    trigger: click → onSearch()
+    apis:
+    - name: 查询客服小结列表
+      method: GET
+      protocol: http
+      url: /api/caseOperatorPageController/KFInboundRecord
+      service: SoftphoneService.businessService
+      response_use: 按筛选条件重新加载表格数据
+  - name: 重置
+    trigger: click → handleResetForm() → formValues.date 重置为最近180天
+    apis: []
+- type: data_view
+  name: notList
+  pagination: true
+  columns:
+  - prop: channel
+    label: 渠道
+  - prop: source
+    label: 来源
+  - prop: direction
+    label: 呼入/出
+  - prop: userName
+    label: 客户姓名
+  - prop: mobile
+    label: 电话号码
+  - prop: callStartTime
+    label: 通话开始时间
+  - prop: callEndTime
+    label: 通话结束时间
+  - prop: completeTime
+    label: 完成时间
+  - prop: isConnected
+    label: 是否接通
+  - prop: serviceType
+    label: 服务类型
+  - prop: evaluation
+    label: 小结详情
+    min-width: 160
+  - prop: isEpidemic
+    label: 是否疫情
+  - prop: isComplain
+    label: 抱怨升级
+auth_system:
+  description: 无显式权限校验，通过顶部 oncopy 事件控制复制行为(依赖 userData.isOpenPaste)
+  permission_variable_descriptions:
+    isOpenPaste: 是否允许粘贴/复制
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic: null
+store_interactions:
+  state:
+  - module: ''
+    key: userData
+    description: 用户数据(含 isOpenPaste 控制复制)
+  - module: softphone
+    key: incomingInfo
+    description: 呼入信息
+  - module: collection-workbench
+    key: caseInfo
+    description: 案件信息(含 uid)
+watchers: []
+emit_events: []
+test_points:
+- point: 正常查询-客服小结列表加载
+  description: mounted时默认查询最近180天客服小结
+  preconditions:
+  - field: caseInfo.uid
+    description: 有效用户uid
+  input: 页面加载完成
+  expected: notList表格渲染客服小结记录，包含渠道/来源/呼入出等13列
+- point: 搜索-按时间范围筛选
+  description: 选择自定义时间范围后点击搜索重新加载数据
+  preconditions:
+  - field: formValues.date
+    description: 选择最近7天
+  input: 点击搜索按钮
+  expected: pageService.pageIndex重置为1，requestTableList重新请求
+- point: 重置表单
+  description: 点击重置按钮恢复默认时间范围(最近180天)
+  preconditions:
+  - field: formValues.date
+    description: 已修改为自定义时间
+  input: 点击重置按钮
+  expected: formValues.date恢复为最近180天
+- point: 复制控制-禁止复制
+  description: isOpenPaste=false时禁止在tab区域复制
+  preconditions:
+  - field: userData.isOpenPaste
+    description: 为false
+  input: 在tab区域执行复制操作
+  expected: oncopy事件阻止复制并提示'禁止复制！'

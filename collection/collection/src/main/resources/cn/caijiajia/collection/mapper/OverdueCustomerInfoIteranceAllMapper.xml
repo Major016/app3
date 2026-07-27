@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.mapper.OverdueCustomerInfoIteranceAllMapper" >
+    <select id="selectMaxEtlIdByBatchNo" resultType="java.lang.Long">
+        select max(etl_id)
+        from overdue_customer_info_iterance_all
+        where bat_no = #{batchNo}
+    </select>
+
+    <update id="updateSendFlagAndFailCountByBatchNo">
+		update overdue_customer_info_iterance_all
+		set is_sent = 0, send_fail_count = 0
+		where bat_no = #{batchNo}
+		and is_sent = 1
+		limit #{interval}
+	</update>
+
+    <update id="batchUpdateSendInfoByBatchNoAndEtlIdList">
+        update overdue_customer_info_iterance_all
+        set is_sent = 1, send_count = send_count + 1
+        where bat_no = #{batchNo}
+        and etl_id in
+        <foreach collection="etlIdList" index="index" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="batchUpdateSendFailInfoByBatchNoAndEtlIdList">
+        update overdue_customer_info_iterance_all
+        set send_fail_count = send_fail_count + 1
+        where bat_no = #{batchNo}
+        and etl_id in
+        <foreach collection="etlIdList" index="index" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <delete id="batchDelete">
+        delete from overdue_customer_info_iterance_all
+        where bat_no = #{batchNo}
+        limit #{interval}
+    </delete>
+
+    <insert id="batchInsert" keyProperty="id" useGeneratedKeys="true" parameterType="java.util.List">
+        insert into overdue_customer_info_iterance_all
+          (
+            etl_id,
+            cus_no,
+            uid,
+            tot_lon_amt,
+            lmt_rat,
+            deb_sum,
+            a_cod_sum,
+            in_m6,
+            in_m5,
+            in_m4,
+            in_m3,
+            in_m2,
+            in_m1,
+            in_m0,
+            max_ovd_amt,
+            bat_no,
+            rcd_tim
+          )
+        values
+        <foreach collection="list" index="index" item="item" separator=",">
+          (
+            #{item.etlId},
+            #{item.cusNo},
+            #{item.uid},
+            #{item.totLonAmt},
+            #{item.lmtRat},
+            #{item.debSum},
+            #{item.aCodSum},
+            #{item.inM6},
+            #{item.inM5},
+            #{item.inM4},
+            #{item.inM3},
+            #{item.inM2},
+            #{item.inM1},
+            #{item.inM0},
+            #{item.maxOvdAmt},
+            #{item.batNo},
+            #{item.rcdTim}
+          )
+        </foreach>
+    </insert>
+</mapper>

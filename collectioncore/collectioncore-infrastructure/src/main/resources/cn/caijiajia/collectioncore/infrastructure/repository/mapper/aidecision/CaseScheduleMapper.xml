@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.CaseScheduleMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.CaseSchedule">
+        <id column="id" property="id"/>
+        <result column="case_id" property="caseId"/>
+        <result column="schedule_date" property="scheduleDate"/>
+        <result column="schedule_json" property="scheduleJson"/>
+        <result column="is_fallback" property="isFallback"/>
+        <result column="source" property="source"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, case_id, schedule_date, schedule_json, is_fallback, source,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByCaseIdAndDate" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM case_schedule
+        WHERE case_id = #{caseId}
+          AND schedule_date = #{scheduleDate}
+    </select>
+
+    <select id="selectPrevDayByCaseId" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM case_schedule
+        WHERE case_id = #{caseId}
+          AND schedule_date <![CDATA[ < ]]> #{scheduleDate}
+        ORDER BY schedule_date DESC
+        LIMIT 1
+    </select>
+
+    <delete id="deleteByScheduleDateBefore">
+        DELETE FROM case_schedule
+        WHERE schedule_date <![CDATA[ < ]]> #{beforeDate}
+    </delete>
+
+</mapper>

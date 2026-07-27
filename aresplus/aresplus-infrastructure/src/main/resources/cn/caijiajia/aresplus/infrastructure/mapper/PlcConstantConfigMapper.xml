@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcConstantConfigMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.ConstantConfig">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="paramCode" column="param_code" jdbcType="VARCHAR"/>
+            <result property="paramName" column="param_name" jdbcType="VARCHAR"/>
+            <result property="paramStatus" column="param_status" jdbcType="INTEGER"/>
+            <result property="paramValue" column="param_value" jdbcType="VARCHAR"/>
+            <result property="description" column="description" jdbcType="VARCHAR"/>
+            <result property="parentParamCode" column="parent_param_code" jdbcType="VARCHAR"/>
+            <result property="operatorId" column="operator_id" jdbcType="BIGINT"/>
+            <result property="operatorRealName" column="operator_real_name" jdbcType="VARCHAR"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,param_code,param_name,
+        param_status,param_value,description,
+        parent_param_code,operator_id,operator_real_name,
+        created_at,updated_at
+    </sql>
+    <select id="queryConstantByParam" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM
+            `plc_constant_config`
+        WHERE
+            1 =1
+            <if test="paramCode != null and paramCode != ''">
+                and param_code = #{paramCode}
+            </if>
+            <if test="paramName != null and paramName != ''">
+                and param_name  = #{paramName}
+            </if>
+            <if test="parentParamCode != null and parentParamCode != ''">
+                and parent_param_code = #{parentParamCode}
+            </if>
+            <if test="paramStatus != null">
+                and param_status = #{paramStatus}
+            </if>
+    </select>
+    <select id="findByParentParamCodeList" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"></include>
+        from plc_constant_config
+        where parent_param_code in
+        <foreach collection="parentParamCodeList" open="(" close=")" item="parentParamCode">
+            #{parentParamCode}
+        </foreach>
+          and param_status='1'
+        order by id desc
+    </select>
+
+
+    <select id="queryQueueRuleCodeByRuleCodeGroup" resultType="cn.caijiajia.aresplus.domain.vo.QueueRuleCodeVo">
+        select  a.parent_param_code as queueCode ,a.`param_value` as ruleCode ,b.param_name  as queueName from
+        `plc_constant_config` a join plc_constant_config b on a.parent_param_code=b.param_code
+        where
+        a.parent_param_code in (
+        select `param_code` from `plc_constant_config`
+        where parent_param_code = 'role_code_group' and param_status = 1 )
+        and a.param_status = 1
+        and b.param_status = 1
+    </select>
+    <select id="findByParentParamCode" resultMap="BaseResultMap">
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_constant_config
+        where parent_param_code = #{parentParamCode}
+            and param_status = 1
+        order by param_value desc
+    </select>
+
+    <select id="findByParamCodeList" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        from plc_constant_config
+        where param_code in
+        <foreach collection="handLevels" open="(" close=")" separator="," item="handLevel">
+            #{handLevel}
+        </foreach>
+        and param_status=1
+        order by id desc
+    </select>
+
+
+</mapper>

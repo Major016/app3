@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.repository.mapper.TextEngineMessageMapper">
+    <!--table_name:text_engine_message comment:AI对话消息表-->
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.textengine.repository.pojo.TextEngineMessage">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="greeting_uuid" jdbcType="VARCHAR" property="greetingUuid"/>
+        <result column="robot_uuid" jdbcType="VARCHAR" property="robotUuid"/>
+        <result column="relation_uuid" jdbcType="VARCHAR" property="relationUuid"/>
+        <result column="session_id" jdbcType="VARCHAR" property="sessionId"/>
+        <result column="message_id" jdbcType="VARCHAR" property="messageId"/>
+        <result column="uid" jdbcType="VARCHAR" property="uid"/>
+        <result column="robot_chat_uuid" jdbcType="VARCHAR" property="robotChatUuid"/>
+        <result column="robot_content" jdbcType="VARCHAR" property="robotContent"/>
+        <result column="user_content" jdbcType="VARCHAR" property="userContent"/>
+        <result column="model_content" jdbcType="VARCHAR" property="modelContent"/>
+        <result column="emotion" jdbcType="VARCHAR" property="emotion"/>
+        <result column="intention" jdbcType="VARCHAR" property="intention"/>
+        <result column="accessor_code" jdbcType="VARCHAR" property="accessorCode"/>
+        <result column="extended_data" jdbcType="VARCHAR" property="extendedData"/>
+        <result column="is_deleted" jdbcType="INTEGER" property="isDeleted"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`greeting_uuid`,`robot_uuid`,`relation_uuid`,`session_id`,`message_id`,`uid`,`robot_chat_uuid`,`robot_content`,`user_content`,`model_content`,`emotion`,`intention`,`accessor_code`,`extended_data`,`is_deleted`,`created_at`,`updated_at`
+    </sql>
+
+</mapper>

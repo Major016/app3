@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.DecisionApiLogMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.DecisionApiLog">
+        <id column="id" property="id"/>
+        <result column="case_id" property="caseId"/>
+        <result column="uid" property="uid"/>
+        <result column="trigger_type" property="triggerType"/>
+        <result column="event_type" property="eventType"/>
+        <result column="request_json" property="requestJson"/>
+        <result column="response_json" property="responseJson"/>
+        <result column="status" property="status"/>
+        <result column="latency_ms" property="latencyMs"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="next_wakeup_at" property="nextWakeupAt"/>
+        <result column="action_serial" property="actionSerial"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, case_id, uid, trigger_type, event_type, request_json, response_json,
+        status, latency_ms, retry_count, next_wakeup_at, action_serial,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <!-- 查询指定案件最近一条成功的决策日志（降级数据源） -->
+    <select id="selectLatestSuccessByCaseId" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_api_log
+        WHERE case_id = #{caseId}
+          AND status = 1
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <!-- 查询指定案件在指定时间范围内的决策日志 -->
+    <select id="selectByCaseIdAndTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_api_log
+        WHERE case_id = #{caseId}
+          AND created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询指定案件在指定日期的决策日志 -->
+    <select id="selectByCaseIdAndDate" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_api_log
+        WHERE case_id = #{caseId}
+          AND DATE(created_at) = DATE(#{scheduleDate})
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 更新重试结果 -->
+    <update id="updateRetryResult">
+        UPDATE decision_api_log
+        SET response_json  = #{responseJson},
+            status         = #{status},
+            latency_ms     = #{latencyMs},
+            retry_count    = #{retryCount},
+            action_serial  = #{actionSerial},
+            next_wakeup_at = #{nextWakeupAt},
+            updated_at     = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 统计指定时间范围内 API 平均耗时 -->
+    <select id="avgLatencyMs" resultType="java.lang.Long">
+        SELECT IFNULL(AVG(latency_ms), 0)
+        FROM decision_api_log
+        WHERE created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+          AND latency_ms IS NOT NULL
+    </select>
+
+    <!-- 统计指定时间范围内 API 失败数 -->
+    <select id="countFailed" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM decision_api_log
+        WHERE created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+          AND (status IS NULL OR status = 0)
+    </select>
+
+    <!-- 统计指定时间范围内 API 总调用数 -->
+    <select id="countByTimeRange" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM decision_api_log
+        WHERE created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+    </select>
+
+    <!-- 查询超时未响应的日志 -->
+    <select id="selectTimeoutPending" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_api_log
+        WHERE status = 2
+          AND created_at &lt; #{timeoutBefore}
+        ORDER BY created_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 通用条件查询（分页用） -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_api_log
+        <where>
+            <if test="caseId != null and caseId != ''">
+                AND case_id = #{caseId}
+            </if>
+            <if test="triggerType != null and triggerType != ''">
+                AND trigger_type = #{triggerType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND created_at <![CDATA[ >= ]]> #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at <![CDATA[ <= ]]> #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 分片查询失败状态（status=0）的决策日志（Error 补偿 Job 分片消费） -->
+    <select id="selectFailedByShard" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM decision_api_log
+        WHERE status = 0
+          AND created_at &gt;= #{startTime}
+          AND created_at &lt;= #{endTime}
+          <if test="triggerType != null and triggerType != ''">
+              AND trigger_type = #{triggerType}
+          </if>
+          AND (id % #{shardingTotal}) = #{shardingItem}
+        ORDER BY created_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 批量更新状态 0(失败) → 2(补偿中)（Error 补偿 Job 预占） -->
+    <update id="batchFailedToCompensate">
+        UPDATE decision_api_log
+        SET status     = 2,
+            updated_at = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+          AND status = 0
+    </update>
+
+    <!-- 更新日志状态为 CANCELLED(3)，并递增 retry_count -->
+    <update id="updateToCancelled">
+        UPDATE decision_api_log
+        SET status      = 3,
+            retry_count = retry_count + 1,
+            updated_at  = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新日志状态为 SUCCESS(1)，回写响应信息 -->
+    <update id="updateToSuccess">
+        UPDATE decision_api_log
+        SET status       = 1,
+            response_json = #{responseJson},
+            latency_ms    = #{latencyMs},
+            action_serial = #{actionSerial},
+            updated_at    = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新日志状态为 FAILED(0)，并递增 retry_count -->
+    <update id="updateRetryFailed">
+        UPDATE decision_api_log
+        SET status      = 0,
+            retry_count = retry_count + 1,
+            updated_at  = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

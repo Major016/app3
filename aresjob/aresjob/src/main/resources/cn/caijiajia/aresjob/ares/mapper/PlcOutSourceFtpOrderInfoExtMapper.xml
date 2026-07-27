@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcOutSourceFtpOrderInfoExtMapper" >
+
+  <insert id="batchInsert" parameterType="java.util.List">
+    insert ignore into `plc_out_source_ftp_order_info`
+    ( `batch_no`,
+    `uid`, `customer_no`,
+    `order_no`, `amount`,
+    `all_exceed_amount`, `max_exceed_stage`,
+    `exceed_status`, `exceed_amount`,
+    `is_delevery`, `created_by`,
+    `updated_by`, `deleted_by`,
+    `created_at`, `updated_at`,
+    `deleted_flag`, `deleted_at`,
+    `principal`, `overdue_principal`,
+    `interest`, `overdue_late_fee`,
+    `overdue_interest`, `loan_term`,
+    `withdraw_date`, `overdue_days`,
+    `bank`, `channel`,
+    `guarantee_fee`, `unpaid_amount`,
+    `exceed_principal`, `amc_fee`)
+    values
+    <foreach collection="list" index="index" item="item" separator=",">
+      (#{item.batchNo,jdbcType=VARCHAR},
+      #{item.uid,jdbcType=VARCHAR}, #{item.customerNo,jdbcType=VARCHAR},
+      #{item.orderNo,jdbcType=VARCHAR}, #{item.amount,jdbcType=INTEGER},
+      #{item.allExceedAmount,jdbcType=INTEGER}, #{item.maxExceedStage,jdbcType=INTEGER},
+      #{item.exceedStatus,jdbcType=VARCHAR}, #{item.exceedAmount,jdbcType=INTEGER},
+      #{item.isDelevery,jdbcType=VARCHAR}, #{item.createdBy,jdbcType=VARCHAR},
+      #{item.updatedBy,jdbcType=VARCHAR}, #{item.deletedBy,jdbcType=VARCHAR},
+      #{item.createdAt,jdbcType=TIMESTAMP}, #{item.updatedAt,jdbcType=TIMESTAMP},
+      #{item.deletedFlag,jdbcType=INTEGER}, #{item.deletedAt,jdbcType=TIMESTAMP},
+      #{item.principal,jdbcType=INTEGER}, #{item.overduePrincipal,jdbcType=DECIMAL},
+      #{item.interest,jdbcType=DECIMAL}, #{item.overdueLateFee,jdbcType=DECIMAL},
+      #{item.overdueInterest,jdbcType=DECIMAL}, #{item.loanTerm,jdbcType=INTEGER},
+      #{item.withdrawDate,jdbcType=TIMESTAMP}, #{item.overdueDays,jdbcType=INTEGER},
+      #{item.bank,jdbcType=VARCHAR}, #{item.channel,jdbcType=VARCHAR},
+      #{item.guaranteeFee,jdbcType=DECIMAL}, #{item.unpaidAmount,jdbcType=INTEGER},
+      #{item.exceedPrincipal,jdbcType=INTEGER}, #{item.amcFee,jdbcType=INTEGER})
+    </foreach>
+  </insert>
+
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowSamplingConfigMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowSamplingConfig">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="flow_code" property="flowCode" />
+        <result column="version" property="version" />
+        <result column="config_type" property="configType" />
+        <result column="sampling_type" property="samplingType" />
+        <result column="sampling_value" property="samplingValue" />
+        <result column="duration_days" property="durationDays" />
+        <result column="start_at" property="startAt" />
+        <result column="end_at" property="endAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, flow_code, version, config_type,
+        sampling_type, sampling_value, duration_days, start_at, end_at,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByFlowCodeAndVersionAndConfigType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM flow_sampling_config
+        WHERE flow_code = #{flowCode} AND version = #{version}
+        <if test="configType != null and configType != ''">
+            AND config_type = #{configType}
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AibotTaskTestReportMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AibotTaskTestReport">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="task_record_no" jdbcType="VARCHAR" property="taskRecordNo"/>
+        <result column="test_report" jdbcType="VARCHAR" property="testReport"/>
+        <result column="test_result" jdbcType="INTEGER" property="testResult"/>
+        <result column="ai_robot_id" jdbcType="VARCHAR" property="aiRobotId"/>
+        <result column="ai_robot_version" jdbcType="INTEGER" property="aiRobotVersion"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        `id`, `created_by`, `updated_by`, `created_at`, `updated_at`, `tenant`,
+        `task_record_no`, `test_report`, `test_result`, `ai_robot_id`, `ai_robot_version`
+    </sql>
+
+    <!-- 根据任务记录号查询测试报告 -->
+    <select id="selectByTaskRecordNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_task_test_report
+        WHERE
+        task_record_no = #{taskRecordNo, jdbcType=VARCHAR}
+        LIMIT 1
+    </select>
+
+    <!-- 根据机器人ID和版本号查询测试报告列表 -->
+    <select id="selectByAiRobotIdAndVersion" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_task_test_report
+        WHERE
+        ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+        AND ai_robot_version = #{aiRobotVersion, jdbcType=INTEGER}
+        ORDER BY
+        created_at DESC
+    </select>
+
+    <!-- 根据机器人ID查询所有测试报告 -->
+    <select id="selectByAiRobotId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_task_test_report
+        WHERE
+        ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+        ORDER BY
+        created_at DESC
+    </select>
+
+    <!-- 根据测试结果查询测试报告列表 -->
+    <select id="selectByTestResult" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_task_test_report
+        WHERE
+        test_result = #{testResult, jdbcType=INTEGER}
+        <if test="tenant != null and tenant != ''">
+            AND tenant = #{tenant, jdbcType=VARCHAR}
+        </if>
+        ORDER BY
+        created_at DESC
+    </select>
+
+    <!-- 根据任务记录号删除测试报告 -->
+    <delete id="deleteByTaskRecordNo">
+        DELETE FROM aibot_task_test_report
+        WHERE
+        task_record_no = #{taskRecordNo, jdbcType=VARCHAR}
+    </delete>
+
+    <!-- 批量删除测试报告 -->
+    <delete id="batchDeleteByTaskRecordNos">
+        DELETE FROM aibot_task_test_report
+        WHERE
+        task_record_no IN
+        <foreach collection="taskRecordNos" item="recordNo" open="(" separator="," close=")">
+            #{recordNo, jdbcType=VARCHAR}
+        </foreach>
+    </delete>
+
+    <!-- 更新测试报告和结果 -->
+    <update id="updateTestReportByTaskRecordNo">
+        UPDATE aibot_task_test_report
+        SET
+        test_report = #{testReport, jdbcType=VARCHAR},
+        test_result = #{testResult, jdbcType=INTEGER},
+        updated_by = #{updatedBy, jdbcType=VARCHAR},
+        updated_at = NOW()
+        WHERE
+        task_record_no = #{taskRecordNo, jdbcType=VARCHAR}
+    </update>
+
+</mapper>

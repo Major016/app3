@@ -1,0 +1,293 @@
+code: vasL2Refund
+vendorParams:
+- name: uid
+  desc: 用户ID
+- name: isLoggedIn
+  desc: 是否已登录，1=是 0=否
+- name: isSuspectedFraud
+  desc: 是否疑似黑灰产，1=是 0=否
+- name: rtUsrCjjRelatedVipRefundUserCnt
+  desc: 关联退款用户数
+- name: rtUsrUserLoanSuccessFlag
+  desc: 是否授信未动支，1=是 0=否
+nodes:
+- !<start>
+  code: start
+  name: 起始
+  edges:
+  - !<direct>
+    to: queryOrderSub
+
+- !<subFlow>
+  code: queryOrderSub
+  name: 查询订单
+  edges:
+  - !<condition>
+    to: checkSpecialProduct
+    label: 订单选定完成
+    expression: null
+  subFlowCode: vasQueryOrder
+  inputsMapping: []
+
+- !<judgement>
+  code: checkSpecialProduct
+  name: 判断特殊产品引导
+  edges:
+  - !<condition>
+    to: guideCombinedProduct
+    label: 联运会员
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'VIPSHIP_COMBINED' || slot.vasQueryOrder.selectedOrder.productSubClass == 'COMBINED_FEE_REDUCTION_PACKAGE'
+  - !<condition>
+    to: guideLightAsset
+    label: 轻资产权益卡
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'LIGHT_24_FEE_PACKAGE'
+  - !<condition>
+    to: checkOrderStatus
+    label: 进入状态路由
+    expression: null
+
+- !<judgement>
+  code: checkOrderStatus
+  name: 判断订单状态
+  edges:
+  - !<condition>
+    to: guideCancelOrder
+    label: 待生效订单
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'INIT'
+  - !<condition>
+    to: refundingEnd
+    label: 退款中
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'REFUNDING'
+  - !<condition>
+    to: refundedEnd
+    label: 已全额退款
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'REFUND_FULL'
+  - !<condition>
+    to: closedEnd
+    label: 已关闭
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'CLOSED' || slot.vasQueryOrder.selectedOrder.orderStatus == 'TERMINATED'
+  - !<condition>
+    to: routeOpenRefund
+    label: 生效中
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'OPEN'
+  - !<condition>
+    to: routeExpiredRefund
+    label: 已过期
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'EXPIRED'
+  - !<condition>
+    to: routePartialRefund
+    label: 已部分退款
+    expression: slot.vasQueryOrder.selectedOrder.orderStatus == 'REFUND_PARTIAL'
+  - !<condition>
+    to: unmatchedToHuman
+    label: 未匹配状态
+    expression: null
+
+- !<judgement>
+  code: routeOpenRefund
+  name: 生效中退款路由
+  edges:
+  - !<condition>
+    to: annualSavingOpenSub
+    label: 年卡和省钱卡
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'GOLD_MEMBER' || slot.vasQueryOrder.selectedOrder.productSubClass == 'PLATINUM_MEMBER' || slot.vasQueryOrder.selectedOrder.productSubClass == 'SAVING_CARD'
+  - !<condition>
+    to: monthlyMemberOpenSub
+    label: 月付会员
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'MONTHLY_MEMBER'
+  - !<condition>
+    to: boostCreditOpenSub
+    label: 加速卡和提额卡
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'ACCELERATION_CARD' || slot.vasQueryOrder.selectedOrder.productSubClass != 'WITHDRAWAL_CARD'
+  - !<condition>
+    to: feePackageOpenSub
+    label: 优享权益包
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'FEE_REDUCTION_PACKAGE'
+  - !<condition>
+    to: unmatchedToHuman
+    label: 未匹配
+    expression: null
+
+- !<judgement>
+  code: routeExpiredRefund
+  name: 过期退款路由
+  edges:
+  - !<condition>
+    to: annualInsureExpiredSub
+    label: 年卡和权益小卡过期
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'GOLD_MEMBER' || slot.vasQueryOrder.selectedOrder.productSubClass == 'PLATINUM_MEMBER' || slot.vasQueryOrder.selectedOrder.productClass == 'INSURE'
+  - !<condition>
+    to: monthlyMemberExpiredSub
+    label: 月付会员过期
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'MONTHLY_MEMBER'
+  - !<condition>
+    to: feePackageExpiredSub
+    label: 优享权益包过期
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'FEE_REDUCTION_PACKAGE'
+  - !<condition>
+    to: unmatchedToHuman
+    label: 未匹配
+    expression: null
+
+- !<judgement>
+  code: routePartialRefund
+  name: 补退差额路由
+  edges:
+  - !<condition>
+    to: feePackagePartialSub
+    label: 优享权益包补退
+    expression: slot.vasQueryOrder.selectedOrder.productSubClass == 'FEE_REDUCTION_PACKAGE'
+  - !<condition>
+    to: memberInsurePartialSub
+    label: 会员和权益小卡补退
+    expression: slot.vasQueryOrder.selectedOrder.productClass == 'VIPSHIP' || slot.vasQueryOrder.selectedOrder.productClass == 'INSURE'
+  - !<condition>
+    to: unmatchedToHuman
+    label: 未匹配
+    expression: null
+
+- !<reply>
+  code: guideCombinedProduct
+  name: 联运产品引导
+  type: config
+  edges: []
+  reply: 您这笔订单属于联运产品，建议您通过对应联运渠道查看和处理；如仍需协助，可联系人工客服进一步确认。
+
+- !<reply>
+  code: guideLightAsset
+  name: 轻资产权益卡引导
+  type: config
+  edges: []
+  reply: 您这笔订单属于轻资产权益卡，当前请通过对应产品入口查看处理；如仍需协助，可联系人工客服进一步确认。
+
+- !<reply>
+  code: guideCancelOrder
+  name: 取消订单引导
+  type: config
+  edges: []
+  reply: 您这笔订单当前还未正式生效，如需取消，请在订单入口发起取消；如页面无法操作，可联系人工客服进一步处理。
+
+- !<reply>
+  code: refundingEnd
+  name: 退款中
+  type: config
+  edges: []
+  reply: 您的订单正在退款中，款项预计1-3个工作日到账，请您耐心等待并留意到账信息。
+
+- !<reply>
+  code: refundedEnd
+  name: 已全额退款
+  type: config
+  edges: []
+  reply: 您的订单已全额退款，无需再次申请。
+
+- !<reply>
+  code: closedEnd
+  name: 已关闭不可退
+  type: config
+  edges: []
+  reply: 您的订单已关闭，无法办理退款。
+
+- !<transferToHuman>
+  code: unmatchedToHuman
+  name: 未匹配到退款路径
+  edges: []
+  reply: 操作未成功，将为您转接人工客服协助处理，请稍等。
+  reason: 未匹配到退款路径
+  params:
+  - name: orderNo
+    from: slot.vasQueryOrder.selectedOrder.orderNo
+  - name: productClass
+    from: slot.vasQueryOrder.selectedOrder.productClass
+  - name: productSubClass
+    from: slot.vasQueryOrder.selectedOrder.productSubClass
+
+- !<subFlow>
+  code: annualSavingOpenSub
+  name: 年卡和省钱卡已开通退款
+  edges: []
+  subFlowCode: vasAnnualSavingCardRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: boostCreditOpenSub
+  name: 加速卡和提额卡已开通退款
+  edges: []
+  subFlowCode: vasBoostCreditCardRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: monthlyMemberOpenSub
+  name: 月付会员已开通退款
+  edges: []
+  subFlowCode: vasMonthlyMemberOpenRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: feePackageOpenSub
+  name: 优享权益包已开通退款
+  edges: []
+  subFlowCode: vasFeePackageOpenRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: annualInsureExpiredSub
+  name: 年卡和权益小卡过期退款
+  edges: []
+  subFlowCode: vasAnnualInsureExpiredRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: monthlyMemberExpiredSub
+  name: 月付会员过期退款
+  edges: []
+  subFlowCode: vasMonthlyMemberExpiredRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: feePackageExpiredSub
+  name: 优享权益包过期退款
+  edges: []
+  subFlowCode: vasFeePackageExpiredRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: feePackagePartialSub
+  name: 优享权益包补退差额
+  edges: []
+  subFlowCode: vasFeePackagePartialRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder
+
+- !<subFlow>
+  code: memberInsurePartialSub
+  name: 会员和权益小卡补退差额
+  edges: []
+  subFlowCode: vasMemberInsurePartialRefund
+  inputsMapping:
+  - name: selectedOrder
+    mode: ref
+    from: slot.vasQueryOrder.selectedOrder

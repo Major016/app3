@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.OutsourceCaseInfoRecordMapper">
+
+    <resultMap id="OutSourceCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.outsource.OutsourceCaseInfoResultBo"
+               extends="cn.caijiajia.aresplus.infrastructure.mapper.PlcCaseInfoRecordMapper.CaseResponseResultMap">
+        <result column="rule_code" jdbcType="VARCHAR" property="ruleCode" />
+        <result property="customerCity" column="customer_city" jdbcType="VARCHAR"/>
+        <result column="batch_no" jdbcType="VARCHAR" property="batchNo" />
+        <result column="order_count" jdbcType="INTEGER" property="orderCount" />
+        <result property="entrustDate" column="entrust_date" jdbcType="DATE"/>
+        <result property="lastRepaymentTime" column="last_repayment_time" jdbcType="TIMESTAMP"/>
+        <result property="entrustEndDate" column="entrust_end_date" jdbcType="DATE"/>
+        <result property="caseAmount" column="order_count" jdbcType="INTEGER"/>
+        <result property="currentCollectorRealName" column="current_collector_real_name" jdbcType="VARCHAR" />
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+        <result property="handLevel" column="hand_level" jdbcType="VARCHAR"/>
+        <result property="handworkCode" column="handwork_code" jdbcType="VARCHAR"/>
+        <result property="orderType" column="order_type" jdbcType="VARCHAR"/>
+        <result property="todayMoney" column="today_money" jdbcType="DECIMAL"/>
+        <result property="collectionStatus" column="collection_status" jdbcType="VARCHAR"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+        <result property="customerStatus" column="customer_status" jdbcType="VARCHAR"/>
+        <result property="latelyLoginTime" column="lately_login_time" jdbcType="DATE"/>
+        <result property="assistCollectorRealName" column="assist_collector_real_name" jdbcType="VARCHAR" />
+
+    </resultMap>
+
+    <resultMap id="NextCaseResponseResultMap"
+               type="cn.caijiajia.aresplus.domain.bo.caseinfo.NextCasePoolResultBo">
+        <result property="caseNumber" column="case_number" jdbcType="VARCHAR"/>
+        <result property="uid" column="uid" jdbcType="VARCHAR"/>
+        <result property="stopCollectionStatus" column="stop_collection_status" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="queryPersonalCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultMap="OutSourceCaseResponseResultMap">
+        select
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Response_Column_List" />
+        from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        <if test="ptpCode != null and ptpCode != ''">
+            inner join plc_case_info_record_ext info_extend on info_extend.case_info_record_id=info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+        where  1 = 1
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Outsource_Select_Param"/>
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.assistCollectorFlagAndAttributeParam"/>
+        order by
+        <if test="sorts != null and sorts.size > 0 ">
+            <foreach collection="sorts" item="item" separator="," close=",">
+                ${item}
+            </foreach>
+        </if>
+        info.id desc
+    </select>
+
+    <select id="queryIfCaseExists" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultType="java.lang.Integer">
+        select count(1) from plc_case_info_record info_record inner join plc_case_info info on info.case_number = info_record.case_number
+        where  1 = 1
+        and info.case_number = #{currentCaseNumber}
+        and info_record.rule_category = 'OUTER'
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+
+        <if test="tenantCode != null and tenantCode != ''">
+            and info.tenant_code = #{tenantCode}
+        </if>
+
+        <choose>
+            <when test="type == 1 ">
+                <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.assistCollectorFlagAndAttributeParam"/>
+            </when>
+            <when test="type == 2 and  isAdmin != true ">
+                and (
+                info_record.current_collector_id = #{userId}
+                or info_record.assist_collector_id= #{userId}
+                )
+            </when>
+            <when test="type == 2 and  isAdmin == true ">
+                <if test="deptIds != null and deptIds.size > 0 ">
+                    and (
+                    info_record.current_dept_id in
+                    <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                    or info_record.assist_dept_id in
+                    <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                    )
+                </if>
+            </when>
+        </choose>
+    </select>
+
+    <select id="queryNextCaseNumberByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultMap="NextCaseResponseResultMap">
+        select info_record.case_number, info.uid, info.stop_collection_status
+        from plc_case_info_record info_record
+        inner join plc_case_info info ignore index(idx_b9c76c42484953b8c85a254ec6a75d56, idx_3da1b5590b0f8d5e4b8cefaaecc3d686)
+        on info.case_number = info_record.case_number
+
+        <if test="ptpCode != null and ptpCode != ''">
+            inner join plc_case_info_record_ext info_extend on info_extend.case_info_record_id=info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+
+
+        where  1 = 1
+
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Outsource_Select_Param"/>
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+
+        <choose>
+            <when test="type == 1 ">
+                <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.assistCollectorFlagAndAttributeParam"/>
+            </when>
+            <when test="type == 2 and  isAdmin != true ">
+                and (
+                info_record.current_dept_id = #{deptId}
+                )
+            </when>
+            <when test="type == 2 and  isAdmin == true ">
+                    and (
+                    info_record.current_dept_id in
+                    <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                    </foreach>
+                    or
+                    info_record.assist_dept_id in
+                    <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                    </foreach>
+                )
+            </when>
+        </choose>
+        order by
+        <if test="sorts != null and sorts.size > 0 ">
+            <foreach collection="sorts" item="item" separator="," close=",">
+                ${item}
+            </foreach>
+        </if>
+        info.id desc
+    </select>
+
+    <select id="queryTeamCasesByCondition" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultMap="OutSourceCaseResponseResultMap">
+        select
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Response_Column_List" />
+        from plc_case_info_record info_record
+        inner join plc_case_info info on info.case_number = info_record.case_number
+
+        <if test="ptpCode != null and ptpCode != ''">
+            inner join plc_case_info_record_ext info_extend on info_extend.case_info_record_id=info_record.id
+        </if>
+        <if test="useCaseInfoExt != null and useCaseInfoExt">
+            inner join plc_case_info_ext case_ext on case_ext.case_number = info_record.case_number
+        </if>
+
+        where 1 = 1
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Outsource_Select_Param"/>
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+        and
+        (
+        info_record.current_dept_id in
+        <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+
+        or info_record.assist_dept_id in
+        <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        )
+
+        order by
+        <if test="sorts != null and sorts.size > 0 ">
+            <foreach collection="sorts" item="item" separator="," close=",">
+                ${item}
+            </foreach>
+        </if>
+        info.id desc limit #{startIndex}, #{endIndex}
+    </select>
+
+    <!-- 不要沾上这个索引 index(idx_b9c76c42484953b8c85a254ec6a75d56, idx_3da1b5590b0f8d5e4b8cefaaecc3d686)-->
+    <select id="queryTeamCaseCount" parameterType="cn.caijiajia.aresplus.domain.vo.outsource.OutsourceQueryVo"
+            resultType="java.lang.Long">
+        select
+        count(1)
+        from plc_case_info_record info_record
+        inner join plc_case_info info on info.case_number = info_record.case_number
+
+        <if test="ptpCode != null and ptpCode != ''">
+            inner join plc_case_info_record_ext info_extend on info_extend.case_info_record_id=info_record.id
+        </if>
+
+        <if test="stopCollectionStatus != null and stopCollectionStatus != ''">
+            and info.stop_collection_status = #{stopCollectionStatus}
+        </if>
+        <include refid="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper.Outsource_Select_Param"/>
+
+        and
+                (
+                info_record.current_dept_id in
+                <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+
+                or info_record.assist_dept_id in
+                <foreach collection="deptIds" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+                )
+    </select>
+
+
+</mapper>

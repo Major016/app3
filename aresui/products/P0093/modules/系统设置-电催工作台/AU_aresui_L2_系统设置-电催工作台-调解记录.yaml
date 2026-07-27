@@ -1,0 +1,125 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-调解记录
+name: 调解记录
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 调解记录 tab 容器，包含电话记录和短信记录两个子tab，根据权限动态控制子tab显隐，默认高亮电话记录
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 调解记录
+  component: src/pages/collection-workbench/flowing-module/mediation-tab/index.vue
+  route: ''
+  type: tab
+  trigger: null
+  area_id: '346'
+props:
+- name: caseNumber
+  type: String
+  description: 案件号
+  required: false
+  source: L1 催收工作台
+- name: passData
+  type: Object
+  description: 透传数据
+  required: false
+  source: L1 催收工作台
+- name: contactNumber
+  type: Array
+  description: 联系人号码列表
+  required: false
+  source: L1 催收工作台
+entry_apis: []
+layout_tree:
+- type: tab_switch
+  name: 调解记录子tab
+  component: el-tabs
+  field: activeTabName
+  default: TeleFlowingTab
+  apis: []
+  tabs:
+  - label: 电话记录
+    name: TeleFlowingTab
+    btn_id: '347'
+    auth_id_INNER: '1029'
+    auth_id_OUTER: '1034'
+    component: TeleFlowingTab (lazy import)
+  - label: 短信记录
+    name: MessageFlowingTab
+    btn_id: '351'
+    auth_id_INNER: '1030'
+    auth_id_OUTER: '1035'
+    component: MessageFlowingTab (lazy import)
+auth_system:
+  description: 基于 controlResource state 动态判断子tab权限，type=OUTER 使用外包权限ID，否则使用自催权限ID。电话记录优先，都有权限时默认激活电话记录
+  permission_variable_descriptions:
+    controlResource: vuex state，用户可访问的资源列表
+  hardcoded_permissions: {}
+  dynamic_auth_mapping:
+    TeleFlowingTab: 电话记录子tab权限(自催1029/外包1034)
+    MessageFlowingTab: 短信记录子tab权限(自催1030/外包1035)
+  tab_auth:
+    auth_type: control_resource
+    auth_field: controlResource
+    auth_keys: authConfig derived IDs
+special_logic:
+  default_tab:
+    description: 默认激活电话记录，都有权限时也默认电话记录，仅短信有权限时激活短信记录
+  lazy_import:
+    description: 子tab组件使用动态 import 懒加载
+  event_forwarding:
+    description: 转发子tab的 handleClickAudioText 和 addSummary 事件
+  tracing:
+    description: tab 点击时触发 $$TraceSdk.trace 埋点，areaId=327
+store_interactions:
+  state:
+  - controlResource
+  mutations: []
+  actions: []
+watchers: []
+emit_events:
+- name: handleClickAudioText
+  payload: row
+  description: 转发子tab的查看录音文本事件
+- name: addSummary
+  payload: row
+  description: 转发子tab的补充总结事件
+test_points:
+- point: 权限控制-子tab显隐
+  description: 根据 controlResource 和 type 参数决定哪些子tab可见
+  preconditions:
+  - controlResource: 仅包含 1029
+  - type: 非 OUTER
+  input: 进入调解记录 tab
+  expected: 仅显示"电话记录"tab，短信记录tab隐藏
+- point: 默认激活-电话优先
+  description: 两者都有权限时默认激活电话记录
+  preconditions:
+  - controlResource: 包含 1029 和 1030
+  - type: 非 OUTER
+  input: 进入调解记录 tab
+  expected: activeTabName 为 TeleFlowingTab
+- point: 仅有短信权限
+  description: 仅短信有权限时激活短信记录
+  preconditions:
+  - controlResource: 仅包含 1030
+  - type: 非 OUTER
+  input: 进入调解记录 tab
+  expected: activeTabName 为 MessageFlowingTab
+- point: 事件转发
+  description: 子tab的 handleClickAudioText 和 addSummary 事件向上转发
+  preconditions:
+  - 子tab组件正常渲染
+  input: 子tab emit handleClickAudioText 事件
+  expected: 父组件向上 emit handleClickAudioText
+- point: 埋点追踪
+  description: tab切换时触发埋点
+  preconditions:
+  - prop: caseNumber
+    description: 传入有效案件号
+  input: 点击"电话记录"tab
+  expected: $$TraceSdk.trace 触发，xAreaId=327, xBtnId=347

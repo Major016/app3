@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.ScheduleApiLogMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.ScheduleApiLog">
+        <id column="id" property="id"/>
+        <result column="case_id" property="caseId"/>
+        <result column="api_type" property="apiType"/>
+        <result column="request_url" property="requestUrl"/>
+        <result column="request_body" property="requestBody"/>
+        <result column="response_body" property="responseBody"/>
+        <result column="http_status" property="httpStatus"/>
+        <result column="latency_ms" property="latencyMs"/>
+        <result column="is_fallback" property="isFallback"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, case_id, api_type, request_url, request_body, response_body,
+        http_status, latency_ms, is_fallback, created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByCaseIdAndTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM schedule_api_log
+        WHERE case_id = #{caseId}
+          AND created_at <![CDATA[ >= ]]> #{startTime}
+          AND created_at <![CDATA[ <= ]]> #{endTime}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countFallbackByTimeRange" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM schedule_api_log
+        WHERE is_fallback = 1
+          AND created_at <![CDATA[ >= ]]> #{startTime}
+          AND created_at <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+    <select id="countByTimeRange" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM schedule_api_log
+        WHERE created_at <![CDATA[ >= ]]> #{startTime}
+          AND created_at <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+    <select id="avgLatencyMs" resultType="java.lang.Long">
+        SELECT AVG(latency_ms)
+        FROM schedule_api_log
+        WHERE created_at <![CDATA[ >= ]]> #{startTime}
+          AND created_at <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM schedule_api_log
+        <where>
+            <if test="caseId != null and caseId != ''">
+                AND case_id = #{caseId}
+            </if>
+            <if test="apiType != null and apiType != ''">
+                AND api_type = #{apiType}
+            </if>
+            <if test="startTime != null">
+                AND created_at <![CDATA[ >= ]]> #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at <![CDATA[ <= ]]> #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

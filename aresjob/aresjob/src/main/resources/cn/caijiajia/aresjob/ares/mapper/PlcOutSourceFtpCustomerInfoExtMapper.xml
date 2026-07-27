@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcOutSourceFtpCustomerInfoExtMapper" >
+  <insert id="batchInsert" parameterType="java.util.List">
+    insert ignore into `plc_out_source_ftp_customer_info`
+    (  `batch_no`,
+    `hand_count`,
+    `uid`, `customer_no`,
+    `name`, `mobile`, `identification_no`,
+    `exceed_quantity`, `first_loan_at`,
+    `max_overdue_days`, `credit_limit`,
+    `amount`, `all_exceed_amount`,
+    `max_exceed_stage`, `exceed_status`,
+    `exceed_amount`, `close_name`,
+    `close_mobile`, `common_name`,
+    `common_mobile`, `company_name`,
+    `ident_address`, `credit_card_no`,
+    `deleted_flag`, `created_by`,
+    `updated_by`, `deleted_by`,
+    `created_at`, `updated_at`,
+    `deleted_at`, `is_special_customer`,
+    `complain_point`, `principal`,
+    `is_api_customer`, `unpaid_amount`,
+    `exceed_principal`, `cust_tags`)
+    values
+    <foreach collection="list" index="index" item="item" separator=",">
+      ( #{item.batchNo,jdbcType=VARCHAR},
+      #{item.handCount,jdbcType=INTEGER},
+      #{item.uid,jdbcType=VARCHAR}, #{item.customerNo,jdbcType=VARCHAR},
+      #{item.name,jdbcType=VARCHAR}, #{item.mobile,jdbcType=VARCHAR}, #{item.identificationNo,jdbcType=VARCHAR},
+      #{item.exceedQuantity,jdbcType=INTEGER}, #{item.firstLoanAt,jdbcType=TIMESTAMP},
+      #{item.maxOverdueDays,jdbcType=INTEGER}, #{item.creditLimit,jdbcType=INTEGER},
+      #{item.amount,jdbcType=INTEGER}, #{item.allExceedAmount,jdbcType=INTEGER},
+      #{item.maxExceedStage,jdbcType=INTEGER}, #{item.exceedStatus,jdbcType=VARCHAR},
+      #{item.exceedAmount,jdbcType=INTEGER}, #{item.closeName,jdbcType=VARCHAR},
+      #{item.closeMobile,jdbcType=VARCHAR}, #{item.commonName,jdbcType=VARCHAR},
+      #{item.commonMobile,jdbcType=VARCHAR}, #{item.companyName,jdbcType=VARCHAR},
+      #{item.identAddress,jdbcType=VARCHAR}, #{item.creditCardNo,jdbcType=VARCHAR},
+      #{item.deletedFlag,jdbcType=INTEGER}, #{item.createdBy,jdbcType=VARCHAR},
+      #{item.updatedBy,jdbcType=VARCHAR}, #{item.deletedBy,jdbcType=VARCHAR},
+      #{item.createdAt,jdbcType=TIMESTAMP}, #{item.updatedAt,jdbcType=TIMESTAMP},
+      #{item.deletedAt,jdbcType=TIMESTAMP}, #{item.isSpecialCustomer,jdbcType=CHAR},
+      #{item.complainPoint,jdbcType=VARCHAR}, #{item.principal,jdbcType=INTEGER},
+      #{item.isApiCustomer,jdbcType=VARCHAR}, #{item.unpaidAmount,jdbcType=INTEGER},
+      #{item.exceedPrincipal,jdbcType=INTEGER}, #{item.custTags,jdbcType=LONGVARCHAR})
+    </foreach>
+  </insert>
+</mapper>

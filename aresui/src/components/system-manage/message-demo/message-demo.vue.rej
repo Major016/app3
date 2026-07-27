@@ -1,0 +1,10 @@
+diff a/src/components/system-manage/message-demo/message-demo.vue b/src/components/system-manage/message-demo/message-demo.vue	(rejected hunks)
+@@ -73,7 +73,7 @@
+     templateCode: "",
+     templateName: "",
+     archive: "",
+-    overdueStage: "",
++    overdueStage: [],
+     messageVariableType: "",
+     templateContent: ""
+   };

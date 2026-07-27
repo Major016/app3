@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.mapper.OverdueOrderInfoIteranceAllMapper" >
+    <select id="selectMaxEtlIdByBatchNo" resultType="java.lang.Long">
+        select max(etl_id)
+        from overdue_order_info_iterance_all
+        where bat_no = #{batchNo}
+    </select>
+
+    <delete id="batchDelete">
+        delete from overdue_order_info_iterance_all
+        where bat_no = #{batchNo}
+        limit #{interval}
+    </delete>
+
+    <insert id="batchInsert" keyProperty="id" useGeneratedKeys="true" parameterType="java.util.List">
+        insert into overdue_order_info_iterance_all
+          (
+            etl_id,
+            ord_no,
+            cus_no,
+            act_no,
+            ovd_prc,
+            ovd_fee,
+            ovd_lat_fee,
+            ovd_its,
+            cop,
+            ovd_sum,
+            lon_sum,
+            ord_amt,
+            bat_no,
+            rcd_tim
+          )
+        values
+        <foreach collection="list" index="index" item="item" separator=",">
+          (
+            #{item.etlId},
+            #{item.ordNo},
+            #{item.cusNo},
+            #{item.actNo},
+            #{item.ovdPrc},
+            #{item.ovdFee},
+            #{item.ovdLatFee},
+            #{item.ovdIts},
+            #{item.cop},
+            #{item.ovdSum},
+            #{item.lonSum},
+            #{item.ordAmt},
+            #{item.batNo},
+            #{item.rcdTim}
+          )
+        </foreach>
+    </insert>
+</mapper>

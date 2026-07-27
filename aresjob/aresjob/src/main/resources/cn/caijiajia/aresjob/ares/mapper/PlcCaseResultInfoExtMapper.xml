@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcCaseResultInfoExtMapper" >
+
+
+  <select id="selectIdsByBatchNo" resultType="long">
+    select `id` from `plc_case_result_info`
+    where `batch_no` = #{batchNo} and tenant_code = #{tenantCode}
+  </select>
+
+  <select id="selectIdsByBatchNoItem" resultType="long">
+    select id from plc_case_result_info
+    where batch_no =#{batchNo} and (id mod #{total})=#{item}
+    and tenant_code = #{tenantCode}
+
+  </select>
+
+  <insert id="batchInsert" parameterType="java.util.List">
+    insert ignore into `plc_case_result_info`
+    ( `uid`, `case_id`, `customer_no`, `batch_no`, `strategy_code`,
+    `rule_code`, `sms_template`, `law_template`, `created_at`, `updated_at`, `new_flag`,`tenant_code`)
+    values
+    <foreach collection="list" index="index" item="item" separator=",">
+      (#{item.uid},#{item.caseId},#{item.customerNo},#{item.batchNo},
+      #{item.strategyCode},#{item.ruleCode},#{item.smsTemplate},#{item.lawTemplate},
+      #{item.createdAt},#{item.updatedAt},#{item.newFlag},#{item.tenantCode})
+    </foreach>
+  </insert>
+
+  <select id="getOverdueMoneyByCurrentId" resultType="decimal">
+    select IFNULL(sum(caseInfo.total_overdue_amount),0)
+    from plc_case_info_record re
+    INNER JOIN plc_case_info caseInfo on re.case_number = caseInfo.case_number
+    where re.current_collector_id=#{cid}
+  </select>
+
+  <select id="stockCase" resultType="map">
+    select r.case_number,ifNULL(c.total_unpaid_amount,0) total_unpaid_amount,ifNULL(c.total_overdue_amount,0) total_overdue_amount,ifNULL(c.total_unpaid_principal,0) total_unpaid_principal
+    from plc_case_info_record r inner join plc_case_info c
+    on r.case_number=c.case_number
+    where r.current_collector_id = #{handleId} and c.rule_code= #{ruleCode}
+  </select>
+
+  <select id="getMaxDueDaysCaseInfosByRuleCode" resultType="long">
+
+    select overdue_days from plc_case_info a join plc_case_result_info b
+    on a.`case_number`=b.`customer_no`
+    where b.rule_code=#{ruleCode}
+    and b.`batch_no`=#{batchNo} and b.tenant_code=#{tenantCode}  order by a.overdue_days desc limit 1
+
+  </select>
+
+
+
+
+
+
+</mapper>

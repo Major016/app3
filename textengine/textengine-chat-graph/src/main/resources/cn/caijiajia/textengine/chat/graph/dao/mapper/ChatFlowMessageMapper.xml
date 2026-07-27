@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.ChatFlowMessageMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowMessage">
+        <id column="id" property="id"/>
+        <result column="tenant_code" property="tenantCode"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="message_id" property="messageId"/>
+        <result column="ref_message_id" property="refMessageId"/>
+        <result column="source" property="source"/>
+        <result column="robot" property="robot"/>
+        <result column="uid" property="uid"/>
+        <result column="content" property="content"/>
+        <result column="message_type" property="messageType"/>
+        <result column="intention_type" property="intentionType"/>
+        <result column="intention_id" property="intentionId"/>
+        <result column="flow_key" property="flowKey"/>
+        <result column="flow_serial" property="flowSerial"/>
+        <result column="input_facts" property="inputFacts"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, tenant_code, session_id, message_id, ref_message_id, source, robot, uid, content,
+        message_type, intention_type, intention_id, flow_key, flow_serial, input_facts,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectRecentByFlowSerial" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM (
+            SELECT <include refid="Base_Column_List" />
+            FROM flow_message
+            WHERE flow_serial = #{flowSerial}
+              AND content IS NOT NULL
+              AND content != ''
+            ORDER BY created_at DESC, id DESC
+            LIMIT #{limit}
+        ) recent_messages
+        ORDER BY created_at ASC, id ASC
+    </select>
+
+</mapper>

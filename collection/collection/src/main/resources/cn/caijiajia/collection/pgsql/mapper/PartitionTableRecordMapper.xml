@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collection.pgsql.mapper.PartitionTableRecordMapper">
+
+    <insert id="insertPartitionTableRecord" parameterType="cn.caijiajia.collection.pgsql.mapper.PartitionTableRecord">
+        INSERT INTO t_pc_partition_table_record (
+            record_id,tenant_id, remark, type, extra,
+            create_date, create_by, is_success
+        ) VALUES (#{record.id},#{record.tenantId}, #{record.remark}, #{record.type},
+                     (#{record.extra})::json,
+                     #{record.createDate}, #{record.createBy}, #{record.isSuccess}
+                 )
+    </insert>
+
+</mapper>

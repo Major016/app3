@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aibot.AibotKnowledgeInfoMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aibot.AibotKnowledgeInfo">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="ai_robot_id" jdbcType="VARCHAR" property="aiRobotId"/>
+        <result column="knowledge_code" jdbcType="VARCHAR" property="knowledgeCode"/>
+        <result column="tenant" jdbcType="VARCHAR" property="tenant"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        `id`, `ai_robot_id`, `knowledge_code`, `tenant`, `created_by`, `created_at`, `updated_by`, `updated_at`
+    </sql>
+
+    <!-- 根据机器人ID查询知识列表 -->
+    <select id="selectByAiRobotId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_knowledge_info
+        WHERE
+        ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+        ORDER BY
+        created_at DESC
+    </select>
+
+    <!-- 根据机器人ID和知识code查询 -->
+    <select id="selectByAiRobotIdAndKnowledgeCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_knowledge_info
+        WHERE
+        ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+        AND knowledge_code = #{knowledgeCode, jdbcType=VARCHAR}
+        LIMIT 1
+    </select>
+
+    <!-- 根据知识code查询关联的机器人列表 -->
+    <select id="selectByKnowledgeCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        aibot_knowledge_info
+        WHERE
+        knowledge_code = #{knowledgeCode, jdbcType=VARCHAR}
+        ORDER BY
+        created_at DESC
+    </select>
+
+    <!-- 批量删除机器人的知识关联 -->
+    <delete id="batchDeleteByAiRobotIdAndKnowledgeCodes">
+        DELETE FROM aibot_knowledge_info
+        WHERE
+        ai_robot_id = #{aiRobotId, jdbcType=VARCHAR}
+        AND knowledge_code IN
+        <foreach collection="knowledgeCodes" item="code" open="(" separator="," close=")">
+            #{code, jdbcType=VARCHAR}
+        </foreach>
+    </delete>
+
+</mapper>

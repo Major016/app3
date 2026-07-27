@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE generatorConfiguration
+        PUBLIC "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+        "http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+<generatorConfiguration>
+    <!--导入属性配置 -->
+    <!--<properties url="file:////Users/roderickWang/git/caijiajia/arenamgr/mybatisGenerator/generator.properties"></properties>-->
+    <!--<properties url="file:////Users/zlh/cjj/arenamgr/mybatisGenerator/generator.properties"></properties>-->
+
+    <!--指定特定数据库的jdbc驱动jar包的位置 -->
+    <classPathEntry location="mysql-connector-java-5.1.37-bin.jar"/>
+
+    <context id="default" targetRuntime="MyBatis3">
+
+        <property name="beginningDelimiter" value="`"/>
+        <property name="endingDelimiter" value="`"/>
+        <!-- optional，旨在创建class时，对注释进行控制 -->
+        <commentGenerator>
+            <property name="suppressDate" value="true"/>
+        </commentGenerator>
+
+
+        <!--collectionchannel jdbc的数据库连接 -->
+        <!--        <jdbcConnection driverClass="com.mysql.jdbc.Driver"-->
+        <!--                        connectionURL="jdbc:mysql://devloan.db.ali-bj-dev01.shuheo.net:3306/collectionchannel"-->
+        <!--                        userId="tomcat" password="1qaz@WSX">-->
+        <!--        </jdbcConnection>-->
+
+        <!--        themis jdbc的数据库连接-->
+        <jdbcConnection driverClass="com.mysql.jdbc.Driver"
+                        connectionURL="jdbc:mysql://devcommon.db.ali-bj-dev01.shuheo.net:3306/themis"
+                        userId="dev_user_bdb0498" password="dev_user_bdb0498_b74183">
+        </jdbcConnection>
+
+
+        <!-- Model模型生成器,用来生成含有主键key的类，记录类 以及查询Example类
+            targetPackage     指定生成的model生成所在的包名
+            targetProject     指定在该项目下所在的路径
+        -->
+        <javaModelGenerator targetPackage="cn.caijiajia.themis.infrastructure.themis.pojo"
+                            targetProject="../src/main/java">
+            <!-- 是否对类CHAR类型的列的数据进行trim操作 -->
+            <property name="trimStrings" value="true"/>
+        </javaModelGenerator>
+
+        <!--Mapper映射文件生成所在的目录 为每一个数据库的表生成对应的SqlMap文件 -->
+        <sqlMapGenerator targetPackage="cn.caijiajia.themis.infrastructure.themis.mapper"
+                         targetProject="../src/main/resources"/>
+
+        <!-- 客户端代码，生成易于使用的针对Model对象和XML配置文件 的代码
+                subtype="ANNOTATEDMAPPER",生成Java Model 和基于注解的Mapper对象
+                subtype="MIXEDMAPPER",生成基于注解的Java Model 和相应的Mapper对象
+                subtype="XMLMAPPER",生成SQLMap XML文件和独立的Mapper接口
+        -->
+        <javaClientGenerator targetPackage="cn.caijiajia.themis.infrastructure.themis.mapper"
+                             targetProject="../src/main/java"
+                             type="XMLMAPPER">
+
+            <!--
+                                                为生成的接口添加父接口
+             -->
+            <property name="rootInterface" value=""/>
+
+        </javaClientGenerator>
+      <!--        <table tableName="law_batch_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="med_case_info"-->
+      <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableSelectByExample="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false"-->
+      <!--               enableCountByExample="true"-->
+      <!--               enableUpdateByExample="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="med_case_turn_record"-->
+      <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableSelectByExample="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false"-->
+      <!--               enableCountByExample="true"-->
+      <!--               enableUpdateByExample="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="med_center_mapping_operating_tenant"-->
+      <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableSelectByExample="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false"-->
+      <!--               enableCountByExample="true"-->
+      <!--               enableUpdateByExample="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_case_extra_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_repay_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_evidence_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_supplement_evidence_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="company_assigned_subject_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="company_extra_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--&lt;!&ndash;        <table tableName="sftp_push_record" delimitIdentifiers="true" delimitAllColumns="true">&ndash;&gt;-->
+      <!--&lt;!&ndash;            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>&ndash;&gt;-->
+      <!--&lt;!&ndash;        </table>&ndash;&gt;-->
+      <!--        <table tableName="contract_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="sms_record" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_case_progress_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_case_turn_record" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="file_upload_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="operation_log" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_batch_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="law_court_info"-->
+      <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableSelectByExample="false" enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false"-->
+      <!--               enableCountByExample="false"-->
+      <!--               enableUpdateByExample="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="tag_request_log" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+
+      <!--        <table tableName="ads_app_collect_push_med_contact_info_df" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="ads_app_collect_push_med_customer_info_df" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="ads_app_collect_push_med_order_info_df" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+
+      <!--        <table tableName="asset_batch_info" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="asset_evidence_info" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="asset_case_turn_record" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--        <table tableName="company_copr_repmt_acct_info" delimitIdentifiers="true" delimitAllColumns="true">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+      <!--      <table tableName="med_case_strategy_resolved_result" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--             enableDeleteByPrimaryKey="false"-->
+      <!--             enableDeleteByExample="false">-->
+      <!--        <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--      </table>-->
+      <!--        <table tableName="med_leave_record" delimitIdentifiers="true" delimitAllColumns="true"-->
+      <!--               enableDeleteByPrimaryKey="false"-->
+      <!--               enableDeleteByExample="false">-->
+      <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+      <!--        </table>-->
+
+    </context>
+</generatorConfiguration>

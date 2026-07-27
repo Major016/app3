@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.amque.mapper.AmqueCustRemarkMapper" >
+
+  <insert id="batchInsert" parameterType="ArrayList">
+    INSERT INTO `amque`.`f_cust_sp_remark`
+    (
+    `cus_no`,
+    `uid`,
+    `cat_key`,
+    `cat_val`,
+    `rmk_key`,
+    `bat_no`,
+    `rcd_tim`,
+    `rmk_val`)
+    VALUES
+
+    <foreach collection="list" index="list" item="item" separator=",">
+      (
+      #{item.cusNo },
+      #{item.uid },
+      #{item.catKey },
+      #{item.catVal },
+      #{item.rmkKey },
+      #{item.batNo },
+      #{item.rcdTim },
+      #{item.rmkVal }
+      )
+    </foreach>
+  </insert>
+</mapper>

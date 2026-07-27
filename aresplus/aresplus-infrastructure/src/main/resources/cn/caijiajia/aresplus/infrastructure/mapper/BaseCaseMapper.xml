@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.BaseCaseMapper">
+
+    <!--    这是基本的返回结果-->
+    <sql id="Response_Column_List">
+        info.`uid`, info.`case_number`, info.`total_unpaid_amount`, info.`total_overdue_amount`, info.allocated_status,
+        info.`total_unpaid_principal`, info.`overdue_status`, info.`overdue_days`, info.`customer_name`,
+        info.`outsource_name`, info.`over_date`,  info.`rule_name`, info.`lately_followup_time`,
+        info.`phone_code`, info.`followup_status`, info.`api_customer`, info.`api_channel_list`,
+        info.`lately_login_time`, info.`tenant_code`, info.`today_money`, info_record.`distribute_time`,
+        info_record.case_expire_date, info_record.assist_case_expire_date, info_record.assist_collector_real_name,
+        info_record.current_collector_real_name, info.collection_status,
+        info_record.batch_no, info.rule_code, info.last_repayment_time,info.stop_collection_status,
+        info_record.updated_at, info_record.order_count, info_record.hand_level, info.entrust_end_date
+    </sql>
+
+    <sql id="Outsource_Response_Column_List">
+        info.`uid`, info.`case_number`, info.`total_unpaid_amount`, info.`total_overdue_amount`, info.allocated_status,
+        info.`total_unpaid_principal`, info.`overdue_status`, info.`overdue_days`, info.`customer_name`,
+        info.`outsource_name`, info.`over_date`,  info.`rule_name`, info.`lately_followup_time`,
+        info.`phone_code`, info.`followup_status`, info.`api_customer`, info.`api_channel_list`,
+        info.`lately_login_time`, info.`tenant_code`, info.`today_money`, info_record.`distribute_time`,
+        info_record.assist_collector_real_name,
+        info.collection_status, info_record.current_collector_real_name,
+        info_record.batch_no, info.rule_code, info.last_repayment_time,
+        info_record.updated_at, info_record.order_count, info_record.hand_level, info.entrust_end_date
+    </sql>
+
+
+    <!--    这是基本的查询条件-->
+    <sql id="Outsource_Select_Param">
+        and info_record.rule_category = 'OUTER'
+
+        <if test="allocatedStatus != null and allocatedStatus != ''">
+            and info.allocated_status = #{allocatedStatus}
+        </if>
+
+        <if test="batchNo != null and batchNo != ''">
+            and info_record.batch_no = #{batchNo}
+        </if>
+
+        <if test="collectionStatus != null and collectionStatus != ''">
+            and info.collection_status = #{collectionStatus}
+        </if>
+
+        <if test="caseNumber != null and caseNumber != ''">
+            and info.case_number = #{caseNumber}
+        </if>
+
+        <if test="caseNumberList != null and caseNumberList.size > 0 ">
+            and (
+            info.case_number in
+            <foreach collection="caseNumberList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="uid != null and uid != ''">
+            and info.uid = #{uid}
+        </if>
+
+        <if test="uidList != null and uidList.size > 0 ">
+            and (
+            info.uid in
+            <foreach collection="uidList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+
+        <if test="tenantCode != null and tenantCode != ''">
+            and info.tenant_code = #{tenantCode}
+        </if>
+
+        <if test="followupStatus != null and followupStatus != ''">
+            and info.followup_status = #{followupStatus}
+        </if>
+
+        <if test="phoneCode != null and phoneCode != ''">
+            and info.phone_code = #{phoneCode}
+        </if>
+
+        <if test="ptpCode != null and ptpCode != ''">
+            and info_extend.ptp_code in (select telephone_code from plc_phone_code where ptp_status='YES' and enabled_status='ENABLED')
+        </if>
+
+        <if test="handLevel != null and handLevel != ''">
+            and info_record.hand_level = #{handLevel}
+        </if>
+
+        <if test="source != null and source != ''">
+            and info_record.source = #{source}
+        </if>
+
+        <if test="distributeTimeStart != null">
+            and info_record.distribute_time <![CDATA[ >= ]]> #{entrustEndDateMin}
+        </if>
+        <if test="distributeTimeEnd != null">
+            and info_record.distribute_time <![CDATA[ <= ]]> #{entrustEndDateMin}
+        </if>
+
+        <if test="latelyFollowupTimeMin != null">
+            and info.lately_followup_time <![CDATA[ >= ]]> #{latelyFollowupTimeMin}
+        </if>
+        <if test="latelyFollowupTimeMax != null">
+            and info.lately_followup_time <![CDATA[ <= ]]> #{latelyFollowupTimeMax}
+        </if>
+
+        <if test="overdueDaysMin == 0 or (overdueDaysMin != null and overdueDaysMin != '')">
+            and info.overdue_days <![CDATA[ >= ]]> #{overdueDaysMin}
+        </if>
+        <if test="overdueDaysMax == 0 or (overdueDaysMax != null and overdueDaysMax != '')">
+            and info.overdue_days <![CDATA[ <= ]]> #{overdueDaysMax}
+        </if>
+
+        <if test="casePrincipalMin == 0 or (casePrincipalMin != null and casePrincipalMin != '')">
+            and info.total_unpaid_principal <![CDATA[ >= ]]> #{casePrincipalMin}
+        </if>
+        <if test="casePrincipalMax == 0 or (casePrincipalMax != null and casePrincipalMax != '')">
+            and info.total_unpaid_principal <![CDATA[ <= ]]> #{casePrincipalMax}
+        </if>
+
+        <if test="totalUnpaidAmountMin == 0 or (totalUnpaidAmountMin != null and totalUnpaidAmountMin != '')">
+            and info.total_unpaid_amount <![CDATA[ >= ]]> #{totalUnpaidAmountMin}
+        </if>
+        <if test="totalUnpaidAmountMax == 0 or (totalUnpaidAmountMax != null and totalUnpaidAmountMax != '')">
+            and info.total_unpaid_amount <![CDATA[ <= ]]> #{totalUnpaidAmountMax}
+        </if>
+
+        <if test="totalOverdueAmountMin == 0 or (totalOverdueAmountMin != null and totalOverdueAmountMin != '')">
+            and info.total_overdue_amount <![CDATA[ >= ]]> #{totalOverdueAmountMin}
+        </if>
+        <if test="totalOverdueAmountMax == 0 or (totalOverdueAmountMax != null and totalOverdueAmountMax != '')">
+            and info.total_overdue_amount <![CDATA[ <= ]]> #{totalOverdueAmountMax}
+        </if>
+
+        <if test="todayMoneyMin == 0 or (todayMoneyMin != null and todayMoneyMin != '')">
+            and info.today_money <![CDATA[ >= ]]> #{todayMoneyMin}
+        </if>
+        <if test="todayMoneyMax == 0 or (todayMoneyMax != null and todayMoneyMax != '')">
+            and info.today_money <![CDATA[ <= ]]> #{todayMoneyMax}
+        </if>
+
+        <if test="entrustStartDateMin != null">
+            and info.entrust_date <![CDATA[ >= ]]> #{entrustStartDateMin}
+        </if>
+        <if test="entrustStartDateMax != null">
+            and info.entrust_date <![CDATA[ <= ]]> #{entrustStartDateMax}
+        </if>
+
+        <if test="entrustEndDateMin != null">
+            and info.entrust_end_date <![CDATA[ >= ]]> #{entrustEndDateMin}
+        </if>
+        <if test="entrustEndDateMax != null">
+            and info.entrust_end_date <![CDATA[ <= ]]> #{entrustEndDateMax}
+        </if>
+
+        <if test="lastInboundTime != null">
+            and info_record.last_inbound_time <![CDATA[ >= ]]>  #{lastInboundTime}
+        </if>
+
+        <if test="handworkCode != null and handworkCode != ''">
+            and info_record.handwork_code like #{handworkCode}
+        </if>
+
+        <if test="manualFlag != null and manualFlag != ''">
+            and info_record.handwork_code like #{manualFlag}
+        </if>
+
+        <if test="apiCus != null and apiCus != ''">
+            and info.api_customer like #{apiCus}
+        </if>
+
+        <if test="apiCnlLst != null and apiCnlLst != ''">
+            and info.api_channel_list like #{apiCnlLst}
+        </if>
+
+        <if test="apiCustomer != null and apiCustomer != ''">
+            and info.api_customer like #{apiCustomer}
+        </if>
+
+        <if test="ruleName != null and ruleName != ''">
+            and info.rule_name = #{ruleName}
+        </if>
+
+        <if test="customerName != null and customerName != ''">
+            and info.customer_name like #{customerName}
+        </if>
+
+        <if test="currentCollectorRealName != null and currentCollectorRealName != ''">
+            and info_record.current_collector_real_name like #{currentCollectorRealName}
+        </if>
+
+        <if test="assistCollectorRealName != null and assistCollectorRealName != ''">
+            and info_record.assist_collector_real_name like #{assistCollectorRealName}
+        </if>
+
+        <if test="overdueStatus != null and overdueStatus.size > 0 ">
+            and info.overdue_status in
+            <foreach collection="overdueStatus" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="userTagCaseNumbers != null and userTagCaseNumbers.size > 0 ">
+            and info.case_number in
+            <foreach collection="userTagCaseNumbers" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="batchNoList != null and batchNoList.size > 0 ">
+            and  info_record.batch_no in
+            <foreach collection="batchNoList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="collectionAchieve != null">
+            and
+            <choose>
+                <when test='collectionAchieve == "N" '>
+                    not EXISTS
+                </when>
+                <otherwise>
+                    EXISTS
+                </otherwise>
+            </choose>
+            (select pai.case_number
+            from plc_collection_achievement_info pai
+            where
+            info.case_number = pai.case_number
+            )
+        </if>
+
+        <choose>
+            <when test="searchType == 0">
+                and info_record.distribute_time  <![CDATA[ >= ]]> current_date
+            </when>
+            <when test="searchType == 1">
+                and info_record.distribute_time  <![CDATA[ <= ]]> current_date
+            </when>
+        </choose>
+    </sql>
+
+    <sql id="assistCollectorFlagAndAttributeParam">
+        <choose>
+            <when test="attribute == null or attribute == ''">
+                <if test="assistCollectorFlag == null or assistCollectorFlag == ''">
+                    and (info_record.current_collector_id = #{userId} or info_record.assist_collector_id = #{userId})
+                </if>
+                <if test="assistCollectorFlag == 'YES'">
+                    and ((info_record.current_collector_id = #{userId} and info_record.assist_collector_id is not null)
+                    or info_record.assist_collector_id = #{userId})
+                </if>
+                <if test="assistCollectorFlag == 'NO'">
+                    and info_record.current_collector_id = #{userId}
+                    and info_record.assist_collector_id is null
+                </if>
+            </when>
+            <when test="attribute == 'NORMAL'">
+                <if test="assistCollectorFlag == null or assistCollectorFlag == ''">
+                    and info_record.current_collector_id = #{userId}
+                </if>
+                <if test="assistCollectorFlag == 'YES'">
+                    and info_record.current_collector_id = #{userId}
+                    and info_record.assist_collector_id is not null
+                </if>
+                <if test="assistCollectorFlag == 'NO'">
+                    and info_record.current_collector_id = #{userId}
+                    and info_record.assist_collector_id is null
+                </if>
+            </when>
+            <when test="attribute == 'HELP'">
+                <if test="assistCollectorFlag == null or assistCollectorFlag == '' or assistCollectorFlag == 'YES'">
+                    and info_record.assist_collector_id = #{userId}
+                </if>
+            </when>
+        </choose>
+    </sql>
+
+</mapper>

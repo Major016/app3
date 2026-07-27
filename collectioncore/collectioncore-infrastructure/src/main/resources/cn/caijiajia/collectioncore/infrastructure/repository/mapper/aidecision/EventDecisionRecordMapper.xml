@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.EventDecisionRecordMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.EventDecisionRecord">
+        <id column="id" property="id"/>
+        <result column="execution_id" property="executionId"/>
+        <result column="case_id" property="caseId"/>
+        <result column="uid" property="uid"/>
+        <result column="schedule_date" property="scheduleDate"/>
+        <result column="event_type" property="eventType"/>
+        <result column="action_id" property="actionId"/>
+        <result column="occurred_at" property="occurredAt"/>
+        <result column="actual_time" property="actualTime"/>
+        <result column="status" property="status"/>
+        <result column="trigger_type" property="triggerType"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="action_serial" property="actionSerial"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, execution_id, case_id, uid, schedule_date, event_type, action_id,
+        occurred_at, actual_time, status, trigger_type, retry_count,
+        action_serial, created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByExecutionId" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM event_decision_record
+        WHERE execution_id = #{executionId}
+        LIMIT 1
+    </select>
+
+    <select id="selectByActionSerial" resultMap="BaseResultMap">
+        SELECT <include refid="columns"/>
+        FROM event_decision_record
+        WHERE action_serial = #{actionSerial}
+        LIMIT 1
+    </select>
+
+    <update id="pendingToQueued">
+        UPDATE event_decision_record
+        SET status        = 'QUEUED',
+            action_serial = #{actionSerial},
+            actual_time   = NOW(),
+            updated_at    = NOW()
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+    <update id="updateToError">
+        UPDATE event_decision_record
+        SET status        = 'ERROR',
+            actual_time   = NOW(),
+            updated_at    = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="queuedToDone">
+        UPDATE event_decision_record
+        SET status        = 'DONE',
+            updated_at    = NOW()
+        WHERE action_serial = #{actionSerial}
+          AND status = 'QUEUED'
+    </update>
+
+    <update id="markAsSkippedByActionSerial">
+        UPDATE event_decision_record
+        SET status     = 'SKIPPED',
+            updated_at = NOW()
+        WHERE action_serial = #{actionSerial}
+          AND status = 'QUEUED'
+    </update>
+
+</mapper>

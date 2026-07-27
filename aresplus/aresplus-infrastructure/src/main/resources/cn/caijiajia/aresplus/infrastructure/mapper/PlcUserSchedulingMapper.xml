@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcUserSchedulingMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcUserScheduling">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="schedulingDate" column="scheduling_date" jdbcType="DATE"/>
+            <result property="partScheduling" column="part_scheduling" jdbcType="VARCHAR"/>
+            <result property="scheduling" column="scheduling" jdbcType="VARCHAR"/>
+            <result property="schedulingRest" column="scheduling_rest" jdbcType="VARCHAR"/>
+            <result property="annualLeave" column="annual_leave" jdbcType="VARCHAR"/>
+            <result property="compassionateLeave" column="compassionate_leave" jdbcType="VARCHAR"/>
+            <result property="sickLeave" column="sick_leave" jdbcType="VARCHAR"/>
+            <result property="schedulingOther" column="scheduling_other" jdbcType="VARCHAR"/>
+            <result property="remake" column="remake" jdbcType="VARCHAR"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <resultMap id="UserNameResultMap" type="cn.caijiajia.aresplus.domain.bo.personmgm.PlcUserSchedulingWithUserName">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+        <result property="userId" column="user_id" jdbcType="BIGINT"/>
+        <result property="schedulingDate" column="scheduling_date" jdbcType="DATE"/>
+        <result property="partScheduling" column="part_scheduling" jdbcType="VARCHAR"/>
+        <result property="scheduling" column="scheduling" jdbcType="VARCHAR"/>
+        <result property="schedulingRest" column="scheduling_rest" jdbcType="VARCHAR"/>
+        <result property="annualLeave" column="annual_leave" jdbcType="VARCHAR"/>
+        <result property="compassionateLeave" column="compassionate_leave" jdbcType="VARCHAR"/>
+        <result property="sickLeave" column="sick_leave" jdbcType="VARCHAR"/>
+        <result property="schedulingOther" column="scheduling_other" jdbcType="VARCHAR"/>
+        <result property="remake" column="remake" jdbcType="VARCHAR"/>
+        <result property="createdAt" column="created_at" jdbcType="DATE"/>
+        <result property="updatedAt" column="updated_at" jdbcType="DATE"/>
+    </resultMap>
+
+    <sql id="Schedule_Base_Column_List">
+        us.id,us.user_id,us.scheduling_date,
+        us.part_scheduling,us.scheduling,us.scheduling_rest,
+        us.annual_leave,us.compassionate_leave,us.sick_leave,
+        us.scheduling_other,us.remake,us.created_at,
+        us.updated_at, u.user_name
+    </sql>
+
+    <sql id="Base_Column_List">
+        `id`, `user_id`, `scheduling_date`, `part_scheduling`, `scheduling`,
+        `scheduling_rest`, `annual_leave`, `compassionate_leave`, `sick_leave`,
+        `scheduling_other`, `remake`, `created_at`, `updated_at`
+    </sql>
+
+    <select id="findSchedulingByUserNameList"
+            resultMap="UserNameResultMap">
+        select <include refid="Schedule_Base_Column_List"/>
+        from plc_user_scheduling us left join plc_user u on u.id = us.user_id
+        where 1 = 1
+        <if test="userNameList != null and userNameList.size > 0 ">
+            and (
+            u.user_name in
+            <foreach collection="userNameList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>)
+        </if>
+        and us.scheduling_date <![CDATA[ >= ]]> #{startDate}
+        and us.scheduling_date <![CDATA[ <= ]]> #{endDate}
+    </select>
+
+    <select id="findSchedulingByNameInRange"
+            resultMap="UserNameResultMap">
+        select <include refid="Schedule_Base_Column_List"/>
+        from plc_user_scheduling us left join plc_user u on u.id = us.user_id
+        where 1 = 1
+        and u.user_name = #{userName}
+        and us.scheduling_date <![CDATA[ >= ]]> #{startDate}
+        and us.scheduling_date <![CDATA[ <= ]]> #{endDate}
+    </select>
+    <select id="findSchedulingByNameAndDate"
+            resultType="cn.caijiajia.aresplus.domain.bo.personmgm.PlcUserSchedulingWithUserName">
+        select <include refid="Schedule_Base_Column_List"/>
+        from plc_user_scheduling us left join plc_user u on u.id = us.user_id
+        where 1 = 1
+        and u.user_name = #{userName}
+        and (us.scheduling_date = #{startDate} or us.scheduling_date = #{endDate})
+    </select>
+    <select id="findSchedulingByNameWithSingleDate"
+            resultType="cn.caijiajia.aresplus.domain.bo.personmgm.PlcUserSchedulingWithUserName">
+        select <include refid="Schedule_Base_Column_List"/>
+        from plc_user_scheduling us left join plc_user u on u.id = us.user_id
+        where 1 = 1
+        and u.user_name = #{userName}
+        and (us.scheduling_date = #{date})
+    </select>
+    <select id="findSchedulingByUserIdInRange"
+            resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from plc_user_scheduling
+        where user_id= #{userId}
+        and scheduling_date <![CDATA[ >= ]]> #{startDate}
+        and scheduling_date <![CDATA[ <= ]]> #{endDate}
+    </select>
+    <select id="findSchedulingByUserIdAndDate"
+            resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from plc_user_scheduling
+        where user_id= #{userId}
+        and scheduling_date = #{date}
+        limit 1
+    </select>
+
+
+    <select id="findOverDaysByUserIdInRange" resultType="java.lang.Long">
+        select count(1)
+        from plc_user_scheduling
+        where user_id= #{userId}
+        and scheduling_date <![CDATA[ >= ]]> #{startDate}
+        and scheduling_date <![CDATA[ <= ]]> #{endDate}
+        and scheduling_other ='Y'
+        and remake ='加班'
+    </select>
+
+    <select id="getScheduleCountWithExePre" resultType="java.lang.Long">
+        SELECT sum(schedule_count) as schedule_count
+        from
+        (
+        select sum(case when a.scheduling='Y' or (a.scheduling_other ='Y' and a.remake ='加班') then 1 else 0 end) as schedule_count
+        from plc_user_scheduling a
+        left join person_management_user_scheduling b
+        on a.user_id =b.user_id and a.scheduling_date =b.scheduling_date and b.execute_id in
+        <foreach collection="executeIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        where a.user_id in
+        <foreach collection="userIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        and a.scheduling_date = #{schedulingDate}
+        and b.id is null
+        union all
+        select sum(case when b.scheduling='Y' or (b.scheduling_other ='Y' and b.remake ='加班') then 1 else 0 end) as schedule_count
+        from person_management_user_scheduling b
+        where b.execute_id in
+        <foreach collection="executeIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        and b.user_id in
+        <foreach collection="userIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        and b.scheduling_date = #{schedulingDate}
+        )t
+    </select>
+
+
+    <select id="findOverDaysByUserIdInRangeWithExePre" resultType="java.lang.Long">
+        SELECT sum(over_count) as over_count
+        from
+        (
+        select sum(case when a.scheduling_other ='Y' and a.remake ='加班' then 1 else 0 end) as over_count
+        from plc_user_scheduling a
+        left join person_management_user_scheduling b
+        on a.user_id =b.user_id and a.scheduling_date =b.scheduling_date and b.execute_id = #{executeId}
+        where a.user_id = #{userId}
+        and a.scheduling_date <![CDATA[ >= ]]> #{startDate}
+        and a.scheduling_date <![CDATA[ <= ]]> #{endDate}
+        and b.id is null
+        union all
+        select sum(case when b.scheduling_other ='Y' and b.remake ='加班' then 1 else 0 end) as over_count
+        from person_management_user_scheduling b
+        where b.execute_id = #{executeId}
+        and b.user_id = #{userId}
+        and b.scheduling_date <![CDATA[ >= ]]> #{startDate}
+        and b.scheduling_date <![CDATA[ <= ]]> #{endDate}
+        )t
+    </select>
+
+    <select id="selectWorkUserIdByUserId" resultType="java.lang.Long">
+        select user_id
+        from plc_user_scheduling
+        where scheduling_date = #{schedulingDate}
+            and scheduling = 'Y'
+            and user_id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        union
+        select user_id
+        from plc_user_scheduling
+        where scheduling_date = #{schedulingDate}
+            and remake = '加班'
+            and user_id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+    </select>
+
+</mapper>

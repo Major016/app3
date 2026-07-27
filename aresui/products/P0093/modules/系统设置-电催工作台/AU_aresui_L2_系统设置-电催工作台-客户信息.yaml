@@ -1,0 +1,201 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-客户信息
+name: 客户信息
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue 2 + TypeScript + Element UI
+desc: 电催工作台客户信息Tab，展示客户基本信息（年龄/民族/婚姻/学历/城市/公司/邮箱/证件等），支持敏感信息脱敏+权限查看
+maturity: L2
+change_history:
+- '2026-06-21: initial L2 extraction'
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: AU_aresui_L1_电催工作台
+  name: 客户信息
+  component: UserInfoTab
+  route: /collection-workbench/case-info
+  type: tab
+  trigger: null
+  area_id: '237'
+props:
+- name: readInfo
+  type: Object
+  required: false
+  desc: 从父组件传入的只读信息对象，含caseNumber和uid
+- name: uid
+  type: String
+  required: false
+  desc: 用户UID，用于查询绑卡列表
+entry_apis:
+- service: CaseInfoSpaceService
+  method: queryPersonalInfo
+  url: /caseOperatorPageController/queryPersonalInfo
+  method_type: GET
+  desc: 查询客户个人信息（脱敏）
+- service: CaseInfoSpaceService
+  method: queryDesensitizationCardList
+  url: /caseOperatorPageController/queryDesensitizationCardList
+  method_type: GET
+  desc: 查询客户脱敏银行卡列表
+- service: CaseInfoSpaceService
+  method: queryPlainText
+  url: /workbench/{append}
+  method_type: POST
+  desc: 查看明文信息（公司名/邮箱/证件号/证件地址/银行卡号），append由页面进入路由决定
+layout_tree:
+- area: 客户基本信息
+  type: data_view
+  children:
+  - component: el-row
+    fields:
+    - label: 年龄
+      prop: userInfo.age
+    - label: 民族
+      prop: userInfo.customerNation
+    - label: 婚姻状况
+      prop: userInfo.marital
+    - label: 学历
+      prop: userInfo.educationDegree
+    - label: 所属城市
+      prop: userInfo.customerCity
+    - label: 公司名称
+      prop: userInfo.companyName
+      sensitive: true
+      auth_code: auth.companyName
+      actions:
+      - type: view_toggle
+        desc: 点击眼睛图标查看明文，需v-auth权限
+    - label: 邮箱
+      prop: userInfo.email
+      sensitive: true
+      auth_code: auth.email
+      actions:
+      - type: view_toggle
+        desc: 点击眼睛图标查看明文
+    - label: 审核通过时间
+      prop: userInfo.verifyTime
+    - label: 证件号码
+      prop: userInfo.idCard
+      sensitive: true
+      auth_code: auth.idCard
+      actions:
+      - type: view_toggle
+        desc: 点击眼睛图标查看明文证件号
+    - label: 证件地址
+      prop: userInfo.idCardAddress
+      sensitive: true
+      auth_code: auth.idCardAddress
+      span: 12
+      actions:
+      - type: view_toggle
+        desc: 点击眼睛图标查看明文证件地址
+- area: 客户绑卡信息
+  type: data_view
+  component: data-box/el-table
+  data_prop: userBank
+  columns:
+  - label: 银行卡号
+    prop: bankNum
+    sensitive: true
+    auth_code: auth.bankNo
+    actions:
+    - type: view_toggle
+      desc: 点击眼睛图标解密银行卡号，调用queryPlainText
+  - label: 当前状态
+    prop: bindStatusDesc
+  - label: 绑定渠道
+    prop: functionDesc
+  - label: 是否默认卡
+    prop: defaultDesc
+  - label: 更新时间
+    prop: updatedAt
+  pagination:
+    type: load_more
+    initial: 5
+    increment: 5
+auth_system:
+  description: 敏感信息（公司名/邮箱/证件号/证件地址/银行卡号）均需授权查看；权限码根据进入路由(from/permission)动态计算
+  permission_variable_descriptions:
+    auth.companyName: 查看公司名称权限
+    auth.email: 查看邮箱权限
+    auth.idCard: 查看证件号权限
+    auth.idCardAddress: 查看证件地址权限
+    auth.bankNo: 查看银行卡号权限
+  hardcoded_permissions:
+    TEL_PERSONAL:
+      companyName: 251560010330
+      email: 20200126
+      idCard: 25147001067
+      idCardAddress: 20200125
+      bankNo: 25156001010
+    TEL_TEAM:
+      companyName: 251560010331
+      email: 20300426
+      idCard: 25147001068
+      idCardAddress: 20300425
+      bankNo: 25156001011
+    TEL_ALL:
+      companyName: 251560010332
+      email: 20600206
+      idCard: 25147001069
+      idCardAddress: 20600205
+      bankNo: 25156001013
+    OUTER_PERSONAL:
+      companyName: 251560010334
+      email: 25156001006
+      idCard: 25147001071
+      idCardAddress: 25156001005
+      bankNo: 25156001015
+    OUTER_TEAM:
+      companyName: 251560010333
+      email: 25155001006
+      idCard: 25147001070
+      idCardAddress: 25155001005
+      bankNo: 25156001014
+    COMPREHENSIVE_QUERY:
+      companyName: 251560010335
+      email: 251560010337
+      idCard: 25147001072
+      idCardAddress: 251560010336
+      bankNo: 25156001017
+    INBOUND_LIST:
+      companyName: 1136
+      email: 1133
+      idCard: 1134
+      idCardAddress: 1135
+      bankNo: 1137
+    OUT_CASE:
+      bankNo: 25156001012
+    OUTER_CUSTOMER_LIST:
+      bankNo: 25156001020
+    OUTER_WAIT_ALLOCATION_POOL:
+      bankNo: 25156001019
+    INBOUND:
+      bankNo: 25156001018
+    OUTER_ALL:
+      bankNo: 25156001016
+  dynamic_auth_mapping:
+    source: getAuthBtn($route.query.from, $route.query.permission)
+    desc: 根据页面来源(from)和权限类型(permission)动态返回对应的auth权限码集合
+  tab_auth: null
+special_logic:
+  description: 明文查看需要拼接append路由前缀（tel/personal/、tel/team/等），若权限不足提示"您暂无权限！"
+store_interactions:
+  state:
+  - collection-workbench/caseEventType
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- name: created加载客户信息和绑卡列表
+  desc: 组件创建时自动调用getUserInfo和getUserBank，分别请求queryPersonalInfo和queryDesensitizationCardList，正确渲染脱敏后的个人信息和银行卡列表（前5条）
+- name: 敏感信息明文查看
+  desc: 点击眼睛图标调用queryPlainText(attribute)，根据当前route的from/permission拼接append路径，返回明文后更新userInfo对应字段并关闭脱敏标记
+- name: 权限不足拦截
+  desc: getQueryPlainTextUrl返回空字符串时，提示"您暂无权限！"并阻止请求
+- name: 银行卡号解密
+  desc: 点击银行卡眼睛图标调用queryPlainText(cardId, attribute:"cardNo")，成功后将cardNo明文拼入bankNum，并记录到viewBankList
+- name: 绑卡列表加载更多
+  desc: 当绑卡列表超过5条时显示"更多"按钮，每次加载5条；显示"返回"按钮可收缩回前5条

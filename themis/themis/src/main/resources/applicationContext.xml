@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.caijiajia.cn/schema/cjjrabbit
+        http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+        http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+    <cjjrabbit:queue name="themis.queue.bpm.batch.sold"/>
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="themis.queue.bpm.batch.sold" pattern="themis_batch_sold.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <cjjrabbit:queue name="themis.queue.approval.law"/>
+    <rabbit:topic-exchange name="aresplus.exchange.approvalResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="LAW_ENTRUST.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="LAW_CONSULT_REPAYMENT_SINGLE.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="LAW_CONSULT_REPAYMENT_TWO.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="LAW_LEAVE_CASE.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="LAW_SUPPLEMENT_EVIDENCE_UPLOAD.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="MEDIATION_CLOSE.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="ASSET_PACKET.#"/>
+            <rabbit:binding queue="themis.queue.approval.law" pattern="MEDIATION_LEAVE.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <cjjrabbit:queue name="themis.queue.repay.result"/>
+    <rabbit:fanout-exchange name="repayengine.exchange.repayResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="themis.queue.repay.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <cjjrabbit:queue name="themis.queue.tag.result"/>
+    <rabbit:fanout-exchange name="accountingoperation.exchange.tagResultDeliver">
+        <rabbit:bindings>
+            <rabbit:binding queue="themis.queue.tag.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <!--协商还款协议签署结果消息-->
+    <cjjrabbit:queue name="themis.queue.contract.sign.result"/>
+    <rabbit:topic-exchange name="contract.exchange.signResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="themis.queue.contract.sign.result" pattern="collect_sign_result.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+  <!-- 调解留案消息 -->
+  <cjjrabbit:queue name="themis.queue.medCaseLeave"/>
+  <rabbit:fanout-exchange name="aresplus.exchange.medCaseLeave">
+    <rabbit:bindings>
+      <rabbit:binding queue="themis.queue.medCaseLeave"/>
+    </rabbit:bindings>
+  </rabbit:fanout-exchange>
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="5"
+                                  prefetch="10" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="assetBatchSoldBpmConsumer" queues="themis.queue.bpm.batch.sold" method="onMessage"/>
+        <cjjrabbit:listener ref="approvalResultLawConsumer" queues="themis.queue.approval.law" method="onMessage"/>
+        <cjjrabbit:listener ref="repayResultConsumer" queues="themis.queue.repay.result" method="onMessage"/>
+        <cjjrabbit:listener ref="tagResultConsumer" queues="themis.queue.tag.result" method="onMessage"/>
+        <cjjrabbit:listener ref="contractResultConsumer" queues="themis.queue.contract.sign.result" method="onMessage"/>
+      <cjjrabbit:listener ref="medCaseLeaveConsumer" queues="themis.queue.medCaseLeave" method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+</beans>

@@ -1,0 +1,121 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-蚂蚁贷超人工扣款
+name: 蚂蚁贷超人工扣款
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 蚂蚁贷超客户人工扣款确认弹窗，提交扣款指令并轮询等待扣款结果
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 蚂蚁贷超人工扣款
+  component: src/pages/collection-workbench/dialog/mydc-overdue-money-modal.vue
+  route: ''
+  type: dialog
+  trigger: null
+  area_id: '202'
+props:
+- name: mydcOverdueMoneData
+  type: Object
+  description: 扣款客户数据，包含 caseNumber/uid/customerName/externalCaseNumber
+  required: false
+  source: L1 催收工作台
+entry_apis: []
+layout_tree:
+- type: form
+  fields:
+  - label: 客户号
+    name: caseNumber
+    type: display
+    component: el-form-item
+  - label: 客户姓名
+    name: customerName
+    type: display
+    component: el-form-item
+  - label: 外部客户号
+    name: externalCaseNumber
+    type: display
+    component: el-form-item
+- type: button
+  name: 确定
+  trigger: click → handleSubmitForm()
+  apis:
+  - name: 提交蚂蚁贷超扣款
+    method: POST
+    url: /api/deduct/manual/single/v2
+    service: DeductMoneyInquireService.manualSingleFront
+    request_params:
+      uid: mydcOverdueMoneData.uid
+      caseNumber: mydcOverdueMoneData.caseNumber
+      customerRequirement: 'NO'
+    response_use: 返回200后启动轮询查询扣款结果
+  - name: 轮询扣款结果
+    method: POST
+    url: /api/deduct/manual/single/v2/result
+    service: DeductMoneyInquireService.manualSingleFrontResult
+    request_params:
+      requestSerial: res.data.requestSerial
+    response_use: 轮询至返回非10000015状态码或达到120次上限
+    polling:
+      method: POST
+      url: /api/deduct/manual/single/v2/result
+      interval: 1000ms
+      max_attempts: 120
+- type: button
+  name: 取消
+  trigger: click → deductMoneyVisible = false
+  apis: []
+auth_system:
+  description: 无独立权限控制
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  polling:
+    description: 提交扣款成功后启动 setInterval 轮询，每1秒查询扣款结果，最多120次，超时提示"系统请求超时"
+  loading:
+    description: 提交时显示全局 Loading，轮询结束时关闭
+store_interactions:
+  state: []
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- point: 弹窗展示-客户信息回显
+  description: 弹窗打开时展示客户号、客户姓名、外部客户号
+  preconditions:
+  - prop: mydcOverdueMoneData
+    description: 包含 caseNumber/customerName/externalCaseNumber
+  input: 弹窗打开
+  expected: 表单显示客户号、客户姓名、外部客户号
+- point: 正常提交-扣款成功
+  description: 点击确定后提交扣款，轮询成功
+  preconditions:
+  - prop: mydcOverdueMoneData
+    description: 包含有效 uid 和 caseNumber
+  input: 点击确定按钮
+  expected: 接口返回200，启动轮询；轮询返回非10000015后提示"扣款提交成功"，弹窗关闭
+- point: 轮询超时-提示错误
+  description: 轮询超过120次仍未获取结果时提示超时
+  preconditions:
+  - prop: mydcOverdueMoneData
+    description: 包含有效 uid 和 caseNumber
+  input: 点击确定按钮，模拟轮询一直返回 code=10000015
+  expected: 120次轮询后提示"系统请求超时，请稍后再试"，清除定时器和 Loading
+- point: 取消关闭
+  description: 点击取消按钮关闭弹窗
+  preconditions: {}
+  input: 点击取消按钮
+  expected: deductMoneyVisible 设为 false，弹窗关闭
+- point: 关闭icon追踪
+  description: 点击弹窗关闭icon时触发埋点追踪
+  preconditions:
+  - prop: mydcOverdueMoneData
+    description: 包含 caseNumber
+  input: 点击弹窗右上角关闭icon
+  expected: 触发 TraceSdk.trace 埋点，xAreaId=202，xBtnId=205

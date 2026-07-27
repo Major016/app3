@@ -1,0 +1,198 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-协商还款申请
+name: 协商还款申请
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue2+ElementUI+TypeScript
+desc: 电催工作台 — 协商还款申请弹窗，支持选择订单、试算分期计划、提交协商还款
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: ''
+  name: 协商还款申请
+  component: ExhibitionPeriodModal
+  route: collection-workbench
+  type: dialog
+  trigger: null
+  area_id: null
+props: []
+entry_apis:
+- url: api/negotiate/repayment/trial/order
+  method: POST
+  name: ''
+  description: 协商还款试算订单 — 选择订单后查剩余未还总额及还款计划
+- url: api/negotiate/repayment/trial/plan
+  method: POST
+  name: ''
+  description: 协商还款试算分期 — 根据金额/期数/首期还款日试算还款计划
+- url: api/negotiate/repayment/submit
+  method: POST
+  name: ''
+  description: 协商还款提交 — 提交协商还款申请
+- url: api/negotiate/repayment/upload
+  method: POST
+  name: ''
+  description: 协商还款附件上传
+layout_tree:
+- type: el-dialog
+  label: 协商还款申请
+  children:
+  - type: el-form
+    ref: modalForm
+    children:
+    - type: el-row
+      children:
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 客户号
+          children:
+          - type: text
+            bind: infoModal.caseNumber
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 客户姓名
+          children:
+          - type: text
+            bind: infoModal.name
+    - type: el-row
+      children:
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 赋强公证
+          children:
+          - type: el-checkbox
+            bind: checked
+            condition: authControlMethod
+    - type: el-row
+      children:
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 协商还款订单
+          children:
+          - type: el-select
+            bind: form.orderNo
+            event: handleChangeOrder
+            options: orderOptions
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 剩余未还总额
+          children:
+          - type: text
+            bind: changeOrderInfo.leftAmount
+    - type: el-row
+      children:
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 协商还款金额
+          children:
+          - type: el-input
+            bind: form.negotiateAmount
+      - type: el-col
+        children:
+        - type: text
+          format: 可协商还款金额范围 minNegotiateAmount ~ maxNegotiateAmount
+    - type: el-row
+      children:
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 减免金额
+          children:
+          - type: el-input
+            bind: form.damount
+            disabled: true
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 协商还款期数
+          children:
+          - type: el-select
+            bind: form.negotiateStage
+            options: changeOrderInfo.orderPlans
+    - type: el-row
+      children:
+      - type: el-col
+        children:
+        - type: el-form-item
+          label: 首期还款日
+          children:
+          - type: el-date-picker
+            bind: form.firstRepaymentDate
+      - type: el-col
+        children:
+        - type: el-button
+          label: 试算
+          event: handleClickTrial
+        - type: span
+          condition: isRedraw
+          text: 请重新试算
+  - type: el-form
+    ref: form1
+    children:
+    - type: el-form-item
+      label: 协商还款还款计划
+      children:
+      - type: el-table
+        bind: form.trialArr
+        columns:
+        - prop: stageNo
+          label: 期数
+        - prop: totalAmount
+          label: 还款金额
+        - prop: repaymentDate
+          label: 还款日期
+    - type: el-form-item
+      label: 备注
+      children:
+      - type: el-input
+        bind: form.remark
+        inputType: textarea
+    - type: el-form-item
+      label: 上传附件
+      children:
+      - type: el-upload
+        action: api/negotiate/repayment/upload
+        bind: fileIds
+  - type: confirm-buttons
+    children:
+    - type: el-button
+      label: 取消
+      event: close
+    - type: el-button
+      label: 确定
+      event: handleSubmitForm
+auth_system:
+  description: 通过 controlResource Vuex state + authControl(route.query.from).checkBox
+    控制赋强公证勾选框显隐；上传附件使用 X-UserToken
+  permission_variable_descriptions:
+    controlResource: Vuex state，控制资源权限列表
+  hardcoded_permissions: {}
+  dynamic_auth_mapping:
+    authControlMethod: authControl(this.$route.query.from).checkBox 匹配 controlResource
+  tab_auth: null
+special_logic:
+- 减免金额 = 剩余未还总额 - 协商还款金额，使用 BigNumber 计算
+- 试算后参数变更需重新试算（isRedraw 标记）
+- 文件上传支持 .pdf/.zip/.png/.jpg/.jpeg，大小限制 10MB
+store_interactions:
+  state:
+  - controlResource
+  mutations: []
+  actions: []
+watchers:
+- name: modalVisible
+  description: 弹窗关闭时重置全部表单、文件列表、订单信息、试算标记等状态
+emit_events: []
+test_points:
+- 选择订单后调用试算订单接口，changeOrderInfo 是否正确更新（剩余未还总额、可协商金额范围、还款计划选项）
+- 输入超出可协商范围的金额点击试算，表单验证是否报错
+- 修改试算参数后未重新试算直接提交，是否提示"请重新试算"
+- 上传非支持格式文件时是否正确拦截并提示错误

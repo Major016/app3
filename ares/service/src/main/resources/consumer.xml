@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+">
+
+<!--    <fmq:transport id="fmq.transport" address="${fmq.address}" user="${fmq.user}" password="${fmq.password}"-->
+<!--                   app="${fmq.app}" epoll="false" channelMaxIdleTime="10000" sendTimeout="20000" connectionTimeout="20000" soTimeout="20000" />-->
+
+<!--    <fmq:consumer id="consumer" transport="fmq.transport" longPull="5000" pullTimeout="10000">-->
+<!--        <fmq:listener topic="record_to_plc" listener="caseFollowupRecordListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        <fmq:listener topic="contact_to_plc" listener="personalContactListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        <fmq:listener topic="address_to_plc" listener="personalAddressListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        <fmq:listener topic="remark_to_plc" listener="caseInfoRemarkListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        <fmq:listener topic="notice_history_case_update_to_tel" listener="historyCaseUpdateListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        <fmq:listener topic="sms_record_to_plc" listener="smsRecordSyncListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        &lt;!&ndash;<fmq:listener topic="notice_case_update_to_tel" listener="noticeCaseUpdateListener" maxConcurrent="5" minConcurrent="1"/>&ndash;&gt;-->
+<!--        &lt;!&ndash; <fmq:listener topic="自己的定义的topic" listener="自己定义的监听类,参考TestFMQService文件" maxConcurrent="5" minConcurrent="1"/> &ndash;&gt;-->
+<!--        <fmq:listener topic="case_tag_type_to_collection" listener="caseTagTypeToCollectionListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--        <fmq:listener topic="outsource_self_sync_casecancel_message" listener="caseCancelMessageSyncListener" maxConcurrent="5" minConcurrent="1"/>-->
+<!--    </fmq:consumer>-->
+</beans>

@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.caijiajia.cn/schema/cjjrabbit
+        http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+        http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+    <!--电催案件查询专用线程池-->
+    <bean id="queryCaseTaskExecutor" class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor">
+        <property name="corePoolSize" value="20"/>
+        <property name="maxPoolSize" value="200"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="rejectedExecutionHandler">
+            <bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
+        </property>
+    </bean>
+
+    <!--人员管理自动化回调消息处理-->
+    <cjjrabbit:queue name="aresplus.queue.personmgm.bpm.personinfo"/>
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.personmgm.bpm.personinfo" pattern="collection_personinfo_adj.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="3"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="personMgmBpmConsumer" queues="aresplus.queue.personmgm.bpm.personinfo"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <cjjrabbit:queue name="aresplus.queue.personmgm.bpm.schedule"/>
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.personmgm.bpm.schedule" pattern="collection_schedule_adj.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="3"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="personMgmBpmConsumer" queues="aresplus.queue.personmgm.bpm.schedule"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+
+    <!--AO减免bpm审批结果-->
+    <cjjrabbit:queue name="ares.reduction.bpmApprove"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="accountingoperation.exchange.bpmApprove">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.reduction.bpmApprove"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="reductionBpmResultListener" queues="ares.reduction.bpmApprove"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--AO减免结果-->
+    <cjjrabbit:queue name="ares.reduction.workAdjust"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="accountingoperation.exchange.workAdjust">
+        <rabbit:bindings>
+            <rabbit:binding queue="ares.reduction.workAdjust"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="reductionResultListener" queues="ares.reduction.workAdjust"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!-- 减免赋强公证协议签署结果 -->
+    <rabbit:fanout-exchange name="aresplus.exchange.reductionSignResult"/>
+
+    <rabbit:topic-exchange name="aresplus.exchange.approvalResult"/>
+
+    <!--审批结果消息-->
+    <cjjrabbit:queue name="aresplus.queue.negotiate.approval.result"/>
+    <cjjrabbit:queue name="aresplus.queue.contactadd.approval.result"/>
+    <cjjrabbit:queue name="aresplus.queue.consult.repayment.approval.result"/>
+    <rabbit:topic-exchange name="aresplus.exchange.approvalResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.negotiate.approval.result" pattern="NEGOTIATE_REPAYMENT.#"/>
+            <rabbit:binding queue="aresplus.queue.contactadd.approval.result" pattern="CONTACT_ADD.#"/>
+            <rabbit:binding queue="aresplus.queue.consult.repayment.approval.result"
+                            pattern="MEDIATION_CONSULT_REPAYMENT.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <!--协商还款Bpm结果消息-->
+    <cjjrabbit:queue name="aresplus.queue.negotiate.bpm.result"/>
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.negotiate.bpm.result" pattern="aresplus_negotiate_repayment_apply.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <!--协商还款协议签署结果消息-->
+    <cjjrabbit:queue name="aresplus.queue.negotiate.contract.sign.result"/>
+    <cjjrabbit:queue name="aresplus.queue.contract.sign.result"/>
+    <rabbit:topic-exchange name="contract.exchange.signResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.negotiate.contract.sign.result" pattern="collect_sign_result.#"/>
+            <rabbit:binding queue="aresplus.queue.contract.sign.result" pattern="collect_sign_result.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+    <!--协商还款Ao确认结果消息-->
+    <cjjrabbit:queue name="aresplus.queue.negotiate.confirm.result"/>
+    <rabbit:fanout-exchange name="loan.exchange.negotiate">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.negotiate.confirm.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!--意愿结果消息-->
+    <cjjrabbit:queue name="aresplus.queue.intention.result"/>
+    <rabbit:fanout-exchange name="userauth.exchange.intention.success">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.intention.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- 触达平台消息发送回执 -->
+    <cjjrabbit:queue name="aresplus.queue.flash.letter.send.result"/>
+    <rabbit:topic-exchange name="messageengine.exchange.topic.messageResult">
+        <rabbit:bindings>
+            <!-- routingKey格式 : messageChannel.status.templateCode -->
+            <!-- messageChannel： SMS 短信 , PUSH 推送， AICALL 外呼， EMAIL 邮件， DINGTALK 钉钉 WEAPP 微信订阅消息 WECHAT 微信公众号消息 -->
+            <!-- status： SUCCESS 触达成功，FAILED 触达失败 （备注：未到终态无此消息）-->
+            <!-- templateCode：模板代码 -->
+            <rabbit:binding queue="aresplus.queue.flash.letter.send.result" pattern="SMS.#.${flashLetterTemplateCode}"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- 同屏辅助消息 -->
+    <cjjrabbit:queue name="aresplus.case.screen.assist.queue"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:topic-exchange name="copilot.exchange.coordination.initiation">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.case.screen.assist.queue" pattern="COLLECTION"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- 质检BPM完成消息 -->
+    <cjjrabbit:queue name="aresplus.quality.bpm.violation.queue"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:topic-exchange name="collectioncore.quality_bpm_violation_result">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.quality.bpm.violation.queue" pattern="postLoan"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- 事件中心 -->
+    <cjjrabbit:queue name="aresplus.bizEventNewMqGeneralMsg.queue"/>
+    <rabbit:topic-exchange name="eventcenter.exchange.output">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.bizEventNewMqGeneralMsg.queue" pattern="${spring.application.name}.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- common -->
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="5"
+                                  prefetch="10" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="negotiateRepaymentApprovalResultConsumer" queues="aresplus.queue.negotiate.approval.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="consultRepaymentApprovalResultConsumer"
+                            queues="aresplus.queue.consult.repayment.approval.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="negotiateRepaymentBpmResultConsumer" queues="aresplus.queue.negotiate.bpm.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="negotiateRepaymentContractSignResultConsumer" queues="aresplus.queue.negotiate.contract.sign.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="contractSignResultConsumer" queues="aresplus.queue.contract.sign.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="negotiateRepaymentConfirmResultConsumer" queues="aresplus.queue.negotiate.confirm.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="intentionResultConsumer" queues="aresplus.queue.intention.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="contactAddApprovalResultConsumer" queues="aresplus.queue.contactadd.approval.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="flashLetterSendResultConsumer" queues="aresplus.queue.flash.letter.send.result"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="caseScreenAssistInitConsumer" queues="aresplus.case.screen.assist.queue"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="qualityBpmViolationConsumer" queues="aresplus.quality.bpm.violation.queue"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="newEventConsumer" queues="aresplus.bizEventNewMqGeneralMsg.queue"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--生成uid-->
+    <cjjrabbit:queue name="aresplus.generate.uid.queue"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="themis.generate.uid.exchange">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.generate.uid.queue"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!--ai辅助跑job-->
+    <cjjrabbit:queue name="aresplus.aiAssist.executeTask"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="aresplus.exchange.aiAssist.executeTask">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.aiAssist.executeTask"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+
+
+
+    <cjjrabbit:queue name="aresplus.generate.oss.queue"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="themis.generate.oss.exchange">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.generate.oss.queue"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="aiAssistExecuteTaskListener" queues="aresplus.aiAssist.executeTask"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="tenantGenerateUidConsumer" queues="aresplus.generate.uid.queue"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="tenantGenerateOssConsumer" queues="aresplus.generate.oss.queue"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="aresplus.work.order.quality"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.quality.work.order">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.work.order.quality"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="workOrderConsumer" queues="aresplus.work.order.quality"
+                            method="onMessage"/>
+    </cjjrabbit:listener-container>
+
+    <!-- 工单处理结果 -->
+    <rabbit:topic-exchange name="ares.workOrder.handleResult"/>
+
+    <!-- 调解留案消息 -->
+    <rabbit:fanout-exchange name="aresplus.exchange.medCaseLeave"/>
+
+    <cjjrabbit:queue name="aresplus.queue.workPhone.callRecord.result"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.callRecord.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.workPhone.callRecord.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <cjjrabbit:queue name="aresplus.queue.workPhone.callRecord.change.result"/>
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.callRecord.change.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="aresplus.queue.workPhone.callRecord.change.result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="changeCallRecordResultMsgConsumer" queues="aresplus.queue.workPhone.callRecord.change.result"
+                            method="changeCallRecordResultMsg"/>
+        <cjjrabbit:listener ref="receiveCallRecordResultMsgConsumer" queues="aresplus.queue.workPhone.callRecord.result"
+                            method="receiveCallRecordResultMsg"/>
+    </cjjrabbit:listener-container>
+</beans>

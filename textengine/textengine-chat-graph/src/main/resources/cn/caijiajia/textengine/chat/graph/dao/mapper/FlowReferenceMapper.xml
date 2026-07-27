@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.textengine.chat.graph.dao.mapper.FlowReferenceMapper">
+
+    <resultMap id="BaseResultMap" type="cn.caijiajia.textengine.chat.graph.dao.pojo.FlowReference">
+        <id column="id" property="id" />
+        <result column="tenant_code" property="tenantCode" />
+        <result column="ref_type" property="refType" />
+        <result column="target_code" property="targetCode" />
+        <result column="source_code" property="sourceCode" />
+        <result column="source_version" property="sourceVersion" />
+        <result column="node_code" property="nodeCode" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, ref_type, target_code, source_code, source_version, node_code,
+        created_by, updated_by, created_at, updated_at
+    </sql>
+
+    <!-- 根据被引用对象编码查询引用关系列表 -->
+    <select id="selectByTargetCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM flow_reference
+        WHERE tenant_code = #{tenantCode}
+          AND ref_type = #{refType}
+          AND target_code = #{targetCode}
+    </select>
+
+    <!-- 根据引用方流程编码和版本查询引用关系列表 -->
+    <select id="selectBySourceCodeAndVersion" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM flow_reference
+        WHERE tenant_code = #{tenantCode}
+          AND source_code = #{sourceCode}
+          AND source_version = #{sourceVersion}
+    </select>
+
+    <!-- 统计被引用对象被引用的次数 -->
+    <select id="countByTargetCode" resultType="int">
+        SELECT COUNT(*)
+        FROM flow_reference
+        WHERE ref_type = #{refType}
+          AND target_code = #{targetCode}
+          <if test="tenantCode != null and tenantCode != ''">
+          AND tenant_code = #{tenantCode}
+          </if>
+    </select>
+
+    <!-- 根据引用方流程编码和版本删除引用关系 -->
+    <delete id="deleteBySourceCodeAndVersion">
+        DELETE FROM flow_reference
+        WHERE tenant_code = #{tenantCode}
+          AND source_code = #{sourceCode}
+          AND source_version = #{sourceVersion}
+    </delete>
+
+    <!-- 查询引用了指定子流程的主流程列表 -->
+    <select id="selectRelatedFlowsBySubFlowCode" resultType="cn.caijiajia.textengine.common.resp.api.csflow.RelatedFlowResp">
+        SELECT DISTINCT
+            f.flow_code AS flowCode,
+            f.flow_name AS flowName,
+            f.enable_status AS enableStatus
+        FROM flow_reference fr
+        INNER JOIN flow f ON fr.source_code = f.flow_code
+        WHERE fr.tenant_code = #{tenantCode}
+          AND fr.ref_type = 'SUB_FLOW'
+          AND fr.target_code = #{subFlowCode}
+    </select>
+
+</mapper>

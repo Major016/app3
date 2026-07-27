@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PersonalContactMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PersonalContact" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="sync_flag" property="syncFlag" jdbcType="VARCHAR" />
+    <result column="cont_name" property="contName" jdbcType="VARCHAR" />
+    <result column="pause_phone" property="pausePhone" jdbcType="VARCHAR" />
+    <result column="pause_phone_date" property="pausePhoneDate" jdbcType="TIMESTAMP" />
+    <result column="pause_phone_due_date" property="pausePhoneDueDate" jdbcType="TIMESTAMP" />
+    <result column="pause_sms" property="pauseSms" jdbcType="VARCHAR" />
+    <result column="pause_sms_date" property="pauseSmsDate" jdbcType="TIMESTAMP" />
+    <result column="pause_sms_due_date" property="pauseSmsDueDate" jdbcType="TIMESTAMP" />
+    <result column="case_number" property="caseNumber" jdbcType="VARCHAR" />
+    <result column="phone_type" property="phoneType" jdbcType="VARCHAR" />
+    <result column="customer_name" property="customerName" jdbcType="VARCHAR" />
+    <result column="cont_value" property="contValue" jdbcType="VARCHAR" />
+    <result column="social_relation" property="socialRelation" jdbcType="VARCHAR" />
+    <result column="contact_relation" property="contactRelation" jdbcType="VARCHAR" />
+    <result column="batch_no" property="batchNo" jdbcType="VARCHAR" />
+    <result column="type" property="type" jdbcType="VARCHAR" />
+    <result column="lately_contact_time" property="latelyContactTime" jdbcType="TIMESTAMP" />
+    <result column="lately_answer_time" property="latelyAnswerTime" jdbcType="TIMESTAMP" />
+    <result column="phone_code" property="phoneCode" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="operator_id" property="operatorId" jdbcType="BIGINT" />
+    <result column="operator_real_name" property="operatorRealName" jdbcType="VARCHAR" />
+    <result column="relation_score" property="relationScore" jdbcType="DECIMAL" />
+    <result column="relation_loan_stt" property="relationLoanStt" jdbcType="VARCHAR" />
+    <result column="relation_type" property="relationType" jdbcType="VARCHAR" />
+    <result column="source" property="source" jdbcType="VARCHAR" />
+    <result column="source_scene" property="sourceScene" jdbcType="VARCHAR" />
+    <result column="contact_service_id" property="contactServiceId" jdbcType="VARCHAR" />
+    <result column="phn_system_phone_type" property="phnSystemPhoneType" jdbcType="VARCHAR" />
+    <result column="show_strategy_flag" property="showStrategyFlag" jdbcType="TINYINT" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `sync_flag`, `cont_name`, `pause_phone`, `pause_phone_date`, `pause_phone_due_date`,
+    `pause_sms`, `pause_sms_date`, `pause_sms_due_date`, `case_number`, `phone_type`,
+    `customer_name`, `cont_value`, `social_relation`, `contact_relation`, `batch_no`,
+    `type`, `lately_contact_time`, `lately_answer_time`, `phone_code`,
+    `operator_id`, `operator_real_name`, `relation_score`, `relation_loan_stt`,
+    `relation_type`, `source`, `source_scene`, `contact_service_id`,
+    `phn_system_phone_type`, `updated_at`, `created_at`,`show_strategy_flag`
+  </sql>
+
+  <select id="findByContValue" parameterType="string" resultMap="BaseResultMap">
+    select
+        <include refid="Base_Column_List"></include>
+    from plc_personal_contact
+    where cont_value = #{mobileNo}
+  </select>
+
+  <select id="selectCaseNumberByContValue" parameterType="java.lang.String" resultType="java.lang.String">
+    select case_number
+    from plc_personal_contact
+    where cont_value = #{contValue,jdbcType=VARCHAR}
+  </select>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"></include>
+    from plc_personal_contact
+    where id = #{id}
+  </select>
+
+  <select id="findByCaseNumber" resultMap="BaseResultMap">
+    SELECT
+      <include refid="Base_Column_List"></include>
+    FROM plc_personal_contact
+    WHERE case_number = #{caseNumber}
+      AND source = 'ori_sys'
+    ORDER BY
+      CASE WHEN contact_relation LIKE '本人%' THEN 1
+           WHEN contact_relation = '紧急联系人' THEN 2
+           WHEN contact_relation = '一般联系人' THEN 3
+           ELSE 4
+        END
+            ASC, lately_answer_time DESC, created_at DESC
+  </select>
+  <select id="findByCaseNumberAndContValueAndContactRelation" resultMap="BaseResultMap">
+    select
+        <include refid="Base_Column_List"></include>
+    from plc_personal_contact
+    where case_number = #{caseNumber}
+      and cont_value = #{contValue}
+      and contact_relation = #{contactRelation}
+  </select>
+  <select id="findByContactServiceId" resultType="cn.caijiajia.aresplus.infrastructure.pojo.PersonalContact">
+    select
+      <include refid="Base_Column_List"></include>
+    from plc_personal_contact
+    where contact_service_id = #{contactServiceId}
+  </select>
+  <select id="findByCaseNumberAndContValue" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"></include>
+    from plc_personal_contact
+    where case_number = #{caseNumber}
+    and cont_value = #{contValue}
+  </select>
+
+  <select id="findByCaseNumberAndContValues" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"></include>
+    from plc_personal_contact
+    where case_number = #{caseNumber}
+    and cont_value in
+    <foreach collection="contValues" item="contValue" open="(" close=")" separator=",">
+      #{contValue}
+    </foreach>
+  </select>
+
+  <insert id="insertSelective" parameterType="cn.caijiajia.aresplus.infrastructure.pojo.PersonalContact"
+          keyColumn="id" keyProperty="id"  useGeneratedKeys="true">
+    insert into `plc_personal_contact`
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        `id`,
+      </if>
+      <if test="syncFlag != null">
+        `sync_flag`,
+      </if>
+      <if test="contName != null">
+        `cont_name`,
+      </if>
+      <if test="pausePhone != null">
+        `pause_phone`,
+      </if>
+      <if test="pausePhoneDate != null">
+        `pause_phone_date`,
+      </if>
+      <if test="pausePhoneDueDate != null">
+        `pause_phone_due_date`,
+      </if>
+      <if test="pauseSms != null">
+        `pause_sms`,
+      </if>
+      <if test="pauseSmsDate != null">
+        `pause_sms_date`,
+      </if>
+      <if test="pauseSmsDueDate != null">
+        `pause_sms_due_date`,
+      </if>
+      <if test="caseNumber != null">
+        `case_number`,
+      </if>
+      <if test="phoneType != null">
+        `phone_type`,
+      </if>
+      <if test="customerName != null">
+        `customer_name`,
+      </if>
+      <if test="contValue != null">
+        `cont_value`,
+      </if>
+      <if test="socialRelation != null">
+        `social_relation`,
+      </if>
+      <if test="contactRelation != null">
+        `contact_relation`,
+      </if>
+      <if test="batchNo != null">
+        `batch_no`,
+      </if>
+      <if test="type != null">
+        `type`,
+      </if>
+      <if test="latelyContactTime != null">
+        `lately_contact_time`,
+      </if>
+      <if test="latelyAnswerTime != null">
+        `lately_answer_time`,
+      </if>
+      <if test="phoneCode != null">
+        `phone_code`,
+      </if>
+      <if test="createdAt != null">
+        `created_at`,
+      </if>
+      <if test="updatedAt != null">
+        `updated_at`,
+      </if>
+      <if test="operatorId != null">
+        `operator_id`,
+      </if>
+      <if test="operatorRealName != null">
+        `operator_real_name`,
+      </if>
+      <if test="relationScore != null">
+        `relation_score`,
+      </if>
+      <if test="relationLoanStt != null">
+        `relation_loan_stt`,
+      </if>
+      <if test="relationType != null">
+        `relation_type`,
+      </if>
+      <if test="source != null">
+        `source`,
+      </if>
+      <if test="sourceScene != null">
+        `source_scene`,
+      </if>
+      <if test="contactServiceId != null">
+        `contact_service_id`,
+      </if>
+      <if test="phnSystemPhoneType != null">
+        `phn_system_phone_type`,
+      </if>
+      <if test="showStrategyFlag != null">
+        `show_strategy_flag`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        #{id,jdbcType=BIGINT},
+      </if>
+      <if test="syncFlag != null">
+        #{syncFlag,jdbcType=VARCHAR},
+      </if>
+      <if test="contName != null">
+        #{contName,jdbcType=VARCHAR},
+      </if>
+      <if test="pausePhone != null">
+        #{pausePhone,jdbcType=VARCHAR},
+      </if>
+      <if test="pausePhoneDate != null">
+        #{pausePhoneDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="pausePhoneDueDate != null">
+        #{pausePhoneDueDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="pauseSms != null">
+        #{pauseSms,jdbcType=VARCHAR},
+      </if>
+      <if test="pauseSmsDate != null">
+        #{pauseSmsDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="pauseSmsDueDate != null">
+        #{pauseSmsDueDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="caseNumber != null">
+        #{caseNumber,jdbcType=VARCHAR},
+      </if>
+      <if test="phoneType != null">
+        #{phoneType,jdbcType=VARCHAR},
+      </if>
+      <if test="customerName != null">
+        #{customerName,jdbcType=VARCHAR},
+      </if>
+      <if test="contValue != null">
+        #{contValue,jdbcType=VARCHAR},
+      </if>
+      <if test="socialRelation != null">
+        #{socialRelation,jdbcType=VARCHAR},
+      </if>
+      <if test="contactRelation != null">
+        #{contactRelation,jdbcType=VARCHAR},
+      </if>
+      <if test="batchNo != null">
+        #{batchNo,jdbcType=VARCHAR},
+      </if>
+      <if test="type != null">
+        #{type,jdbcType=VARCHAR},
+      </if>
+      <if test="latelyContactTime != null">
+        #{latelyContactTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="latelyAnswerTime != null">
+        #{latelyAnswerTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="phoneCode != null">
+        #{phoneCode,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null">
+        #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedAt != null">
+        #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="operatorId != null">
+        #{operatorId,jdbcType=BIGINT},
+      </if>
+      <if test="operatorRealName != null">
+        #{operatorRealName,jdbcType=VARCHAR},
+      </if>
+      <if test="relationScore != null">
+        #{relationScore,jdbcType=DECIMAL},
+      </if>
+      <if test="relationLoanStt != null">
+        #{relationLoanStt,jdbcType=VARCHAR},
+      </if>
+      <if test="relationType != null">
+        #{relationType,jdbcType=VARCHAR},
+      </if>
+      <if test="source != null">
+        #{source,jdbcType=VARCHAR},
+      </if>
+      <if test="sourceScene != null">
+        #{sourceScene,jdbcType=VARCHAR},
+      </if>
+      <if test="contactServiceId != null">
+        #{contactServiceId,jdbcType=VARCHAR},
+      </if>
+      <if test="phnSystemPhoneType != null">
+        #{phnSystemPhoneType,jdbcType=VARCHAR},
+      </if>
+      <if test="showStrategyFlag != null">
+        #{showStrategyFlag,jdbcType=TINYINT},
+      </if>
+    </trim>
+  </insert>
+
+  <update id="updateRelationScore">
+    update plc_personal_contact
+    set relation_score = #{displayOrderScore}
+    where id = #{id}
+  </update>
+
+  <select id="findByCaseNumbers" resultMap="BaseResultMap">
+    SELECT
+    <include refid="Base_Column_List"></include>
+    FROM plc_personal_contact
+    where case_number in
+    <foreach collection="caseNumbers" item="caseNumber" open="(" close=")" separator=",">
+      #{caseNumber}
+    </foreach>
+    AND source = 'ori_sys'
+    ORDER BY
+    CASE WHEN contact_relation LIKE '本人%' THEN 1
+    WHEN contact_relation = '紧急联系人' THEN 2
+    WHEN contact_relation = '一般联系人' THEN 3
+    ELSE 4
+    END
+    ASC, lately_answer_time DESC, id DESC
+  </select>
+
+  <select id="findAllByCaseNumbers" resultMap="BaseResultMap">
+    SELECT
+    <include refid="Base_Column_List"></include>
+    FROM plc_personal_contact
+    where case_number in
+    <foreach collection="caseNumbers" item="caseNumber" open="(" close=")" separator=",">
+      #{caseNumber}
+    </foreach>
+    ORDER BY
+    CASE WHEN contact_relation LIKE '本人%' THEN 1
+    WHEN contact_relation = '紧急联系人' THEN 2
+    WHEN contact_relation = '一般联系人' THEN 3
+    ELSE 4
+    END
+    ASC, lately_answer_time DESC, id DESC
+  </select>
+
+  <select id="findAllByCaseNumbersMultiCall" resultMap="BaseResultMap">
+    SELECT
+    `id`,`cont_value`, `social_relation`, `contact_relation`, `cont_name`,`source`,`created_at`,`show_strategy_flag`,`case_number`,`pause_phone`,`lately_answer_time`
+    FROM plc_personal_contact
+    where case_number in
+    <foreach collection="caseNumbers" item="caseNumber" open="(" close=")" separator=",">
+      #{caseNumber}
+    </foreach>
+    ORDER BY
+    CASE WHEN contact_relation LIKE '本人%' THEN 1
+    WHEN contact_relation = '紧急联系人' THEN 2
+    WHEN contact_relation = '一般联系人' THEN 3
+    ELSE 4
+    END
+    ASC, lately_answer_time DESC, id DESC
+  </select>
+
+  <select id="findByCaseNumbersMultiCall" resultMap="BaseResultMap">
+    SELECT
+    `id`,`cont_value`, `social_relation`, `contact_relation`, `cont_name`,`source`,`created_at`,`show_strategy_flag`,`case_number`,`pause_phone`,`lately_answer_time`
+    FROM plc_personal_contact
+    where case_number in
+    <foreach collection="caseNumbers" item="caseNumber" open="(" close=")" separator=",">
+      #{caseNumber}
+    </foreach>
+    AND source = 'ori_sys'
+    ORDER BY
+    CASE WHEN contact_relation LIKE '本人%' THEN 1
+    WHEN contact_relation = '紧急联系人' THEN 2
+    WHEN contact_relation = '一般联系人' THEN 3
+    ELSE 4
+    END
+    ASC, lately_answer_time DESC, id DESC
+  </select>
+
+  <select id="selectSelfMobile" resultType="java.lang.String">
+    select cont_value
+    from plc_personal_contact
+    where case_number = #{caseNumber}
+      and contact_relation = '本人(注册号码)'
+      and type = 'n'
+    limit 0,1
+  </select>
+  <select id="selectIdByPhoneAndContactRelation" resultType="java.lang.Long">
+    select id
+    from plc_personal_contact
+    where case_number = #{caseNumber,jdbcType=VARCHAR}
+    and cont_value = #{contValue,jdbcType=VARCHAR}
+    and contact_relation = #{contactRelation,jdbcType=VARCHAR}
+    order by created_at desc
+    limit 0,1
+  </select>
+  <select id="selectIdByPhoneExcludeRelation" resultType="java.lang.Long">
+    select id
+    from plc_personal_contact
+    where case_number = #{caseNumber,jdbcType=VARCHAR}
+    and cont_value = #{contValue,jdbcType=VARCHAR}
+    and contact_relation != #{contactRelation,jdbcType=VARCHAR}
+    order by created_at desc
+    limit 0,1
+  </select>
+
+  <select id="selectLatestSelfMobileByCaseNumber" resultMap="BaseResultMap">
+    SELECT
+    <include refid="Base_Column_List"/>
+    FROM plc_personal_contact
+    WHERE case_number = #{caseNumber}
+    AND contact_relation = '本人(注册号码)'
+    AND type = 'n'
+    AND cont_value IS NOT NULL
+    AND TRIM(cont_value) != ''
+    ORDER BY created_at DESC
+    LIMIT 1
+  </select>
+</mapper>

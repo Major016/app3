@@ -1,0 +1,197 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-还款交易
+name: 还款交易
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue 2 + TypeScript + Element UI
+desc: 电催工作台还款交易Tab，展示客户还款交易流水，支持时间/状态筛选，兼容数禾/中信租户两套展示
+maturity: L2
+change_history:
+- '2026-06-21: initial L2 extraction'
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: AU_aresui_L1_电催工作台
+  name: 还款交易
+  component: PaymentTransactionTab
+  route: /collection-workbench/case-info
+  type: tab
+  trigger: null
+  area_id: '255'
+props:
+- name: uid
+  type: String
+  required: false
+  desc: 用户UID
+entry_apis:
+- service: TelCaseManageService
+  method: queryRepayApply
+  url: /caseOperatorPageController/queryRepayApply
+  method_type: POST
+  desc: 查询还款交易申请列表（新）
+- service: TelCaseManageService
+  method: queryDeductBill
+  url: /caseOperatorPageController/queryDeductBill
+  method_type: POST
+  desc: 查询还款扣款明细（子表展开数据）
+layout_tree:
+- area: 筛选区
+  type: search_form
+  component: el-form (inline)
+  fields:
+  - label: 还款时间
+    component: el-date-picker
+    type: daterange
+    prop: model.date
+    format: yyyy-MM-dd HH:mm:ss
+    default_time:
+    - 00:00:00
+    - '23:59:59'
+    clearable: tenantCode !== "zxxj"
+    actions:
+    - trigger: change
+      handler: emitDate
+      desc: 日期变更时emit事件
+  - label: 交易结果
+    component: el-select
+    prop: model.repayStatusList
+    multiple: true
+    collapse_tags: true
+    condition: tenantCode !== "zxxj"
+    options:
+    - label: 还款成功
+      value: SUCCESS
+    - label: 部分还款成功
+      value: PART_SUCCESS
+    - label: 还款失败
+      value: FAILURE
+    actions:
+    - trigger: change
+      handler: emitDate
+  - component: el-button
+    actions:
+    - type: submit
+      label: 搜索
+      handler: refresh
+    - type: reset
+      label: 重置
+      handler: reset
+- area: 还款交易列表(数禾)
+  type: data_view
+  condition: tenantCode !== "zxxj"
+  component: data-box/el-table
+  data_prop: list
+  height: 300
+  lazy: true
+  row_key: repayApplyNo
+  expandable: true
+  columns:
+  - type: expand
+    child_data_prop: listChild
+    child_component: data-box/el-table
+    child_row_key: serialNo
+    child_pagination: pageServiceChild
+    child_columns:
+    - label: 总金额
+      prop: deductAmount
+    - label: 成功金额
+      prop: realDeductAmount
+    - label: 订单号
+      prop: stageOrderNoList
+    - label: 支付方式
+      prop: payType
+    - label: 还款卡号
+      prop: payInstrumentNo
+    - label: 还款银行
+      prop: bankName
+    - label: 扣款渠道
+      prop: repayChannel
+    - label: 扣款方
+      prop: payChannel
+    - label: 扣款结果
+      prop: deductStatus
+    - label: 失败原因
+      prop: rawMsg
+    - label: 流水号
+      prop: incomeSerialNo
+  - label: 总金额
+    prop: repayAmount
+  - label: 成功金额
+    prop: repaySuccessAmount
+  - label: 失败金额
+    prop: repayFailureAmount
+  - label: 交易结果
+    prop: repayStatus
+  - label: 还款时间
+    prop: createAt
+  - label: 还款更新时间
+    prop: updateAt
+  - label: 还款方式
+    prop: repayWay
+  - label: 交易日志编号
+    prop: repayApplyNo
+  pagination_component: pageService
+- area: 还款交易列表(中信)
+  type: data_view
+  condition: tenantCode === "zxxj"
+  component: data-box/el-table
+  data_prop: list
+  height: 300
+  columns:
+  - label: 还款时间
+    prop: createAt
+  - label: 订单号
+    prop: loanNo
+  - label: 还款总金额
+    prop: repayAmount
+  - label: 还款成功金额
+    prop: repaySuccessAmount
+  - label: 还款失败金额
+    prop: repayFailureAmount
+  - label: 还款状态
+    prop: repayStatus
+  - label: 还款途径(方式)
+    prop: repayWay
+  - label: 失败原因
+    prop: failDesc
+  - label: 扣款通道
+    prop: deductChannel
+  - label: 还款卡银行
+    prop: bankName
+  - label: 还款卡卡号
+    prop: cardNo
+  - label: 流水号
+    prop: repayApplyNo
+  pagination_component: pageService
+auth_system:
+  description: 复制控制通过userData.isOpenPaste判断
+  permission_variable_descriptions:
+    isOpenPaste: 是否开启复制粘贴权限
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  description: 租户适配：数禾(tenantCode!="zxxj")展示可展开主子表+交易结果筛选；中信(tenantCode=="zxxj")展示扁平列表+一年内默认时间；中信租户日期不可清空
+store_interactions:
+  state:
+  - collection-workbench/caseInfo
+  mutations: []
+  actions: []
+watchers: []
+emit_events:
+- name: searchDate
+  payload: model (含日期和statusList)
+  desc: 日期/状态变更时向父组件emit筛选条件
+test_points:
+- name: mounted自动加载默认数据
+  desc: 组件挂载时设置默认时间（中信为一年范围），调用refresh请求queryRepayApply，正确渲染还款交易列表
+- name: 租户适配两套UI
+  desc: shuhe租户展示可展开行(expand)的子扣款明细；zxxj租户展示扁平列表，列定义不同，无交易结果筛选
+- name: 展开行加载子明细
+  desc: 数禾租户点击展开行触发expandChange，通过queryDeductBill查询该笔交易的扣款明细，渲染子表格
+- name: 日期筛选
+  desc: 选择日期范围后emit searchDate事件，点击搜索按钮调用refresh重新查询
+- name: 交易结果多选筛选
+  desc: 数禾租户可选择SUCCESS/PART_SUCCESS/FAILURE多选筛选，点击搜索后传入repayStatusList参数
+- name: 中信默认时间不可清空
+  desc: 中信租户(zxxj)日期选择器clearable=false，默认设置一年时间范围

@@ -1,0 +1,568 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcUserMapper">
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcUser">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="real_name" jdbcType="VARCHAR" property="realName" />
+    <result column="user_name" jdbcType="VARCHAR" property="userName" />
+    <result column="employee_number" jdbcType="VARCHAR" property="employeeNumber" />
+    <result column="case_switch" jdbcType="VARCHAR" property="caseSwitch" />
+    <result column="proportion" jdbcType="DECIMAL" property="proportion" />
+    <result column="password" jdbcType="VARCHAR" property="password" />
+    <result column="phone" jdbcType="VARCHAR" property="phone" />
+    <result column="user_email" jdbcType="VARCHAR" property="userEmail" />
+    <result column="user_status" jdbcType="VARCHAR" property="userStatus" />
+    <result column="is_admin" jdbcType="SMALLINT" property="isAdmin" />
+    <result column="dept_id" jdbcType="BIGINT" property="deptId" />
+    <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+    <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+    <result column="operator_id" jdbcType="BIGINT" property="operatorId" />
+    <result column="operator_real_name" jdbcType="VARCHAR" property="operatorRealName" />
+    <result column="entry_time" jdbcType="TIMESTAMP" property="entryTime" />
+    <result column="user_type" jdbcType="VARCHAR" property="userType" />
+    <result column="job_market" jdbcType="VARCHAR" property="jobMarket" />
+    <result column="is_del" jdbcType="INTEGER" property="isDel" />
+    <result column="dept_change_date" jdbcType="TIMESTAMP" property="deptChangeDate" />
+    <result column="case_discount" jdbcType="VARCHAR" property="caseDiscount" />
+    <result column="user_uid" jdbcType="VARCHAR" property="userUid" />
+    <result column="dept" jdbcType="VARCHAR" property="dept" />
+    <result column="call_assist_type" jdbcType="VARCHAR" property="callAssistType" />
+    <result column="job_label" jdbcType="VARCHAR" property="jobLabel" />
+    <result column="hanging_net_flag" jdbcType="VARCHAR" property="hangingNetFlag" />
+    <result column="id_photo_id" jdbcType="BIGINT" property="idPhotoId" />
+    <result column="business_type" jdbcType="VARCHAR" property="businessType" />
+    <result column="expertise_areas" jdbcType="VARCHAR" property="expertiseAreas" />
+    <result column="login_way" jdbcType="VARCHAR" property="loginWay"/>
+    <result column="violation_times" jdbcType="INTEGER" property="violationTimes" />
+    <result column="account_status" jdbcType="VARCHAR" property="accountStatus" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, real_name, user_name, employee_number, case_switch, proportion, password, phone,
+    user_email, user_status, is_admin, dept_id, created_at, updated_at, operator_id, 
+    operator_real_name, entry_time, user_type, job_market, is_del, dept_change_date, 
+    case_discount, user_uid, dept, call_assist_type, job_label, hanging_net_flag, id_photo_id, 
+    business_type, expertise_areas, login_way, violation_times, account_status
+  </sql>
+    <sql id="Simple_Column_List">
+        `id`, `real_name`, `user_name`
+    </sql>
+
+    <select id="findByDeptIdAndUserStatusAndIsDel" resultType="Long">
+        select id FROM plc_user WHERE  1 = 1
+        <if test="subDepartmentsId != null and subDepartmentsId.size > 0 ">
+            and dept_id in
+            <foreach collection="subDepartmentsId" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        and user_status = 'ONTHEJOB' and is_del = #{index}
+    </select>
+    <select id="findOfflineStatusFromUsers" resultType="java.lang.Long">
+        select id FROM plc_user WHERE  1 = 1
+        <if test="userIds != null and userIds.size > 0 ">
+            and id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        and user_status = 'DIMISSION'
+    </select>
+    <select id="queryUserNameByUserId" resultType="java.lang.String">
+      select user_name
+      from plc_user
+      where id = #{userId} limit 0,1
+    </select>
+    <select id="queryUserNameByUserIdAndIsNotDel" resultType="java.lang.String">
+        select user_name from  plc_user  where 1 = 1
+        <if test="userIds != null and userIds.size > 0 ">
+            and id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        and is_del = 1
+    </select>
+    <select id="queryRealNameByUserIdAndIsNotDel" resultType="java.lang.String">
+        select real_name from  plc_user  where 1 = 1
+        <if test="userIds != null and userIds.size > 0 ">
+            and id in
+            <foreach collection="userIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        and is_del = 1
+    </select>
+    <select id="getRealNameByid" resultType="java.lang.String">
+        select
+            real_name
+        from plc_user
+        where id = #{operator}
+    </select>
+    <select id="findByIds" resultMap="BaseResultMap">
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_user
+        where id in
+        <foreach collection="idList" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="findSimpleByIds" resultMap="BaseResultMap">
+        select <include refid="Simple_Column_List" />
+        from plc_user
+        where id in
+        <foreach collection="idList" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getUidByUserName" resultType="java.lang.String">
+        select
+            user_uid
+        from plc_user where user_name = #{userName}
+    </select>
+
+    <select id="getUidByDeptOwnerUserName" resultType="java.lang.String">
+        select
+            user_uid
+        from plc_user u
+        inner join plc_department d on u.user_name = d.dept_owner_user_name
+        where d.id = #{deptId}
+    </select>
+    <select id="selectUserIdByDeptId" resultType="java.lang.Long">
+        select id
+        from plc_user
+        where dept_id in
+        <foreach collection="deptIdList" item="deptId" open="(" separator="," close=")">
+            #{deptId,jdbcType=BIGINT}
+        </foreach>
+    </select>
+    <select id="getLeaderByUserId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from plc_user u
+        where u.user_name in (
+            select pd.dept_owner_user_name
+            from plc_department pd
+            inner join plc_user pu on pu.id = #{userId,jdbcType=BIGINT} and pu.dept_id = pd.id
+        )
+        limit 0,1
+    </select>
+    <select id="selectUserIdByRoleIdList" resultType="java.lang.Long">
+        select user_id
+        from plc_user_role
+        where role_id in
+        <foreach collection="roleIdList" item="roleId" separator="," open="(" close=")">
+            #{roleId}
+        </foreach>
+    </select>
+    <select id="selectUserIdByRoleIdListAndDeptIdList" resultType="java.lang.Long">
+        select id
+        from plc_user
+        where id in (
+            select user_id
+            from plc_user_role
+            where role_id in
+            <foreach collection="roleIdList" item="roleId" separator="," open="(" close=")">
+                #{roleId}
+            </foreach>
+        )
+        and dept_id in
+        <foreach collection="deptIdList" item="deptId" separator="," open="(" close=")">
+            #{deptId}
+        </foreach>
+    </select>
+    <select id="findByUserName" resultMap="BaseResultMap">
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_user
+        where user_name = #{userName}
+        limit 0,1
+    </select>
+
+    <select id="getAllUsersByDistribute" resultMap="BaseResultMap"
+            parameterType="cn.caijiajia.aresplus.infrastructure.pojo.UsersByDistributeQuery">
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_user
+        where is_del=1
+        <if test="realName != null and realName != ''">
+            and real_name like  "%"#{realName}"%"
+        </if>
+        <if test="employeeNumber != null and employeeNumber != ''">
+            and employee_number like  "%"#{employeeNumber}"%"
+        </if>
+        <if test="deptIds != null and deptIds.size() > 0">
+            and dept_id in
+            <foreach item="item" index="index" collection="deptIds" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userStatus != null and userStatus != ''">
+            and user_status = #{userStatus}
+        </if>
+        <if test="businessType != null and businessType != ''">
+            and business_type = #{businessType}
+        </if>
+    </select>
+    <select id="findByRealName" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"></include>
+        from plc_user
+        where real_name = #{realName}
+        limit 0,1
+    </select>
+    <select id="findUserIdByRealName" resultType="java.lang.Long">
+        select id
+        from plc_user
+        where real_name = #{realName}
+        limit 0,1
+    </select>
+    <select id="selectAdminDeptIdByRealNameLike" resultType="java.lang.Long">
+        select dept_id
+        from plc_user
+        where real_name like #{realName}
+              and is_admin = 1
+    </select>
+    <select id="selectUserIdByRealName" resultType="java.lang.Long">
+        select id
+        from plc_user
+        where real_name like #{realName}
+    </select>
+
+
+    <update id="updateById" parameterType="cn.caijiajia.aresplus.infrastructure.pojo.PlcUser">
+        update `plc_user`
+        set `dept_id` = #{deptId,jdbcType=BIGINT},
+            `user_type` = #{userType,jdbcType=VARCHAR},
+            `case_switch` = #{caseSwitch,jdbcType=VARCHAR},
+            `proportion` = #{proportion,jdbcType=DECIMAL},
+            `is_admin` = #{isAdmin,jdbcType=SMALLINT},
+            `call_assist_type` = #{callAssistType,jdbcType=VARCHAR},
+            `user_status` = #{userStatus,jdbcType=VARCHAR},
+            `job_label` = #{jobLabel,jdbcType=VARCHAR},
+            `operator_id` = #{operatorId,jdbcType=BIGINT},
+            `operator_real_name` = #{operatorRealName,jdbcType=VARCHAR},
+            `login_way` = #{loginWay,jdbcType=VARCHAR}
+        where `id` = #{id,jdbcType=BIGINT}
+    </update>
+
+    <select id="countByDeptId" resultType="cn.caijiajia.aresplus.domain.bo.user.DeptUserCountBO">
+        select count(*) as num, dept_id as deptId
+        from plc_user
+        where user_status = 'ONTHEJOB'
+        group by dept_id
+    </select>
+
+    <select id="findByUserResourceId" resultType="java.lang.Long">
+        select pu.id
+        from plc_user_role pur
+        left join plc_user pu on pu.id = pur.user_id
+        where pur.role_id in (
+                select role_id
+                from plc_role_resource
+                where reso_id = #{resourceId,jdbcType=BIGINT} and role_id != 1
+            )
+            and pu.is_del = 1
+        order by pu.id asc
+    </select>
+
+    <select id="findByUserResourceIdAndRoleId" resultType="java.lang.Long">
+        select pu.id
+        from plc_user_role pur
+                 left join plc_user pu on pu.id = pur.user_id
+        where pur.role_id in (
+            select role_id
+            from plc_role_resource
+            where reso_id = #{resourceId,jdbcType=BIGINT}
+              and role_id = #{roleId,jdbcType=BIGINT}
+              and role_id != 1
+
+            )
+          and pu.is_del = 1
+        order by pu.id asc
+    </select>
+
+    <select id="findByUserResourceIdAndDeptId" resultType="java.lang.Long">
+        select pu.id
+        from plc_user_role pur
+        left join plc_user pu on pu.id = pur.user_id
+        where pur.role_id in (
+                select role_id
+                from plc_role_resource
+                where reso_id = #{resourceId,jdbcType=BIGINT} and role_id != 1
+            )
+            and pu.dept_id = #{deptId,jdbcType=BIGINT}
+            and pu.is_del = 1
+        order by pu.id asc
+    </select>
+
+    <select id="selectUserIdByDeptIdAndUserResourceId" resultType="java.lang.Long">
+        select pu.id
+        from plc_user_role pur
+                 left join plc_user pu on pu.id = pur.user_id
+        where pur.role_id in (
+            select role_id
+            from plc_role_resource
+            where reso_id = #{resourceId,jdbcType=BIGINT} and role_id != 1
+            )
+          and pu.dept_id in
+            <foreach item="deptId" index="index" collection="deptIdList" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+          and pu.is_del = 1
+        order by pu.id asc
+    </select>
+
+    <select id="getRealNameListByUserName" resultType="cn.caijiajia.aresplus.infrastructure.pojo.PlcUser">
+        select
+            real_name as realName,
+            user_name as userName
+        from
+            plc_user
+        where
+            user_name in
+        <foreach collection="userNameList" item="userName" separator="," open="(" close=")">
+            #{userName}
+        </foreach>
+    </select>
+
+    <select id="selectAllMedUserByAllocating" resultMap="BaseResultMap">
+        select a.id, a.real_name, a.user_name, a.employee_number, a.case_switch, a.proportion, a.is_admin,
+               a.dept_id, a.user_type, a.user_status, a.case_discount, b.dept_name as dept
+        from plc_user a left join plc_department b on a.dept_id = b.id
+        where a.user_status = 'ONTHEJOB'
+          and a.business_type = 'MEDIATION'
+          and a.case_switch = #{caseSwitch,jdbcType=VARCHAR}
+        <if test="idList != null and idList.size > 0 ">
+            and a.id in
+            <foreach collection="idList" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="countById" resultType="java.lang.Integer">
+        select count(*)
+        from plc_user
+        where id = #{id,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectDeptOwnerIdByDeptIds" resultType="java.lang.Long">
+        select
+            pu.id
+        from
+            plc_user pu
+                left join plc_department pd on
+                pu.user_name = pd.dept_owner_user_name
+        where
+            pd.dept_owner_user_name is not null
+          and pd.id in
+        <foreach collection="deptIds" item="id" separator="," open="(" close=")">
+              #{id}
+        </foreach>
+        limit 1
+    </select>
+    <select id="selectRealNameByUserId" resultMap="BaseResultMap">
+        select id, real_name
+        from plc_user
+        where id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=BIGINT}
+        </foreach>
+    </select>
+
+    <select id="findByUserIdAndUserType" resultType="java.lang.Long">
+        select
+            id
+        from plc_user
+        where
+            user_type = #{userType,jdbcType=VARCHAR}
+            and id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=BIGINT}
+        </foreach>
+    </select>
+
+    <select id="selectMarketByInnerUserStaffId" resultType="java.lang.String">
+        select job_market
+        from plc_user
+        where user_uid in (
+            select user_uid
+            from plc_innersso_user
+            where user_name = #{innerUserStaffId}
+              and is_deleted = 0
+        )
+        limit 1
+    </select>
+    <select id="selectDeptIdByUserId" resultType="java.lang.Long">
+        select dept_id
+        from plc_user
+        where id = #{userId,jdbcType=BIGINT}
+        limit 0,1
+    </select>
+    <select id="selectLoginWayByUserName" resultType="java.lang.String">
+        select login_way
+        from plc_user
+        where user_name = #{userName,jdbcType=VARCHAR}
+        limit 0,1
+    </select>
+
+    <update id="unlockUserById">
+        update `plc_user`
+        set `violation_times` = 0,
+            `account_status` = #{accountStatus,jdbcType=VARCHAR}
+        where `id` = #{userId,jdbcType=BIGINT}
+    </update>
+
+    <update id="updateAccountStatusByUserId">
+        update `plc_user`
+        set `account_status` = #{accountStatus,jdbcType=VARCHAR}
+        where id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=BIGINT}
+        </foreach>
+    </update>
+
+    <select id="getUserSimpleList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from plc_user u
+        <where>
+            <if test="param.userStatus != null and param.userStatus != ''">
+                and u.user_status = #{param.userStatus}
+            </if>
+            <if test="param.businessType != null and param.businessType != ''">
+                and u.business_type = #{param.businessType}
+            </if>
+            <if test="param.hangingNetFlag != null and param.hangingNetFlag != ''">
+                and u.hanging_net_flag = #{param.hangingNetFlag}
+            </if>
+            <if test="param.tenantCode != null and param.tenantCode != ''">
+                <!--要连表查询-->
+                and EXISTS (
+                select
+                DISTINCT(pur.user_id)
+                from
+                plc_user_role pur
+                where
+                pur.user_id = u.id
+                and EXISTS (
+                select
+                DISTINCT(role_id)
+                from
+                plc_role_tenant prt
+                where
+                tenant_code = #{param.tenantCode}
+                and pur.role_id = prt.role_id)
+                )
+            </if>
+        </where>
+        order by u.updated_at desc, u.id desc
+    </select>
+
+    <select id="getMedUserList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from plc_user u
+        <where>
+            <if test="param.userName != null and param.userName != ''">
+                and u.user_name = #{param.userName}
+            </if>
+            <if test="param.realName != null and param.realName != ''">
+                and u.real_name like concat('%', #{param.realName}, '%')
+            </if>
+            <if test="param.employeeNumber != null and param.employeeNumber != ''">
+                and u.employee_number = #{param.employeeNumber}
+            </if>
+            <if test="param.caseSwitches != null and param.caseSwitches.size > 0">
+                and u.case_switch in
+                <foreach collection="param.caseSwitches" item="caseSwitch" separator="," open="(" close=")">
+                    #{caseSwitch}
+                </foreach>
+            </if>
+            <if test="param.userStatuses != null and param.userStatuses.size > 0">
+                and u.user_status in
+                <foreach collection="param.userStatuses" item="userStatus" separator="," open="(" close=")">
+                    #{userStatus}
+                </foreach>
+            </if>
+            <if test="param.hangingNetFlags != null and param.hangingNetFlags.size > 0">
+                and u.hanging_net_flag in
+                <foreach collection="param.hangingNetFlags" item="hangingNetFlag" separator="," open="(" close=")">
+                    #{hangingNetFlag}
+                </foreach>
+            </if>
+            <if test="param.entryTimeStart != null ">
+                and u.entry_time >= #{param.entryTimeStart}
+            </if>
+            <if test="param.entryTimeEnd != null ">
+                and u.entry_time <![CDATA[<]]> #{param.entryTimeEnd}
+            </if>
+            <if test="param.updatedAtStart != null ">
+                and u.updated_at >= #{param.updatedAtStart}
+            </if>
+            <if test="param.updatedAtEnd != null ">
+                and u.updated_at <![CDATA[<]]> #{param.updatedAtEnd}
+            </if>
+            <if test="param.businessType != null and param.businessType != ''">
+                and u.business_type = #{param.businessType}
+            </if>
+            <if test="param.proportion != null ">
+                and u.proportion > #{param.proportion}
+            </if>
+            <if test="param.userIds != null and param.userIds.size > 0">
+                and u.id in
+                <foreach collection="param.userIds" item="id" separator="," open="(" close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="param.tenantCode != null and param.tenantCode != ''">
+                <!--要连表查询-->
+                and EXISTS (
+                select
+                DISTINCT(pur.user_id)
+                from
+                plc_user_role pur
+                where
+                pur.user_id = u.id
+                and EXISTS (
+                select
+                DISTINCT(role_id)
+                from
+                plc_role_tenant prt
+                where
+                tenant_code = #{param.tenantCode}
+                and pur.role_id = prt.role_id)
+                )
+            </if>
+        </where>
+        order by u.updated_at desc, u.id desc
+    </select>
+
+    <select id="selectTenantByUserId" resultType="java.lang.String">
+        select
+            DISTINCT(rt.tenant_code)
+        from
+            plc_role_tenant rt
+        where
+            EXISTS (
+                select
+                    DISTINCT(ur.role_id)
+                from
+                    plc_user_role ur
+                where
+                    ur.user_id = #{id}
+                  and rt.role_id = ur.role_id
+            )
+    </select>
+
+    <select id="selectUserNamesByDeptIds" resultType="string">
+        SELECT u.user_name
+        FROM plc_user u
+        WHERE u.is_del = 1
+        <if test="deptIds != null and deptIds.size > 0">
+            AND u.dept_id IN
+            <foreach collection="deptIds" item="d" open="(" separator="," close=")">
+                #{d}
+            </foreach>
+        </if>
+    </select>
+</mapper>

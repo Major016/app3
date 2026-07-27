@@ -1,0 +1,1 @@
+(function(){window.rcrai=window.rcrai||function(){(rcrai.q= rcrai.q||[]).push(arguments)};window.rcrai.sdk_host="/aresui/aresui_rcrai/";var s=document.createElement("script");s.type="text/javascript";s.async=true;s.src=window.rcrai.sdk_host+"sdk.js";var x=document.getElementsByTagName("script")[0];x.parentNode.insertBefore(s,x);})();

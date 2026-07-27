@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE generatorConfiguration
+        PUBLIC "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+        "http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+<generatorConfiguration>
+    <!--指定特定数据库的jdbc驱动jar包的位置 -->
+    <classPathEntry location="mysql-connector-java-5.1.37-bin.jar"/>
+
+    <context id="default" targetRuntime="MyBatis3">
+
+        <property name="beginningDelimiter" value="`"/>
+        <property name="endingDelimiter" value="`"/>
+
+        <!-- optional，旨在创建class时，对注释进行控制 -->
+        <commentGenerator>
+            <property name="suppressDate" value="true"/>
+        </commentGenerator>
+
+        <!--jdbc的数据库连接 -->
+        <jdbcConnection driverClass="com.mysql.jdbc.Driver"
+                        connectionURL="jdbc:mysql://devcommon.db.ali-bj-dev01.shuheo.net:3306/collectionmeasure"
+                        userId="dev_user_cb2e78c" password="dev_user_cb2e78c_d84f8b">
+        </jdbcConnection>
+
+        <!-- Model模型生成器,用来生成含有主键key的类，记录类 以及查询Example类-->
+        <javaModelGenerator targetPackage="cn.caijiajia.collectionmeasure.infrastructure.pojo"
+                            targetProject="../src/main/java">
+            <!-- 是否对类CHAR类型的列的数据进行trim操作 -->
+            <property name="trimStrings" value="true"/>
+        </javaModelGenerator>
+
+        <!--Mapper映射文件生成所在的目录 为每一个数据库的表生成对应的SqlMap文件 -->
+        <sqlMapGenerator targetPackage="cn.caijiajia.collectionmeasure.infrastructure.mapper"
+                         targetProject="../src/main/resources"/>
+
+        <!-- 客户端代码，生成易于使用的针对Model对象和XML配置文件 的代码
+        subtype="ANNOTATEDMAPPER",生成Java Model 和基于注解的Mapper对象
+        subtype="MIXEDMAPPER",生成基于注解的Java Model 和相应的Mapper对象
+        subtype="XMLMAPPER",生成SQLMap XML文件和独立的Mapper接口
+-->
+        <javaClientGenerator targetPackage="cn.caijiajia.collectionmeasure.infrastructure.mapper"
+                             targetProject="../src/main/java"
+                             type="XMLMAPPER">
+            <!-- 为生成的接口添加父接口 -->
+            <property name="rootInterface" value=""/>
+        </javaClientGenerator>
+
+<!--         table start-->
+        <!--        <table tableName="perform_base_indicator"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_index_info"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+                <table tableName="measure_plan"
+                       delimitIdentifiers="true" delimitAllColumns="true"
+                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">
+                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>
+                </table>
+        <!--        <table tableName="measure_plan_trial_task"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_trial_result"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_trial_result_detail"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_task"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_task_result"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_task_result_detail"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="perform_queue"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_history_task"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_history_task_result"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_plan_history_task_detail"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+                <table tableName="measure_report"
+                       delimitIdentifiers="true" delimitAllColumns="true"
+                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">
+                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>
+                </table>
+        <!--        <table tableName="measure_report_detail"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_report_task"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_report_task_result"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!--        <table tableName="measure_report_task_detail"-->
+        <!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+        <!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+        <!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+        <!--        </table>-->
+        <!-- 徽章表 -->
+<!--                <table tableName="badge_base_info"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="badge_rule_config"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="badge_achieve_task"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="badge_achieve_task_detail"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="badge_achieve_record"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="badge_wear_record"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="true">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="badge_wear_record_log"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                       enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--                <table tableName="perform_behavior_info"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--        <table tableName="perform_base_info"-->
+<!--               delimitIdentifiers="true" delimitAllColumns="true">-->
+<!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--        </table>-->
+<!--                <table tableName="perform_queue"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                    enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--        <table tableName="perform_base_indicator"-->
+<!--               delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--               enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--        </table>-->
+<!--                <table tableName="perform_comparison"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+<!--        <table tableName="measure_index_info"-->
+<!--                       delimitIdentifiers="true" delimitAllColumns="true"-->
+<!--                      enableDeleteByExample="false" enableDeleteByPrimaryKey="false">-->
+<!--                    <generatedKey column="id" sqlStatement="Mysql" identity="true"/>-->
+<!--                </table>-->
+
+        <!--         table end-->
+
+    </context>
+</generatorConfiguration>

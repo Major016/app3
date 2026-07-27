@@ -1,0 +1,49 @@
+.layout-header {
+  z-index: 1;
+  height: 60px;
+  line-height: 60px;
+  background-color: #fff;
+  box-shadow: 2px 2px 2px #d1d0d0;
+  padding-inline: 0;
+
+  .collapsed-btn {
+    margin: 0 18px 0 12px;
+    padding: 0;
+
+    .anticon {
+      color: #3582fb;
+      font-size: 30px;
+    }
+
+    &.ant-btn-text:hover {
+      background-color: transparent;
+    }
+  }
+
+  .user-last-name {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    line-height: 30px;
+    text-align: center;
+    background-color: #295cbf;
+    border-radius: 50%;
+  }
+
+  .user-info,
+  .user-roles {
+    margin-right: 12px;
+    font-size: 16px;
+  }
+
+  .user-roles {
+    margin-right: 12px;
+
+    &.ellipsis::after {
+      content: '...';
+    }
+  }
+}

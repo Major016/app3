@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcCaseInfoRecordExtMapper" >
+    <resultMap id="BaseResultMap" type="cn.caijiajia.aresjob.ares.domain.PlcCaseInfoRecord">
+        <id column="id" jdbcType="BIGINT" property="id" />
+        <result column="case_number" jdbcType="VARCHAR" property="caseNumber" />
+        <result column="current_collector_id" jdbcType="BIGINT" property="currentCollectorId" />
+        <result column="current_collector_real_name" jdbcType="VARCHAR" property="currentCollectorRealName" />
+        <result column="current_collector_code" jdbcType="VARCHAR" property="currentCollectorCode" />
+        <result column="current_dept_id" jdbcType="BIGINT" property="currentDeptId" />
+        <result column="dept_code" jdbcType="VARCHAR" property="deptCode" />
+        <result column="case_expire_date" jdbcType="DATE" property="caseExpireDate" />
+        <result column="assist_collector_id" jdbcType="BIGINT" property="assistCollectorId" />
+        <result column="assist_collector_real_name" jdbcType="VARCHAR" property="assistCollectorRealName" />
+        <result column="assist_dept_id" jdbcType="BIGINT" property="assistDeptId" />
+        <result column="assist_dept_code" jdbcType="VARCHAR" property="assistDeptCode" />
+        <result column="assist_case_expire_date" jdbcType="TIMESTAMP" property="assistCaseExpireDate" />
+        <result column="distribute_time" jdbcType="TIMESTAMP" property="distributeTime" />
+        <result column="rule_code" jdbcType="VARCHAR" property="ruleCode" />
+        <result column="rule_category" jdbcType="VARCHAR" property="ruleCategory" />
+        <result column="operator_id" jdbcType="BIGINT" property="operatorId" />
+        <result column="operator_real_name" jdbcType="VARCHAR" property="operatorRealName" />
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+        <result column="dept_name" jdbcType="VARCHAR" property="deptName" />
+        <result column="assist_dept_name" jdbcType="VARCHAR" property="assistDeptName" />
+        <result column="batch_no" jdbcType="VARCHAR" property="batchNo" />
+        <result column="hand_level" jdbcType="VARCHAR" property="handLevel" />
+        <result column="order_count" jdbcType="INTEGER" property="orderCount" />
+        <result column="ptp_code" jdbcType="VARCHAR" property="ptpCode" />
+        <result column="ptp_updated_at" jdbcType="TIMESTAMP" property="ptpUpdatedAt" />
+        <result column="handwork_code" jdbcType="VARCHAR" property="handworkCode" />
+        <result column="last_inbound_time" jdbcType="TIMESTAMP" property="lastInboundTime" />
+        <result column="tenant_code" jdbcType="VARCHAR" property="tenantCode" />
+    </resultMap>
+    <sql id="Base_Column_List">
+        `id`, `case_number`, `current_collector_id`, `current_collector_real_name`, `current_collector_code`,
+        `current_dept_id`, `dept_code`, `case_expire_date`, `assist_collector_id`, `assist_collector_real_name`,
+        `assist_dept_id`, `assist_dept_code`, `assist_case_expire_date`, `distribute_time`,
+        `rule_code`, `rule_category`, `operator_id`, `operator_real_name`, `created_at`,
+        `updated_at`, `dept_name`, `assist_dept_name`, `batch_no`, `hand_level`, `order_count`,
+        `ptp_code`, `ptp_updated_at`, `handwork_code`, `last_inbound_time`, `tenant_code`
+    </sql>
+    <insert id="batchInsert">
+        INSERT INTO plc_case_info_record
+        ( `case_number`, 
+         `current_collector_id`, `current_collector_real_name`, 
+         `current_collector_code`, `current_dept_id`, 
+         `dept_code`, `case_expire_date`, 
+         `assist_collector_id`, `assist_collector_real_name`, 
+         `assist_dept_id`, `assist_dept_code`, 
+         `assist_case_expire_date`, `distribute_time`, 
+         `rule_code`, `rule_category`, 
+         `operator_id`, `operator_real_name`, 
+         `created_at`, `updated_at`, 
+         `dept_name`, `assist_dept_name`, 
+         `batch_no`, `hand_level`, 
+         `order_count`, `ptp_code`, 
+         `ptp_updated_at`, `handwork_code`, 
+         `last_inbound_time`,`tenant_code`)VALUES
+        <foreach collection="list" close="" index="index" item="item" open="" separator=",">
+            (#{item.caseNumber,jdbcType=VARCHAR},  #{item.currentCollectorId,jdbcType=BIGINT},
+             #{item.currentCollectorRealName,jdbcType=VARCHAR},
+             #{item.currentCollectorCode,jdbcType=VARCHAR}, #{item.currentDeptId,jdbcType=BIGINT}, 
+             #{item.deptCode,jdbcType=VARCHAR}, #{item.caseExpireDate,jdbcType=DATE}, 
+             #{item.assistCollectorId,jdbcType=BIGINT}, #{item.assistCollectorRealName,jdbcType=VARCHAR}, 
+             #{item.assistDeptId,jdbcType=BIGINT}, #{item.assistDeptCode,jdbcType=VARCHAR}, 
+             #{item.assistCaseExpireDate,jdbcType=TIMESTAMP}, #{item.distributeTime,jdbcType=TIMESTAMP}, 
+             #{item.ruleCode,jdbcType=VARCHAR}, #{item.ruleCategory,jdbcType=VARCHAR}, 
+             #{item.operatorId,jdbcType=BIGINT}, #{item.operatorRealName,jdbcType=VARCHAR}, 
+             #{item.createdAt,jdbcType=TIMESTAMP}, #{item.updatedAt,jdbcType=TIMESTAMP}, 
+             #{item.deptName,jdbcType=VARCHAR}, #{item.assistDeptName,jdbcType=VARCHAR}, 
+             #{item.batchNo,jdbcType=VARCHAR}, #{item.handLevel,jdbcType=VARCHAR}, 
+             #{item.orderCount,jdbcType=INTEGER}, #{item.ptpCode,jdbcType=VARCHAR}, 
+             #{item.ptpUpdatedAt,jdbcType=TIMESTAMP}, #{item.handworkCode,jdbcType=VARCHAR}, 
+             #{item.lastInboundTime,jdbcType=TIMESTAMP},#{item.tenantCode,jdbcType=VARCHAR})
+        </foreach>
+    </insert>
+    <select id="selectIdsByTenant" resultType="java.lang.Long">
+        select id
+        from plc_case_info_record
+        where tenant_code = #{tenantCode}
+              and id mod #{shardingTotal} = #{shardingItem}
+    </select>
+    <select id="selectSimpleById" resultMap="BaseResultMap">
+        SELECT id, case_number, current_collector_id, current_dept_id, assist_collector_id, assist_dept_id
+        FROM plc_case_info_record
+        where id in
+        <foreach collection="idList" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

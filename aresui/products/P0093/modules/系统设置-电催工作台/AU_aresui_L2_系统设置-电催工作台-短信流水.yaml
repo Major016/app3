@@ -1,0 +1,128 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-短信流水
+name: 短信流水
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 短信流水 tab 容器，包含通知中心、工作手机、云手机、AI交互短信四个子tab，根据权限动态控制子tab显隐
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 短信流水
+  component: src/pages/collection-workbench/flowing-module/message-flowing-tab/index.vue
+  route: ''
+  type: tab
+  trigger: null
+  area_id: '346'
+props:
+- name: caseNumber
+  type: String
+  description: 案件号
+  required: false
+  source: L1 催收工作台
+- name: passData
+  type: Object
+  description: 透传数据
+  required: false
+  source: L1 催收工作台
+- name: contactNumber
+  type: Array
+  description: 联系人号码列表
+  required: false
+  source: L1 催收工作台
+entry_apis: []
+layout_tree:
+- type: tab_switch
+  name: 短信流水子tab
+  component: el-tabs
+  field: activeTabName
+  apis: []
+  tabs:
+  - label: 通知中心
+    name: InformCentre
+    btn_id: '347'
+    auth_id_INNER: '15004007'
+    auth_id_OUTER: '16004007'
+    component: InformCentre (lazy import)
+  - label: 工作手机
+    name: PhoneWork
+    btn_id: '351'
+    auth_id_INNER: '2023030801'
+    auth_id_OUTER: '2023030803'
+    component: PhoneWork (lazy import)
+  - label: 云手机
+    name: CloudSms
+    btn_id: '507'
+    auth_id_INNER: '251560010325'
+    auth_id_OUTER: '251560010324'
+    component: CloudSms (lazy import)
+  - label: AI交互短信
+    name: AiSms
+    btn_id: ''
+    auth_id_INNER: '251560010285'
+    auth_id_OUTER: '251560010286'
+    component: AiSms (lazy import)
+auth_system:
+  description: 基于 controlResource state 动态判断子tab权限，type=OUTER 使用外包权限ID，否则使用自催权限ID
+  permission_variable_descriptions:
+    controlResource: vuex state，用户可访问的资源列表
+  hardcoded_permissions: {}
+  dynamic_auth_mapping:
+    InformCentre: 通知中心子tab权限(自催15004007/外包16004007)
+    PhoneWork: 工作手机子tab权限(自催2023030801/外包2023030803)
+    CloudSms: 云手机子tab权限(自催251560010325/外包251560010324)
+    AiSms: AI交互短信子tab权限(自催251560010285/外包251560010286)
+  tab_auth:
+    auth_type: control_resource
+    auth_field: controlResource
+    auth_keys: authConfig derived IDs
+special_logic:
+  tab_switch:
+    description: 第一个有权限的tab自动激活；当前激活tab失去权限时自动切换到第一个有权限的tab
+  lazy_import:
+    description: 子tab组件使用动态 import 懒加载
+  tracing:
+    description: tab 点击时触发 $$TraceSdk.trace 埋点，areaId=327
+store_interactions:
+  state:
+  - controlResource
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- point: 权限控制-子tab显隐
+  description: 根据 controlResource 和 type 参数决定哪些子tab可见
+  preconditions:
+  - controlResource: 仅包含 15004007
+  - type: 非 OUTER
+  input: 进入短信流水 tab
+  expected: 仅显示"通知中心"tab，其他tab隐藏
+- point: 权限控制-自动激活
+  description: 默认激活 InformCentre，若无权限自动切换到第一个有权限的tab
+  preconditions:
+  - controlResource: 仅包含 2023030801
+  - type: 非 OUTER
+  input: 进入短信流水 tab
+  expected: activeTabName 自动切换为 PhoneWork
+- point: 子tab切换埋点
+  description: 点击子tab触发 TraceSdk 埋点
+  preconditions:
+  - prop: caseNumber
+    description: 传入有效案件号
+  input: 点击"通知中心"tab
+  expected: $$TraceSdk.trace 触发，xAreaId=327, xBtnId=347
+- point: props传递
+  description: 子tab接收父组件的 passData、caseNumber、contactNumber
+  preconditions:
+  - prop: caseNumber
+    description: 传入有效案件号
+  - prop: passData
+    description: 传入透传数据
+  - prop: contactNumber
+    description: 传入联系人号码列表
+  input: 进入短信流水 tab
+  expected: 子tab组件接收对应 props

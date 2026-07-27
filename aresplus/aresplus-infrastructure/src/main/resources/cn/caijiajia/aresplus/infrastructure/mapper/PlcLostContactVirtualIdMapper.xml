@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcLostContactVirtualIdMapper">
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcLostContactVirtualId">
+    <id column="id" property="id" jdbcType="BIGINT"/>
+    <result column="detail_id" property="detailId" jdbcType="BIGINT"/>
+    <result column="virtual_id" property="virtualId" jdbcType="VARCHAR"/>
+    <result column="lately_contact_time" property="latelyContactTime" jdbcType="TIMESTAMP"/>
+    <result column="lately_answer_time" property="latelyAnswerTime" jdbcType="TIMESTAMP"/>
+    <result column="lately_phone_code" property="latelyPhoneCode" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <select id="selectByDetailIds" resultMap="BaseResultMap">
+    select
+      id,
+      detail_id,
+      virtual_id,
+      lately_contact_time,
+      lately_answer_time,
+      lately_phone_code
+    from plc_lost_contact_virtual_id
+    where detail_id in
+    <foreach collection="detailIds" item="detailId" open="(" close=")" separator=",">
+      #{detailId}
+    </foreach>
+    order by detail_id desc, lately_contact_time desc, lately_answer_time desc, id desc
+  </select>
+</mapper>

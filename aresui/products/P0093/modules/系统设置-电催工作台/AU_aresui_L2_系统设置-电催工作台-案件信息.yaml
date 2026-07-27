@@ -1,0 +1,254 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-案件信息
+name: 案件信息
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue 2 + TypeScript + Element UI
+desc: 电催工作台案件信息Tab，展示案件基本信息、借款信息、特征信息，支持INNER/OUTER两套布局
+maturity: L2
+change_history:
+- '2026-06-21: initial L2 extraction'
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: AU_aresui_L1_电催工作台
+  name: 案件信息
+  component: CaseInfoTab
+  route: /collection-workbench/case-info
+  type: tab
+  trigger: null
+  area_id: null
+props:
+- name: caseEventType
+  type: String
+  required: false
+  desc: 案件类型标识，INNER/OUTER决定展示布局
+- name: readInfo
+  type: Object
+  required: false
+  desc: 从父组件传入的只读信息，含caseNumber等
+- name: userData
+  type: Object
+  required: false
+  desc: 'Vuex state: 当前用户数据'
+- name: moreCallCircuitScene
+  type: String
+  required: false
+  desc: 'Vuex state: 更多呼叫线路场景'
+entry_apis:
+- service: CaseInfoSpaceService
+  method: getCaseTags
+  url: /caseTagAdjustApply/getCaseTags
+  method_type: GET
+  desc: 获取客户标签列表
+- service: CaseInfoSpaceService
+  method: queryCaseDetailInfo
+  url: /caseOperatorPageController/queryCaseDetailInfo
+  method_type: GET
+  desc: 查询案件详细信息
+- service: AiParameterConfigurationConfig
+  method: constantconfigQuery
+  url: /constantconfig/query
+  method_type: GET
+  desc: 查询API渠道常量配置
+- service: ConstantConfigService
+  method: queryConstant
+  url: /constantconfig/query
+  method_type: GET
+  desc: 查询任务标记常量
+- service: RoleService
+  method: getConstantconfigQuery
+  url: /constantconfig/query
+  method_type: GET
+  desc: 查询进线来源常量
+layout_tree:
+- area: 案件信息-内部视图
+  type: data_view
+  condition: caseEventType.indexOf("OUTER") < 0
+  children:
+  - component: el-row
+    fields:
+    - label: 客户姓名
+      prop: caseInfo.customerName
+      decorators:
+      - repayLabel标签(逾期结清/欠款结清/部分还款)
+    - label: 客户号
+      prop: caseInfo.caseNumber
+    - label: Uid
+      prop: caseInfo.uid
+    - label: 是否停催
+      prop: caseInfo.stopCollectionStatus
+    - label: 逾期总金额
+      prop: caseInfo.totalOverdueAmount
+      format: toFixed(2)
+    - label: 在贷欠款总本金
+      prop: caseInfo.totalUnpaidPrincipal
+      format: toFixed(2)
+    - label: 在贷欠款总金额
+      prop: caseInfo.totalUnpaidAmount
+      format: toFixed(2)
+    - label: 当期应还金额
+      prop: caseInfo.currentScheduleTotalAmount
+      format: toFixed(2)
+    - label: -7天内到期金额
+      prop: caseInfo.amountDueWithInSevDays
+      condition: caseInfo.tenantCode === "shuhe"
+    - label: 客户总额度
+      prop: caseInfo.totalLimit
+      format: toFixed(2)
+    - label: 逾期天数
+      prop: caseInfo.overdueDays
+    - label: 逾期起始日
+      prop: caseInfo.dueDate
+    - label: 最近一次缴款日期
+      prop: caseInfo.lastRepaymentTime
+    - label: 线下还款时间
+      prop: caseInfo.lastPublicTransferTime
+    - label: 线下还款金额
+      prop: caseInfo.surplusPublicTransferAmount
+    - label: 入账金额
+      prop: caseInfo.offlineIncomingAmount
+    - label: 历史最大逾期天数
+      prop: caseInfo.historyMaxOverduePeriodDays
+    - label: 最近6个月入催次数
+      prop: caseInfo.collectionAllCount
+    - label: 最近6个月M2以上次数
+      prop: caseInfo.collectionM2Count
+    - label: 经办
+      prop: caseInfo.currentCollectorRealName
+    - label: 协催经办
+      prop: caseInfo.assistCollectorRealName
+    - label: 自定义任务标记
+      prop: caseInfo.handworkCodeName
+    - label: 客户管制码
+      prop: caseInfo.controlCode
+      tooltip: controlName(html)
+    - label: API渠道集
+      prop: caseInfo.apiChannelList
+      transform: mapApiChannelList
+    - label: 分润客户
+      prop: caseInfo.frFundSource
+    - label: 外部客户号
+      prop: caseInfo.externalCaseNumber
+    - label: 租户标识
+      prop: tenantName
+      condition: $route.query.workbenchType != "in" && $route.query.ismorecall !==
+        "y"
+    - label: 线路场景
+      prop: moreCallCircuitScene
+      condition: $route.query.ismorecall === "y"
+    - label: 进线来源
+      prop: inComingSoucreName
+      condition: $route.query.workbenchType == "in"
+  - component: el-tag
+    prop: caseInfo.caseTags
+    sub_fields:
+    - description
+    - type
+    - priority
+- area: 案件信息-外部视图
+  type: data_view
+  condition: caseEventType.indexOf("OUTER") >= 0
+  children:
+  - section: 借款基本信息
+    fields:
+    - label: 客户号
+      prop: caseInfo.caseNumber
+    - label: 客户姓名
+      prop: caseInfo.customerName
+    - label: 在贷欠款总金额
+      prop: caseInfo.totalUnpaidAmount
+    - label: 逾期总金额
+      prop: caseInfo.totalOverdueAmount
+    - label: 逾期天数
+      prop: caseInfo.overdueDays
+    - label: 客户管制码
+      prop: caseInfo.controlCode
+    - label: 外部客户号
+      prop: caseInfo.externalCaseNumber
+  - section: 借款辅助信息
+    fields:
+    - label: Uid
+      prop: caseInfo.uid
+    - label: 逾期阶段
+      prop: caseInfo.overdueStatus
+    - label: 逾期起始日
+      prop: caseInfo.dueDate
+    - label: 在贷欠款总本金
+      prop: caseInfo.totalUnpaidPrincipal
+    - label: 当期应还金额
+      prop: caseInfo.currentScheduleTotalAmount
+    - label: -7天内到期金额
+      prop: caseInfo.amountDueWithInSevDays
+    - label: 最近一次缴款日期
+      prop: caseInfo.lastRepaymentTime
+    - label: 历史最大逾期天数
+      prop: caseInfo.historyMaxOverduePeriodDays
+    - label: 历史最大逾期总额
+      prop: caseInfo.historyMaxOverdueAmount
+    - label: 最近6个月入催次数
+      prop: caseInfo.collectionAllCount
+    - label: 最近6个月M2以上次数
+      prop: caseInfo.collectionM2Count
+  - section: 特征信息
+    fields:
+    - label: API标识
+      prop: caseInfo.apiCustomer
+    - label: API渠道集
+      prop: caseInfo.apiChannelList
+    - label: 分润客户
+      prop: caseInfo.frFundSource
+    - label: 是否停催
+      prop: caseInfo.stopCollectionStatus
+    - label: 自定义任务标记
+      prop: caseInfo.handworkCodeName
+  - section: 其他信息
+    fields:
+    - label: 客户总额度
+      prop: caseInfo.totalLimit
+    - label: 线下还款时间
+      prop: caseInfo.lastPublicTransferTime
+    - label: 线下还款金额
+      prop: caseInfo.surplusPublicTransferAmount
+    - label: 入账金额
+      prop: caseInfo.offlineIncomingAmount
+    - label: 经办
+      prop: caseInfo.currentCollectorRealName
+    - label: 协催经办
+      prop: caseInfo.assistCollectorRealName
+  - component: el-tag
+    prop: caseInfo.caseTags
+auth_system:
+  description: 复制控制通过userData.isOpenPaste判断
+  permission_variable_descriptions:
+    isOpenPaste: 是否开启复制粘贴权限
+  hardcoded_permissions:
+    copy_guard: userData.isOpenPaste
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  description: INNER/OUTER双布局切换；caseEventType含OUTER时展示外部视图；特殊案件(caseDetailInfo code=10000017)标记setIsSpeicalCase
+store_interactions:
+  state:
+  - collection-workbench/caseInfo
+  - softphone/moreCallCircuitScene
+  mutations:
+  - collection-workbench/setCaseInfo
+  - collection-workbench/setIsSpeicalCase
+  actions: []
+watchers: []
+emit_events:
+- name: passData
+  payload: caseInfo (案件详情数据)
+  desc: 将queryCaseDetailInfo结果传递给父组件
+test_points:
+- name: 正常加载案件信息
+  desc: mounted时调用refresh()，Promise.all并行请求getCaseTags和queryCaseDetailInfo，页面正确渲染caseInfo所有字段和客户标签
+- name: INNER/OUTER布局切换
+  desc: 当caseEventType包含OUTER时展示外部四段布局（借款基本信息/辅助信息/特征信息/其他信息），否则展示inner扁平布局
+- name: 特殊案件处理
+  desc: queryCaseDetailInfo返回code=10000017时，调用setIsSpeicalCase(true)，不继续渲染
+- name: 复制权限控制
+  desc: 用户无isOpenPaste权限时，复制操作被拦截并提示"禁止复制！"
+- name: 租户条件展示
+  desc: shuhe租户显示-7天内到期金额字段；进线类型显示进线来源；更多呼叫线路显示线路场景

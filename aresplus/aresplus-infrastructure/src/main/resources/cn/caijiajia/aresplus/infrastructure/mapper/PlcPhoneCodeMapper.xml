@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcPhoneCodeMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcPhoneCode" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="telephone_code" property="telephoneCode" jdbcType="VARCHAR" />
+    <result column="phone_code_paraphrase" property="phoneCodeParaphrase" jdbcType="VARCHAR" />
+    <result column="action_code" property="actionCode" jdbcType="VARCHAR" />
+    <result column="action_code_paraphrase" property="actionCodeParaphrase" jdbcType="VARCHAR" />
+    <result column="is_can_contact_person" property="isCanContactPerson" jdbcType="VARCHAR" />
+    <result column="is_can_contact_self" property="isCanContactSelf" jdbcType="VARCHAR" />
+    <result column="priority" property="priority" jdbcType="TINYINT" />
+    <result column="enabled_status" property="enabledStatus" jdbcType="VARCHAR" />
+    <result column="operator_id" property="operatorId" jdbcType="BIGINT" />
+    <result column="operator_real_name" property="operatorRealName" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="money_time_require" property="moneyTimeRequire" jdbcType="VARCHAR" />
+    <result column="ptp_status" property="ptpStatus" jdbcType="VARCHAR" />
+    <result column="collection_type" property="collectionType" jdbcType="VARCHAR" />
+    <result column="purpose" property="purpose" jdbcType="VARCHAR" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `telephone_code`, `phone_code_paraphrase`, `action_code`, `action_code_paraphrase`, 
+    `is_can_contact_person`, `is_can_contact_self`, `priority`, `enabled_status`, `operator_id`, 
+    `operator_real_name`, `created_at`, `updated_at`, `money_time_require`, `ptp_status`, 
+    `collection_type`, `purpose`
+  </sql>
+
+  <select id="findFirstByTelephoneCode" resultMap="BaseResultMap">
+        select
+            <include refid="Base_Column_List"></include>
+        from plc_phone_code
+        where telephone_code = #{phoneCode}
+        order by id desc
+        limit 1
+  </select>
+
+  <select id="selectFirstByTelephoneCode" resultMap="BaseResultMap">
+    select phone_code_paraphrase, telephone_code
+    from plc_phone_code
+    where telephone_code in
+    <foreach item="phoneCode" collection="phoneCodeSet" separator="," open="(" close=")">
+      #{phoneCode,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+  <select id="queryTelephoneCode" resultType="java.lang.String">
+    select telephone_code from plc_phone_code where is_can_contact_person = #{isCanContactPerson}
+  </select>
+
+  <select id="selectCodeByPhoneCodeParaphrase" resultType="java.lang.String">
+    select telephone_code
+    from plc_phone_code
+    where phone_code_paraphrase = #{phoneCodeParaphrase,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+</mapper>

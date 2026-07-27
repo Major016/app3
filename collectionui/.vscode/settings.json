@@ -1,0 +1,167 @@
+{
+  "eslint.useESLintClass": true, // 指定使用新 Engine(>8 默认)
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "eslint.codeAction.showDocumentation": {
+    "enable": true
+  },
+  // 文件自动识别类型映射
+  "files.associations": {
+    ".code-workspace": "jsonc",
+    ".babelrc": "json",
+    ".eslintrc": "jsonc",
+    ".eslintrc*.json": "jsonc",
+    ".stylelintrc": "jsonc",
+    "stylelintrc": "jsonc",
+    ".htmlhintrc": "jsonc",
+    "htmlhintrc": "jsonc",
+    "Procfile*": "shellscript",
+    "README": "markdown"
+  },
+  // 屏蔽文件
+  "files.exclude": {
+    "**/.DS_Store": true
+  },
+  // 搜索文件时是否使用.gitignore和“.ignore文件
+  "search.useIgnoreFiles": true,
+  // 搜索屏蔽文件
+  "search.exclude": {
+    "**/build": true,
+    "**/output": true,
+    "**/dist": true,
+    "**/yarn.lock": true,
+    "**/package-lock.json": true,
+    "**/pnpm-lock.yaml": true,
+    "**/*.log": true,
+    "**/*.pid": true,
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/bower_components": true
+  },
+  // 垂直标尺
+  "editor.rulers": [80, 120],
+  // 换行符
+  "files.eol": "\n",
+  // 保存时是否自动删除多余空格
+  "files.trimTrailingWhitespace": true,
+  // 保存时是否自动插入一行在代码最后
+  "files.insertFinalNewline": true,
+  // 改进项个性化配置
+  "todo-tree.general.tags": ["TODO:", "FIXME:"],
+  "todo-tree.highlights.defaultHighlight": {
+    "gutterIcon": true
+  },
+  "todo-tree.highlights.customHighlight": {
+    "TODO:": {
+      "foreground": "#fff",
+      "background": "#ffbd2a",
+      "iconColour": "#ffbd2a"
+    },
+    "FIXME:": {
+      "foreground": "#fff",
+      "background": "#f06292",
+      "icon": "flame",
+      "iconColour": "#f06292"
+    }
+  },
+  // 指定不同语言插件配置
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  // "eslint.alwaysShowStatus": true,
+  // "eslint.nodePath": "./node_modules",
+  // "eslint.packageManager": "yarn",
+  // 运行linter 的时间
+  "eslint.run": "onType",
+  // 校验语言类型
+  "eslint.probe": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "html",
+    "vue"
+  ],
+  // lint格式化开启
+  // "eslint.format.enable": false,
+  // lint是否对整个工作区开启
+  "eslint.lintTask.enable": false,
+  // js 校验是否开启
+  "javascript.validate.enable": false,
+  // ts 校验是否开启
+  "typescript.validate.enable": false,
+  // html校验是否开启
+  "htmlhint.enable": false,
+  // 样式校验是否开启
+  "stylelint.enable": false,
+  // css 校验
+  "css.validate": false,
+  // scss 校验
+  "scss.validate": false,
+  // less 校验
+  "less.validate": false,
+  // 样式配置
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnType": true,
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnType": true,
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true
+  },
+  "[less]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnType": true,
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true
+  },
+  // json个性化配置
+  "json.format.enable": false,
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "editor.formatOnType": true,
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "editor.formatOnType": true,
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true
+  },
+  // 保存个性化配置
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit",
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
+  },
+  // 保存超时时间
+  "editor.codeActionsOnSaveTimeout": 5000,
+  // 默认格式化扩展
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  // js格式化开启
+  "javascript.format.enable": false,
+  // ts格式化开启
+  "typescript.format.enable": false,
+  // emme插件按tab扩展缩写
+  "emmet.triggerExpansionOnTab": true,
+  // ts包路径
+  "typescript.tsdk": "node_modules/typescript/lib"
+}

@@ -1,0 +1,100 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-添加注记弹框
+name: 添加注记弹框
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: vue
+desc: 电催工作台添加案件注记弹框，支持输入注记内容并校验禁止连续7位以上数字
+maturity: L3
+change_history: []
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: 系统设置-电催工作台
+  name: 添加注记弹框
+  component: src/pages/collection-workbench/dialog/add-remark.vue
+  route: ''
+  type: dialog
+  trigger: null
+  area_id: null
+props:
+- name: urlid
+  type: Number
+  description: 埋点URL ID
+  required: false
+  source: L1 催收工作台
+entry_apis: []
+layout_tree:
+- type: form
+  fields:
+  - label: 注记内容
+    name: remark
+    type: textarea
+    component: el-input
+    required: true
+    validations:
+    - type: required
+      message: 请输入注记内容
+    - type: custom
+      message: 不能含有连续7位及以上的阿拉伯数字
+      rule: /\d{7}/g.test(value)
+- type: button
+  name: 保存
+  trigger: click → save()
+  apis:
+  - name: 新增注记
+    method: POST
+    url: /api/caseOperatorPageController/addCaseRemark
+    service: CaseInfoSpaceService.addCaseRemark
+    request_params:
+      contents: model.remark
+      caseNumber: $route.params.id
+    response_use: 提交成功后提示"新增注记成功"，重置表单，触发 emit addSuccess
+- type: button
+  name: 重置
+  trigger: click → reset()
+  apis: []
+auth_system:
+  description: 无独立权限控制
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic: null
+store_interactions:
+  state: []
+  mutations: []
+  actions: []
+watchers: []
+emit_events:
+- name: addSuccess
+  description: 注记添加成功后通知父组件刷新
+test_points:
+- point: 空内容校验
+  description: 不输入内容点击保存，触发必填校验
+  preconditions:
+  - field: remark
+    description: remark 为空
+  input: 点击保存按钮
+  expected: 表单校验失败，提示"请输入注记内容"
+- point: 连续数字校验
+  description: 输入含连续7位以上数字的内容，触发自定义校验
+  preconditions:
+  - field: remark
+    description: remark 值为 "电话1234567890"
+  input: 点击保存按钮
+  expected: 表单校验失败，提示"不能含有连续7位及以上的阿拉伯数字"
+- point: 正常提交-保存成功
+  description: 输入合规注记内容，点击保存成功
+  preconditions:
+  - field: remark
+    description: remark 值为 "客户承诺下月还款"
+  input: 点击保存按钮
+  expected: 提示"新增注记成功"，表单重置，触发 emit addSuccess
+- point: 重置功能
+  description: 点击重置按钮清空表单
+  preconditions:
+  - field: remark
+    description: remark 已有内容
+  input: 点击重置按钮
+  expected: 表单字段清空

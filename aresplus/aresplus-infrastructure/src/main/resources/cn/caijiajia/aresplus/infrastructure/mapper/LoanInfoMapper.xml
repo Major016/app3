@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.LoanInfoMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.LoanInfo" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="loan_no" property="loanNo" jdbcType="VARCHAR" />
+    <result column="case_number" property="caseNumber" jdbcType="VARCHAR" />
+    <result column="account_no" property="accountNo" jdbcType="VARCHAR" />
+    <result column="overdue_days" property="overdueDays" jdbcType="BIGINT" />
+    <result column="batch_no" property="batchNo" jdbcType="VARCHAR" />
+    <result column="account_limit" property="accountLimit" jdbcType="DECIMAL" />
+    <result column="order_status" property="orderStatus" jdbcType="VARCHAR" />
+    <result column="overdue_status" property="overdueStatus" jdbcType="VARCHAR" />
+    <result column="crt_time" property="crtTime" jdbcType="TIMESTAMP" />
+    <result column="due_date" property="dueDate" jdbcType="VARCHAR" />
+    <result column="account_type" property="accountType" jdbcType="VARCHAR" />
+    <result column="order_type" property="orderType" jdbcType="VARCHAR" />
+    <result column="order_principle" property="orderPrinciple" jdbcType="DECIMAL" />
+    <result column="last_repayment_time" property="lastRepaymentTime" jdbcType="TIMESTAMP" />
+    <result column="fund_channel" property="fundChannel" jdbcType="VARCHAR" />
+    <result column="loan_card_bank" property="loanCardBank" jdbcType="VARCHAR" />
+    <result column="loan_card_no" property="loanCardNo" jdbcType="VARCHAR" />
+    <result column="total_stage" property="totalStage" jdbcType="BIGINT" />
+    <result column="min_overdue_stage" property="minOverdueStage" jdbcType="BIGINT" />
+    <result column="is_special_fund" property="isSpecialFund" jdbcType="VARCHAR" />
+    <result column="order_amount" property="orderAmount" jdbcType="DECIMAL" />
+    <result column="over_date" property="overDate" jdbcType="TIMESTAMP" />
+    <result column="collection_status" property="collectionStatus" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="order_channel" property="orderChannel" jdbcType="VARCHAR" />
+    <result column="api_uid" property="apiUid" jdbcType="VARCHAR" />
+    <result column="data_tag" property="dataTag" jdbcType="VARCHAR" />
+    <result column="tenant_code" property="tenantCode" jdbcType="VARCHAR" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `loan_no`, `case_number`, `account_no`, `overdue_days`, `batch_no`, `account_limit`,
+    `order_status`, `overdue_status`, `crt_time`, `due_date`, `account_type`, `order_type`,
+    `order_principle`, `last_repayment_time`, `fund_channel`, `loan_card_bank`, `loan_card_no`,
+    `total_stage`, `min_overdue_stage`, `is_special_fund`, `order_amount`, `over_date`,
+    `collection_status`, `created_at`, `updated_at`, `order_channel`, `api_uid`, `data_tag`,
+    `tenant_code`
+  </sql>
+
+  <select id="findbyLoanNo" resultMap="BaseResultMap">
+    select
+        <include refid="Base_Column_List"></include>
+    from plc_loan_info
+    where loan_no = #{orderNo}
+  </select>
+
+  <select id="selectCaseNumberByLoanNo" resultType="java.lang.String">
+    select case_number
+    from plc_loan_info
+    where loan_no = #{loanNo, jdbcType=VARCHAR}
+    <if test="caseNumber != null and caseNumber != ''">
+      and case_number = #{caseNumber, jdbcType=VARCHAR}
+    </if>
+  </select>
+
+</mapper>

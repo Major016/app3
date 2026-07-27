@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百炼 Flow 引擎 · 产品与技术方案（逆向）</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fa; padding: 40px 20px; color: #2c3e50; }
+.container { max-width: 1100px; margin: 0 auto; }
+h1 { text-align: center; font-size: 22px; font-weight: 600; color: #1a1a2e; margin-bottom: 6px; }
+.subtitle { text-align: center; font-size: 13px; color: #8899aa; margin-bottom: 36px; }
+
+/* Tab */
+.tab-bar { display: flex; margin-bottom: 24px; border-bottom: 1.5px solid #e3e8ee; flex-wrap: wrap; }
+.tab-btn { padding: 10px 22px; font-size: 13px; font-weight: 600; color: #8899aa; background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1.5px; transition: color .2s, border-color .2s; }
+.tab-btn:hover { color: #556677; }
+.tab-btn.active { color: #4a72b0; border-bottom-color: #4a72b0; }
+
+/* Cards */
+.card { background: #fff; border-radius: 14px; padding: 22px 24px 20px; border: 1.5px solid #e3e8ee; box-shadow: 0 2px 8px rgba(0,0,0,.04); margin-bottom: 16px; }
+.card-sm { background: #fff; border-radius: 10px; padding: 16px; border: 1px solid #e3e8ee; box-shadow: 0 1px 4px rgba(0,0,0,.03); }
+.card.highlight { border-color: #f0b880; background: #fffaf5; }
+.card-accent { background: linear-gradient(135deg,#fafcff,#f0f4ff); border-radius: 14px; padding: 24px; border: 1.5px solid #c9d5f0; box-shadow: 0 2px 12px rgba(100,120,200,.08); margin-bottom: 16px; }
+
+/* Tags */
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.tag-pill { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+.tag-blue { background: #e8f4fd; color: #2a7ab5; }
+.tag-green { background: #e8faf0; color: #2a8a5b; }
+.tag-orange { background: #fdf2e8; color: #b57a2a; }
+.tag-purple { background: #f5f0ff; color: #6b5eaf; }
+.tag-red { background: #fce8e8; color: #b54040; }
+.tag-teal { background: #e0f2f1; color: #00796b; }
+.tag-gray { background: #f0f2f5; color: #8899aa; }
+
+/* Header */
+.box-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0f2f5; }
+.box-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.box-title { font-size: 14px; font-weight: 600; color: #344563; }
+.box-title small { display: block; font-size: 11px; font-weight: 400; color: #999; margin-top: 2px; }
+
+/* Section */
+.section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; margin-top: 24px; }
+.section-title:first-child { margin-top: 0; }
+.section-num { width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.section-label { font-size: 15px; font-weight: 600; color: #344563; }
+
+/* Table */
+.inner-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.inner-table th { padding: 8px 10px; text-align: left; font-weight: 600; color: #344563; background: #f8f9fb; border-bottom: 1.5px solid #e3e8ee; font-size: 11px; }
+.inner-table td { padding: 8px 10px; vertical-align: top; line-height: 1.6; border-bottom: 1px solid #f5f7fa; color: #556677; font-size: 12px; }
+.inner-table tr:last-child td { border-bottom: none; }
+.td-name { font-weight: 600; color: #344563; white-space: nowrap; }
+code { font-size: 11px; background: #f0f2f5; padding: 1px 5px; border-radius: 3px; font-family: "SF Mono","Fira Code",monospace; }
+.code-block { background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 16px 18px; font-size: 11.5px; line-height: 1.7; font-family: "SF Mono","Fira Code",monospace; overflow-x: auto; margin: 10px 0; white-space: pre; }
+.code-block .ck { color: #7dd3fc; }
+.code-block .cs { color: #fbbf24; }
+.code-block .cv { color: #a5f3a0; }
+.code-block .cc { color: #94a3b8; }
+
+/* Flow nodes */
+.vline { width: 2px; height: 18px; background: #d5dbe3; margin: 0 auto; }
+.vline-short { width: 2px; height: 12px; background: #d5dbe3; margin: 0 auto; }
+.flow-node { border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 6px rgba(0,0,0,.04); text-align: center; }
+.flow-node .fn-title { font-size: 13px; font-weight: 600; color: #344563; }
+.flow-node .fn-sub { font-size: 11px; color: #8899aa; margin-top: 3px; }
+.node-start { background: linear-gradient(135deg,#1e293b,#334155); border: 1.5px solid #1e293b; }
+.node-start .fn-title { color: #fff; }
+.node-start .fn-sub { color: rgba(255,255,255,.65); }
+.node-engine { background: linear-gradient(135deg,#fafcff,#f0f4ff); border: 1.5px solid #c9d5f0; }
+.node-process { background: #fff; border: 1.5px solid #e3e8ee; }
+.node-llm { background: #f5f0ff; border: 1.5px solid #d4c5f0; }
+.node-api { background: #f0f4ff; border: 1.5px solid #b0c4f0; }
+.node-end { background: linear-gradient(135deg,#fffaf5,#fff5eb); border: 1.5px solid #f0b880; }
+.node-success { background: linear-gradient(135deg,#f0faf5,#e8faf0); border: 1.5px solid #a0d8b8; }
+.branch-label { font-size: 10px; font-weight: 600; color: #8899aa; margin-bottom: 6px; text-align: center; }
+
+/* Callout */
+.callout { background: #fffdf5; border: 1px solid #f0e6c8; border-radius: 10px; padding: 16px 18px; margin-top: 16px; }
+.callout-title { font-size: 13px; font-weight: 600; color: #8a7340; margin-bottom: 8px; }
+.callout-body { font-size: 12px; color: #6b5e3a; line-height: 1.7; }
+.callout-blue { background: #f0f6ff; border-color: #c0d5f0; }
+.callout-blue .callout-title { color: #2a5a8a; }
+.callout-blue .callout-body { color: #3a5a7a; }
+
+/* Example */
+.example-box { background: #f8fafb; border-radius: 6px; padding: 10px 14px; margin-top: 10px; border: 1px dashed #dde3ea; font-size: 11px; color: #556677; line-height: 1.7; }
+.example-box strong { color: #344563; }
+
+/* Effect / Risk */
+.effect-tag { font-size: 11px; color: #3a8a60; background: #f0faf5; border: 1px solid #a0d8b8; border-radius: 6px; padding: 3px 10px; display: inline-block; }
+.risk-tag { display: inline-block; background: #fef5f5; border: 1px solid #e8a0a0; border-radius: 6px; padding: 3px 10px; font-size: 11px; color: #b04a4a; font-weight: 500; }
+
+/* Pipeline */
+.pipeline { display: flex; align-items: stretch; gap: 0; margin-bottom: 20px; }
+.pipeline-step { flex: 1; background: #fff; border: 1.5px solid #e3e8ee; border-radius: 12px; padding: 14px 12px; position: relative; text-align: center; }
+.pipeline-step:not(:last-child) { margin-right: 28px; }
+.pipeline-step:not(:last-child)::after { content: '→'; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); color: #b0bac5; font-size: 18px; }
+.ps-num { width: 22px; height: 22px; line-height: 22px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; margin: 0 auto 6px; }
+.ps-title { font-size: 12px; font-weight: 600; color: #344563; }
+.ps-sub { font-size: 10px; color: #8899aa; margin-top: 3px; }
+
+/* Node type card */
+.nt-card { border-radius: 10px; padding: 16px; border: 1.5px solid; margin-bottom: 12px; }
+.nt-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.nt-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.nt-name { font-size: 14px; font-weight: 700; }
+.nt-eng { font-size: 11px; font-weight: 400; color: #8899aa; margin-left: 6px; }
+.nt-desc { font-size: 12px; color: #556677; line-height: 1.6; margin-bottom: 10px; }
+.nt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nt-field { font-size: 11px; color: #556677; padding: 4px 8px; background: #f8f9fb; border-radius: 4px; }
+.nt-field strong { color: #344563; }
+
+/* Grid layouts */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* Layer box */
+.layer-box { border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+.layer-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.layer-sub { font-size: 11px; color: #8899aa; margin-bottom: 12px; }
+.layer-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.layer-item { background: #fff; border-radius: 8px; padding: 10px 14px; border: 1px solid; font-size: 12px; }
+.layer-item .li-title { font-weight: 600; color: #344563; font-size: 12px; }
+.layer-item .li-sub { font-size: 10px; color: #8899aa; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>百炼 Flow 对话引擎 · 产品与技术方案</h1>
+  <p class="subtitle">基于「会员退款」Flow JSON 配置逆向工程 · 含产品模型、技术架构、数据模型、运行时引擎完整设计</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="t1">一、产品定位</button>
+    <button class="tab-btn" data-tab="t2">二、概念模型</button>
+    <button class="tab-btn" data-tab="t3">三、节点规范</button>
+    <button class="tab-btn" data-tab="t4">四、条件路由</button>
+    <button class="tab-btn" data-tab="t5">五、技术架构</button>
+    <button class="tab-btn" data-tab="t6">六、数据模型</button>
+    <button class="tab-btn" data-tab="t7">七、运行时引擎</button>
+    <button class="tab-btn" data-tab="t8">八、落地建议</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 1: 产品定位 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel active" id="t1">
+
+    <div class="card">
+      <div class="box-header">
+        <div class="box-icon" style="background:#e8f4fd;">◎</div>
+        <div class="box-title">产品定位<small>百炼对话流编排（Dialog Studio LLM Flow）</small></div>
+      </div>
+      <div style="font-size:12px;color:#556677;line-height:1.8;">
+        一套<strong>确定性流程编排 + LLM 辅助</strong>的对话机器人构建平台。核心思路：<strong>用状态机保证流程可控，用 LLM 解决自然语言理解</strong>。
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#4a72b0;">1</span>
+      <span class="section-label">产品能力矩阵</span>
+    </div>
+    <div class="grid-3">
+      <div class="card-sm">
+        <div style="font-size:13px;font-weight:600;color:#344563;margin-bottom:6px;">可视化流程编排</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;">拖拽式节点画布，配置节点属性、连线条件，所见即所得。JSON 数据结构中的 x/y 坐标即画布位置。</div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:13px;font-weight:600;color:#344563;margin-bottom:6px;">6 种节点类型</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;">固定回复、LLM 生成、多轮对话、API 调用、参数填充、条件判断，覆盖全部对话场景。</div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:13px;font-weight:600;color:#344563;margin-bottom:6px;">3 种条件路由</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;">自动完成、结构化条件（API/Slot/参数判断）、用户意图（LLM 分类），精确控制流程走向。</div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:13px;font-weight:600;color:#344563;margin-bottom:6px;">HTTP 插件服务</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;">声明式 API 接入，定义入参/出参/Mock，支持参数自动填充和 LLM 参数收集。</div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:13px;font-weight:600;color:#344563;margin-bottom:6px;">会话变量（Slot）</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;">会话级变量存储，支持 LLM 提取、API 赋值、手动填充三种来源。</div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:13px;font-weight:600;color:#344563;margin-bottom:6px;">模板引擎</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;">话术中插入 Slot 值、API 出参，运行时动态渲染，语法：<code>${slotVars['x']}</code>。</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">2</span>
+      <span class="section-label">设计哲学：确定性优先，LLM 辅助</span>
+    </div>
+    <div class="card">
+      <div style="display:flex;flex-direction:column;align-items:center;max-width:700px;margin:0 auto;">
+        <!-- Layer 1 -->
+        <div class="flow-node node-start" style="width:80%;">
+          <div class="fn-title">确定性控制层（Flow Engine）</div>
+          <div class="fn-sub">状态机驱动 · 节点跳转 · 条件评估 · 分支路由 · 全部预定义，零幻觉</div>
+        </div>
+        <div class="vline"></div>
+        <div style="display:flex;gap:14px;width:90%;">
+          <div class="flow-node node-llm" style="flex:1;">
+            <div class="fn-title">LLM 辅助层</div>
+            <div class="fn-sub">参数提取 · 意图分类 · 话术润色<br>受限使用，不做流程决策</div>
+          </div>
+          <div class="flow-node node-api" style="flex:1;">
+            <div class="fn-title">API 服务层</div>
+            <div class="fn-sub">HTTP 插件 · 入参/出参声明<br>Mock 测试 · 超时控制</div>
+          </div>
+        </div>
+        <div class="vline"></div>
+        <div class="flow-node node-process" style="width:80%;">
+          <div class="fn-title">会话状态层（Session Context）</div>
+          <div class="fn-sub">Slot 变量 · Vendor 参数 · Service 出参 · 对话历史</div>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:20px;">
+        <div class="callout-title">核心权衡</div>
+        <div class="callout-body">
+          <strong>为什么不让 LLM 做流程决策？</strong><br>
+          · 金融场景合规要求高，话术必须一致，流程不能偏离<br>
+          · LLM 幻觉可能导致错误承诺（如承诺本不支持的全额退款）<br>
+          · 确定性流程可审计、可追溯、可版本管理<br><br>
+          <strong>为什么不完全去掉 LLM？</strong><br>
+          · 用户表达多样，纯规则无法覆盖所有意图变体<br>
+          · 参数提取（如从"上个月买的"提取日期）需要语义理解<br>
+          · 谈判场景需要灵活的多轮对话能力
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#b57a2a;">3</span>
+      <span class="section-label">适用场景画像</span>
+    </div>
+    <div class="grid-2">
+      <div class="card-sm" style="border-color:#a0d8b8;">
+        <div style="font-size:12px;font-weight:600;color:#2a8a5b;margin-bottom:6px;">适合</div>
+        <div style="font-size:11px;color:#556677;line-height:1.7;">
+          · 流程固定、分支可枚举的业务（退款、开通、变更）<br>
+          · 合规要求高、话术需要一致的行业（金融、保险、医疗）<br>
+          · 需要接入多个后端 API 并根据返回值分支的场景<br>
+          · 需要可审计、可追溯的对话流程
+        </div>
+      </div>
+      <div class="card-sm" style="border-color:#e8a0a0;">
+        <div style="font-size:12px;font-weight:600;color:#b04a4a;margin-bottom:6px;">不适合</div>
+        <div style="font-size:11px;color:#556677;line-height:1.7;">
+          · 开放域问答、知识咨询（分支爆炸，无法穷举）<br>
+          · 流程频繁变更的业务（每次改动都要重画流程图）<br>
+          · 需要跨场景灵活切换的复杂对话<br>
+          · 小团队快速迭代（Flow 维护成本随复杂度指数增长）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 2: 概念模型 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t2" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#4a72b0;">1</span>
+      <span class="section-label">核心概念关系图</span>
+    </div>
+    <div class="card-accent">
+      <div style="display:flex;flex-direction:column;align-items:center;max-width:750px;margin:0 auto;">
+        <div class="flow-node node-start" style="width:60%;">
+          <div class="fn-title">Flow（对话流）</div>
+          <div class="fn-sub">一个完整的对话场景，如「会员退款」「账单查询」</div>
+        </div>
+        <div class="vline"></div>
+        <div style="font-size:10px;color:#8899aa;margin:2px 0;">包含</div>
+        <div class="vline-short"></div>
+        <div style="display:flex;gap:14px;width:100%;">
+          <div class="flow-node node-process" style="flex:1;">
+            <div class="fn-title">Node（节点）</div>
+            <div class="fn-sub">流程中的一个步骤<br>6 种类型</div>
+          </div>
+          <div class="flow-node node-process" style="flex:1;">
+            <div class="fn-title">Edge（边）</div>
+            <div class="fn-sub">节点之间的连线<br>3 种条件类型</div>
+          </div>
+          <div class="flow-node node-process" style="flex:1;">
+            <div class="fn-title">Service（服务）</div>
+            <div class="fn-sub">HTTP API 接口<br>声明式配置</div>
+          </div>
+          <div class="flow-node node-process" style="flex:1;">
+            <div class="fn-title">Slot（变量）</div>
+            <div class="fn-sub">会话级状态<br>贯穿全流程</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">2</span>
+      <span class="section-label">六大概念详解</span>
+    </div>
+
+    <div class="card">
+      <table class="inner-table">
+        <thead>
+          <tr>
+            <th style="width:12%;">概念</th>
+            <th style="width:12%;">JSON 字段</th>
+            <th style="width:38%;">定义</th>
+            <th style="width:38%;">逆向发现</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-name">Flow</td>
+            <td><code>flowDef</code></td>
+            <td>一个完整对话场景的顶层容器。包含名称、描述、版本、所有节点/边/服务/变量。</td>
+            <td>字段 <code>name</code>="会员退款"，<code>flowDesc</code>="用户要求退会员订单时执行"，<code>flowType</code>="TEXT"，<code>version</code>="v650"</td>
+          </tr>
+          <tr>
+            <td class="td-name">Node</td>
+            <td><code>llmNodes[]</code></td>
+            <td>流程图中的一个步骤。有唯一 ID、名称、类型（START/RESPONSE）、配置、画布坐标、出边列表。</td>
+            <td>18 个节点。<code>type</code> 只有 START 和 RESPONSE 两种，真正的行为差异由 <code>config.instructionType</code> 决定（6 种）。</td>
+          </tr>
+          <tr>
+            <td class="td-name">Edge</td>
+            <td><code>llmEdges[]</code></td>
+            <td>连接两个节点的有向边。包含条件定义，决定何时触发跳转。</td>
+            <td>36 条边。每条边有 <code>startNodeId</code>→<code>endNodeId</code> + <code>condition</code>。同一个出口可以有多条边（分支）。</td>
+          </tr>
+          <tr>
+            <td class="td-name">Service</td>
+            <td><code>services[]</code></td>
+            <td>HTTP API 接口的声明式定义。包含入参、出参、Mock 数据、超时设置。</td>
+            <td>5 个服务。全部为 <code>type:6</code>（HTTP 插件），<code>invokeType:2</code>，支持 Mock 模式（<code>mock:true</code>）。</td>
+          </tr>
+          <tr>
+            <td class="td-name">Slot</td>
+            <td><code>slots[]</code></td>
+            <td>会话级变量，在流程执行过程中被填充和引用。类似编程语言中的全局变量。</td>
+            <td>3 个 Slot：<code>order_no</code>、<code>pay_amount</code>、<code>hit_sensitive</code>。类型均为 <code>DESC</code>。</td>
+          </tr>
+          <tr>
+            <td class="td-name">VendorParam</td>
+            <td>边中引用</td>
+            <td>随路参数，由上游系统（如 APP/网页）在发起会话时传入。不可在流程内修改。</td>
+            <td>发现 2 个：<code>is_logged_in</code>（登录态）、<code>uid</code>（用户 ID）。在条件和 API 参数中被引用。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#2a8a5b;">3</span>
+      <span class="section-label">三类变量体系</span>
+    </div>
+    <div class="card">
+      <div style="display:flex;flex-direction:column;align-items:center;max-width:700px;margin:0 auto;">
+        <div style="display:flex;gap:14px;width:100%;">
+          <div style="flex:1;border-radius:10px;padding:14px;background:#e0f2f1;border:1.5px solid #b2dfdb;text-align:center;">
+            <div style="font-size:13px;font-weight:700;color:#00796b;">VendorParam</div>
+            <div style="font-size:10px;color:#00796b;margin-top:4px;">上游传入 · 只读</div>
+            <div style="font-size:11px;color:#556677;margin-top:8px;text-align:left;">
+              来源：APP/H5 发起会话时携带<br>
+              引用：<code>VENDOR_PARAM</code><br>
+              示例：<code>is_logged_in</code>, <code>uid</code>
+            </div>
+          </div>
+          <div style="flex:1;border-radius:10px;padding:14px;background:#fdf2e8;border:1.5px solid #f0b880;text-align:center;">
+            <div style="font-size:13px;font-weight:700;color:#b57a2a;">Slot</div>
+            <div style="font-size:10px;color:#b57a2a;margin-top:4px;">流程内填充 · 可读写</div>
+            <div style="font-size:11px;color:#556677;margin-top:8px;text-align:left;">
+              来源：LLM 提取 / API 赋值 / 用户选择<br>
+              引用：<code>slotVars['name']</code><br>
+              示例：<code>order_no</code>, <code>pay_amount</code>
+            </div>
+          </div>
+          <div style="flex:1;border-radius:10px;padding:14px;background:#f0f4ff;border:1.5px solid #b0c4f0;text-align:center;">
+            <div style="font-size:13px;font-weight:700;color:#1d4ed8;">ServiceParam</div>
+            <div style="font-size:10px;color:#1d4ed8;margin-top:4px;">API 返回值 · 只读</div>
+            <div style="font-size:11px;color:#556677;margin-top:8px;text-align:left;">
+              来源：Service 调用后自动写入<br>
+              引用：<code>svcVars['svc.output']</code><br>
+              示例：<code>refundable</code>, <code>refund_amount</code>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="example-box" style="margin-top:14px;">
+        <strong>运行时模板引擎语法（逆向自 runTimeReply 字段）：</strong><br>
+        · Slot 引用：<code>${slotVars['pay_amount']}</code><br>
+        · Service 出参引用：<code>${svcVars['rVasOrderList.output']?.get('refund_amount')}</code><br>
+        · Service 入参引用：<code>${svcVars['rVasOrderList.input']?.get('pay_date')}</code><br>
+        · 安全访问：使用 <code>?.get()</code> 防止空指针
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 3: 节点规范 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t3" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#4a72b0;">★</span>
+      <span class="section-label">六种 instructionType 节点详解</span>
+    </div>
+    <div style="font-size:12px;color:#556677;line-height:1.6;margin-bottom:16px;">
+      节点的 <code>type</code> 只有 START（1个）和 RESPONSE（其余），真正决定行为的是 <code>config.instructionType</code>。
+    </div>
+
+    <!-- Type 1: REPLY_BY_CONFIG -->
+    <div class="nt-card" style="border-color:#b0c4f0;background:#fafcff;">
+      <div class="nt-header">
+        <div class="nt-icon" style="background:#e8f4fd;">≡</div>
+        <div>
+          <span class="nt-name" style="color:#1d4ed8;">REPLY_BY_CONFIG</span>
+          <span class="nt-eng">固定话术回复</span>
+          <span class="tag-pill tag-blue" style="margin-left:8px;">占比 7/18</span>
+        </div>
+      </div>
+      <div class="nt-desc">
+        <strong>行为</strong>：按预设话术模板回复，支持变量插值。LLM <strong>不参与</strong>生成，确保话术 100% 一致。<br>
+        <strong>instructionName</strong>：<code>"严格回复：%s"</code> — 提示引擎输出 desc 中的文本，不允许改写。
+      </div>
+      <div class="nt-fields">
+        <div class="nt-field"><strong>desc[]</strong>：混合内容数组（TEXT + SLOT + SERVICE_PARAM 拼接）</div>
+        <div class="nt-field"><strong>runTimeReply</strong>：运行时模板，含 <code>${}</code> 表达式</div>
+        <div class="nt-field"><strong>endEdgeIds</strong>：出边列表（可选，叶子节点无出边）</div>
+        <div class="nt-field"><strong>advance</strong>：高级模式开关（均为 false）</div>
+      </div>
+      <div class="example-box">
+        <strong>示例 — 「告知可无忧退」节点：</strong><br>
+        desc = ["经核实，您的订单符合退款条件，可为您退款", <code>SERVICE_PARAM:refund_amount</code>, "元，是否确认办理？"]<br>
+        runTimeReply = "经核实...可为您退款<code>${svcVars['rVasRefundEligibility.output']?.get('refund_amount')}</code>元，是否确认办理？"
+      </div>
+    </div>
+
+    <!-- Type 2: REPLY_BY_LLM -->
+    <div class="nt-card" style="border-color:#d4c5f0;background:#faf8ff;">
+      <div class="nt-header">
+        <div class="nt-icon" style="background:#f5f0ff;">◆</div>
+        <div>
+          <span class="nt-name" style="color:#6b5eaf;">REPLY_BY_LLM</span>
+          <span class="nt-eng">LLM 自由生成</span>
+          <span class="tag-pill tag-purple" style="margin-left:8px;">占比 1/18</span>
+        </div>
+      </div>
+      <div class="nt-desc">
+        <strong>行为</strong>：给 LLM 一个提示，让它自由生成回复。<strong>最灵活但最不可控</strong>，本案例中仅用于转人工过渡话术。<br>
+        <strong>instructionName</strong>：<code>"%s"</code> — 直接把 desc 作为 LLM 的指令。
+      </div>
+      <div class="nt-fields">
+        <div class="nt-field"><strong>desc[]</strong>：LLM 的生成指令/提示</div>
+        <div class="nt-field"><strong>runTimeReply</strong>：兜底回复（LLM 失败时使用）</div>
+      </div>
+      <div class="example-box">
+        <strong>示例 — 「用户有其他退款问题转人工」节点：</strong><br>
+        desc = "好的了解，您的问题是xxx，帮您转接人工客服进一步处"<br>
+        LLM 需要根据对话上下文填充 "xxx" 部分。
+      </div>
+    </div>
+
+    <!-- Type 3: REPLY_BY_CONVERSATION -->
+    <div class="nt-card" style="border-color:#f0b880;background:#fffaf5;">
+      <div class="nt-header">
+        <div class="nt-icon" style="background:#fdf2e8;">&#9672;</div>
+        <div>
+          <span class="nt-name" style="color:#b57a2a;">REPLY_BY_CONVERSATION</span>
+          <span class="nt-eng">多轮对话</span>
+          <span class="tag-pill tag-orange" style="margin-left:8px;">占比 1/18</span>
+        </div>
+      </div>
+      <div class="nt-desc">
+        <strong>行为</strong>：LLM 在给定目标下进行多轮对话。节点不会立即跳出，而是持续与用户交互，直到触发某个出边条件。<br>
+        <strong>instructionName</strong>：<code>"%s"</code> — desc 作为对话目标指令。<br>
+        <strong>独有字段</strong>：<code>contentSummary</code> — 对话目标的简要摘要。
+      </div>
+      <div class="nt-fields">
+        <div class="nt-field"><strong>desc[]</strong>：对话目标指令 + 变量引用</div>
+        <div class="nt-field"><strong>contentSummary</strong>：目标摘要（给人看的）</div>
+        <div class="nt-field"><strong>endEdgeIds</strong>：4 条出边（同意/放弃/全额/其他问题）</div>
+        <div class="nt-field"><strong>runTimeReply</strong>：首轮回复模板</div>
+      </div>
+      <div class="example-box">
+        <strong>示例 — 「部分退款谈判」节点：</strong><br>
+        contentSummary = "1. 告知用户退款方案：原订单pay_amount元，可退refund_amount元，确认否？ 2. 若拒绝，重复告知。"<br>
+        LLM 在此节点内持续循环，直到用户表达「同意」「放弃」「要全额」「其他问题」之一，才跳出。
+      </div>
+    </div>
+
+    <!-- Type 4: CALL_API -->
+    <div class="nt-card" style="border-color:#b0c4f0;background:#f8faff;">
+      <div class="nt-header">
+        <div class="nt-icon" style="background:#e8f4fd;">▷</div>
+        <div>
+          <span class="nt-name" style="color:#1d4ed8;">CALL_API</span>
+          <span class="nt-eng">调用 API</span>
+          <span class="tag-pill tag-blue" style="margin-left:8px;">占比 5/18</span>
+        </div>
+      </div>
+      <div class="nt-desc">
+        <strong>行为</strong>：三步走 — ① 收集缺失参数（LLM 向用户提问）→ ② 调用 HTTP 接口 → ③ 根据返回值分支。<br>
+        <strong>instructionName</strong>：<code>"根据API: %s的定义询问参数并调用"</code>
+      </div>
+      <div class="nt-fields">
+        <div class="nt-field"><strong>desc[].type=SERVICE</strong>：绑定的 Service 引用</div>
+        <div class="nt-field"><strong>assignParams[]</strong>：自动赋值参数（从 Slot/Vendor 取）</div>
+        <div class="nt-field"><strong>collectParamRule</strong>：LLM 收集参数的指令</div>
+        <div class="nt-field"><strong>maxStayCount</strong>：最大重试轮数</div>
+        <div class="nt-field"><strong>timeout</strong>：API 超时时间 (ms)</div>
+        <div class="nt-field"><strong>endEdgeIds</strong>：出边（按 API 返回值分支）</div>
+      </div>
+      <div class="example-box">
+        <strong>参数来源优先级：</strong><br>
+        1. <code>assignParams</code>：自动从 Slot/VendorParam 填充（无需问用户）<br>
+        2. <code>collectParamRule</code>：缺失参数由 LLM 向用户提问收集<br>
+        3. <code>llmNodeCollectParams</code>：每个待收集参数的详细追问配置
+      </div>
+    </div>
+
+    <!-- Type 5: FILL_SLOT -->
+    <div class="nt-card" style="border-color:#f0b880;background:#fffcf8;">
+      <div class="nt-header">
+        <div class="nt-icon" style="background:#fdf2e8;">◈</div>
+        <div>
+          <span class="nt-name" style="color:#b57a2a;">FILL_SLOT</span>
+          <span class="nt-eng">填充变量</span>
+          <span class="tag-pill tag-orange" style="margin-left:8px;">占比 3/18</span>
+        </div>
+      </div>
+      <div class="nt-desc">
+        <strong>行为</strong>：向用户展示信息并收集选择，将结果写入 Slot。与 CALL_API 的区别：不调接口，纯参数收集。<br>
+        <strong>instructionName</strong>：<code>"%s"</code> — desc 作为展示和收集指令。
+      </div>
+      <div class="nt-fields">
+        <div class="nt-field"><strong>desc[]</strong>：目标 Slot 引用列表</div>
+        <div class="nt-field"><strong>collectParamRule</strong>：收集指令（含话术模板）</div>
+        <div class="nt-field"><strong>llmNodeCollectParams[]</strong>：每个 Slot 的收集规则</div>
+        <div class="nt-field"><strong>maxStayCount</strong>：最大轮数（超过则跳出）</div>
+      </div>
+      <div class="example-box">
+        <strong>三种用法（逆向发现）：</strong><br>
+        · <strong>请用户选单</strong>：展示订单列表 → 用户选择 → 填充 order_no + pay_amount<br>
+        · <strong>请用户确认</strong>：展示单笔订单 → 用户确认 → 填充 order_no + pay_amount<br>
+        · <strong>敏感词检测</strong>：LLM 分析用户发言 → 填充 hit_sensitive = 0 或 1
+      </div>
+    </div>
+
+    <!-- Type 6: JUDGEMENT -->
+    <div class="nt-card" style="border-color:#e3e8ee;background:#f8f9fb;">
+      <div class="nt-header">
+        <div class="nt-icon" style="background:#f0f2f5;">⇌</div>
+        <div>
+          <span class="nt-name" style="color:#374151;">JUDGEMENT</span>
+          <span class="nt-eng">条件判断</span>
+          <span class="tag-pill tag-gray" style="margin-left:8px;">占比 1/18</span>
+        </div>
+      </div>
+      <div class="nt-desc">
+        <strong>行为</strong>：纯条件判断，不与用户交互，不调 LLM。直接评估条件，跳转到对应分支。<br>
+        <strong>instructionName</strong>：<code>"%s"</code>，desc 为空。
+      </div>
+      <div class="nt-fields">
+        <div class="nt-field"><strong>desc[]</strong>：空（无回复内容）</div>
+        <div class="nt-field"><strong>endEdgeIds</strong>：出边（按条件跳转）</div>
+      </div>
+      <div class="example-box">
+        <strong>示例 — 「是否登录」节点：</strong><br>
+        出边 1：is_logged_in == 1 → 查询订单列表<br>
+        出边 2：is_logged_in == 0 → 提示用户去登录
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="callout">
+      <div class="callout-title">节点类型使用策略总结</div>
+      <div class="callout-body">
+        <strong>REPLY_BY_CONFIG</strong>：关键话术（告知结果/感谢/转人工）→ 确保一致性<br>
+        <strong>CALL_API</strong>：需要后端数据支撑的步骤 → 先收集参数再调接口<br>
+        <strong>FILL_SLOT</strong>：需要用户选择/确认的步骤 → 展示信息收集结果<br>
+        <strong>REPLY_BY_CONVERSATION</strong>：需要多轮协商的步骤 → LLM 灵活应对<br>
+        <strong>REPLY_BY_LLM</strong>：过渡性话术 → LLM 简单生成<br>
+        <strong>JUDGEMENT</strong>：纯技术分支 → 不与用户交互
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 4: 条件路由 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t4" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#4a72b0;">1</span>
+      <span class="section-label">三种条件类型（Edge Condition）</span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card-sm" style="border-color:#a0d8b8;">
+        <div style="font-size:13px;font-weight:700;color:#2a8a5b;margin-bottom:6px;">ALWAYS_TRUE</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;margin-bottom:6px;">
+          <strong>自动完成</strong>：节点完成后无条件跳转。<br>
+          用于 FILL_SLOT 参数收集完毕后的自动流转。
+        </div>
+        <span class="tag-pill tag-green">无需判断 · 自动触发</span>
+        <div class="example-box" style="margin-top:8px;">
+          用户选完订单 → 自动进入挽留节点<br>
+          <strong>占比</strong>：2/36 条边
+        </div>
+      </div>
+      <div class="card-sm" style="border-color:#b0c4f0;">
+        <div style="font-size:13px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">CONDITION_EDGE</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;margin-bottom:6px;">
+          <strong>结构化条件</strong>：按 API 返回值 / Slot 值 / VendorParam 进行判断。<br>
+          支持 EQUAL、GREATER_THAN_OR_EQUAL 等运算符，AND/OR 组合。
+        </div>
+        <span class="tag-pill tag-blue">确定性判断 · 零 LLM</span>
+        <div class="example-box" style="margin-top:8px;">
+          refundable == true → 可退分支<br>
+          count >= 2 → 多订单分支<br>
+          <strong>占比</strong>：16/36 条边
+        </div>
+      </div>
+      <div class="card-sm" style="border-color:#d4c5f0;">
+        <div style="font-size:13px;font-weight:700;color:#6b5eaf;margin-bottom:6px;">USER_SAY</div>
+        <div style="font-size:11px;color:#556677;line-height:1.6;margin-bottom:6px;">
+          <strong>用户意图</strong>：由 LLM 对用户发言进行意图分类，匹配预定义的意图标签。<br>
+          可配置 subTitles（例句）辅助 LLM 理解。
+        </div>
+        <span class="tag-pill tag-purple">LLM 意图分类</span>
+        <div class="example-box" style="margin-top:8px;">
+          "用户放弃退款"、"用户同意部分退"<br>
+          "用户坚持要求退款" + 例句：["我必须退款", "请帮我解决退款问题"]<br>
+          <strong>占比</strong>：18/36 条边
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">2</span>
+      <span class="section-label">CONDITION_EDGE 条件模型（逆向 JSON 结构）</span>
+    </div>
+    <div class="card">
+      <div class="code-block"><span class="cc">// 边的 condition 结构</span>
+{
+  <span class="ck">"desc"</span>: [{
+    <span class="ck">"type"</span>: <span class="cs">"CONDITION_EDGE"</span>,
+    <span class="ck">"title"</span>: <span class="cs">"不可退"</span>,                     <span class="cc">// 显示名称</span>
+    <span class="ck">"conditionRuntimeExpression"</span>: <span class="cs">"API xxx的输出参数refundable等于false"</span>,  <span class="cc">// 人类可读描述</span>
+    <span class="ck">"structConditionsGroup"</span>: {
+      <span class="ck">"relation"</span>: <span class="cs">"or"</span>,                  <span class="cc">// 组合关系：or | and</span>
+      <span class="ck">"structConditions"</span>: [{
+        <span class="ck">"conditionType"</span>: <span class="cs">"EQUAL"</span>,        <span class="cc">// 运算符：EQUAL | GREATER_THAN_OR_EQUAL | ...</span>
+        <span class="ck">"param"</span>: {
+          <span class="ck">"type"</span>: <span class="cs">"SERVICE_PARAM"</span>,      <span class="cc">// 参数类型：SERVICE_PARAM | SLOT | VENDOR_PARAM</span>
+          <span class="ck">"enTitle"</span>: <span class="cs">"rVasRefundEligibility.output.refundable"</span>,
+          <span class="ck">"id"</span>: <span class="cs">"-uuid.output.refundable"</span>
+        },
+        <span class="ck">"value"</span>: {
+          <span class="ck">"type"</span>: <span class="cs">"TEXT"</span>,               <span class="cc">// 比较值类型（固定为 TEXT）</span>
+          <span class="ck">"title"</span>: <span class="cs">"false"</span>              <span class="cc">// 比较值</span>
+        }
+      }]
+    }
+  }]
+}</div>
+      <div style="font-size:12px;color:#556677;line-height:1.7;margin-top:12px;">
+        <strong>逆向发现的运算符</strong>：<code>EQUAL</code>（等于）、<code>GREATER_THAN_OR_EQUAL</code>（大于等于）。推测还支持 GREATER_THAN、LESS_THAN、NOT_EQUAL 等。<br>
+        <strong>参数来源</strong>：<code>SERVICE_PARAM</code>（API 出参）、<code>SLOT</code>（会话变量）、<code>VENDOR_PARAM</code>（随路参数）。
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#b57a2a;">3</span>
+      <span class="section-label">USER_SAY 意图模型</span>
+    </div>
+    <div class="card">
+      <div class="code-block"><span class="cc">// USER_SAY 条件结构</span>
+{
+  <span class="ck">"type"</span>: <span class="cs">"USER_SAY"</span>,
+  <span class="ck">"title"</span>: <span class="cs">"用户坚持要求退款"</span>,          <span class="cc">// 意图标签（LLM 分类目标）</span>
+  <span class="ck">"subTitles"</span>: [                         <span class="cc">// 例句（可选，辅助 LLM 理解）</span>
+    <span class="cs">"我必须退款"</span>,
+    <span class="cs">"我要继续申请退款"</span>,
+    <span class="cs">"请帮我解决退款问题"</span>
+  ]
+}</div>
+      <div style="font-size:12px;color:#556677;line-height:1.7;margin-top:12px;">
+        <strong>工作机制</strong>：当一个节点有多条 USER_SAY 出边时，引擎将所有意图标签 + 例句打包成一个<strong>多分类 Prompt</strong>，发给 LLM，让它判断用户发言属于哪个意图，然后走对应分支。
+      </div>
+
+      <div style="margin-top:14px;font-size:12px;font-weight:600;color:#344563;">本案例中所有 USER_SAY 意图标签：</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <span class="tag tag-purple">用户要求退增值订单</span>
+        <span class="tag tag-purple">用户坚持要求退款</span>
+        <span class="tag tag-purple">用户放弃退款</span>
+        <span class="tag tag-purple">用户同意无忧退</span>
+        <span class="tag tag-purple">用户同意部分退</span>
+        <span class="tag tag-purple">用户同意全额退</span>
+        <span class="tag tag-purple">用户要求全额退款</span>
+        <span class="tag tag-purple">用户有其他退款问题</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#b04a4a;">4</span>
+      <span class="section-label">路由评估优先级（推测）</span>
+    </div>
+    <div class="card">
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#1e293b;">1</div>
+          <div class="ps-title">ALWAYS_TRUE</div>
+          <div class="ps-sub">最高优先级<br>节点完成即触发</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#4a72b0;">2</div>
+          <div class="ps-title">CONDITION_EDGE</div>
+          <div class="ps-sub">中优先级<br>评估结构化条件</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#6b5eaf;">3</div>
+          <div class="ps-title">USER_SAY</div>
+          <div class="ps-sub">最低优先级<br>需要等用户输入</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <strong>推测逻辑</strong>：CALL_API 节点执行完后，先评估 CONDITION_EDGE（API 返回值判断），不需要等用户。<br>
+        REPLY_BY_CONFIG/CONVERSATION 节点回复后，等用户输入，再用 LLM 做 USER_SAY 意图分类。<br>
+        FILL_SLOT 节点收集完所有 Slot 后，ALWAYS_TRUE 自动触发。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 5: 技术架构 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t5" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#1e293b;">1</span>
+      <span class="section-label">系统总体架构</span>
+    </div>
+    <div class="card">
+      <div style="display:flex;flex-direction:column;align-items:center;max-width:800px;margin:0 auto;gap:0;">
+        <!-- 接入层 -->
+        <div style="width:100%;background:#f8f9fb;border:1.5px solid #e5e7eb;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:10px;">接入层 · Channel Layer</div>
+          <div style="display:flex;gap:10px;">
+            <div class="layer-item" style="flex:1;border-color:#e5e7eb;text-align:center;">
+              <div class="li-title">APP SDK</div>
+              <div class="li-sub">携带 VendorParam</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#e5e7eb;text-align:center;">
+              <div class="li-title">H5 WebSocket</div>
+              <div class="li-sub">实时双向通信</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#e5e7eb;text-align:center;">
+              <div class="li-title">API 网关</div>
+              <div class="li-sub">RESTful / gRPC</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vline"></div>
+
+        <!-- 引擎层 -->
+        <div style="width:100%;background:linear-gradient(135deg,#fafcff,#f0f4ff);border:1.5px solid #c9d5f0;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:10px;">核心引擎层 · Flow Engine</div>
+          <div style="display:flex;gap:10px;">
+            <div class="layer-item" style="flex:1;border-color:#c9d5f0;">
+              <div class="li-title">状态机引擎</div>
+              <div class="li-sub">节点跳转 · 状态维护<br>当前节点 + 等待事件</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#c9d5f0;">
+              <div class="li-title">条件评估器</div>
+              <div class="li-sub">CONDITION_EDGE 求值<br>运算符 + 组合逻辑</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#c9d5f0;">
+              <div class="li-title">模板引擎</div>
+              <div class="li-sub">变量插值 · ${} 语法<br>安全访问 ?.get()</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#c9d5f0;">
+              <div class="li-title">会话管理器</div>
+              <div class="li-sub">Session 上下文<br>Slot / SvcVars 存储</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vline"></div>
+
+        <!-- 能力层 -->
+        <div style="display:flex;gap:12px;width:100%;">
+          <div style="flex:1;background:#f5f0ff;border:1.5px solid #d4c5f0;border-radius:12px;padding:16px;">
+            <div style="font-size:12px;font-weight:700;color:#6b5eaf;margin-bottom:10px;">LLM 服务层</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="layer-item" style="border-color:#d4c5f0;">
+                <div class="li-title">意图分类</div>
+                <div class="li-sub">USER_SAY 多分类</div>
+              </div>
+              <div class="layer-item" style="border-color:#d4c5f0;">
+                <div class="li-title">参数提取</div>
+                <div class="li-sub">FILL_SLOT / CALL_API 参数收集</div>
+              </div>
+              <div class="layer-item" style="border-color:#d4c5f0;">
+                <div class="li-title">对话生成</div>
+                <div class="li-sub">CONVERSATION / LLM 节点</div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1;background:#f0f4ff;border:1.5px solid #b0c4f0;border-radius:12px;padding:16px;">
+            <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:10px;">API 网关层</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="layer-item" style="border-color:#b0c4f0;">
+                <div class="li-title">HTTP 插件执行器</div>
+                <div class="li-sub">请求构建 · 超时控制 · 重试</div>
+              </div>
+              <div class="layer-item" style="border-color:#b0c4f0;">
+                <div class="li-title">Mock 服务</div>
+                <div class="li-sub">开发调试用 · mockJson</div>
+              </div>
+              <div class="layer-item" style="border-color:#b0c4f0;">
+                <div class="li-title">响应解析器</div>
+                <div class="li-sub">JSON → ServiceParam 映射</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vline"></div>
+
+        <!-- 存储层 -->
+        <div style="width:100%;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:10px;">存储层 · Storage</div>
+          <div style="display:flex;gap:10px;">
+            <div class="layer-item" style="flex:1;border-color:#bbf7d0;text-align:center;">
+              <div class="li-title">Flow 配置库</div>
+              <div class="li-sub">JSON 存储 · 版本管理</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#bbf7d0;text-align:center;">
+              <div class="li-title">Session Store</div>
+              <div class="li-sub">Redis · 会话上下文</div>
+            </div>
+            <div class="layer-item" style="flex:1;border-color:#bbf7d0;text-align:center;">
+              <div class="li-title">对话日志</div>
+              <div class="li-sub">全链路追踪 · 审计</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">2</span>
+      <span class="section-label">LLM 调用策略（逆向推测）</span>
+    </div>
+    <div class="card">
+      <table class="inner-table">
+        <thead>
+          <tr>
+            <th>调用场景</th>
+            <th>触发时机</th>
+            <th>Prompt 构建方式</th>
+            <th>输出格式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-name">USER_SAY 意图分类</td>
+            <td>节点回复后，等用户输入</td>
+            <td>将所有出边的 title + subTitles 组装为多分类 Prompt</td>
+            <td>结构化：返回匹配的意图标签 ID</td>
+          </tr>
+          <tr>
+            <td class="td-name">CALL_API 参数收集</td>
+            <td>API 所需参数缺失时</td>
+            <td>API 定义 + collectParamRule + 对话历史</td>
+            <td>结构化：提取的参数值 JSON</td>
+          </tr>
+          <tr>
+            <td class="td-name">FILL_SLOT 参数收集</td>
+            <td>Slot 值为空时</td>
+            <td>collectParamRule + ServiceParam（展示数据）+ 对话历史</td>
+            <td>结构化：Slot 名 → 值映射</td>
+          </tr>
+          <tr>
+            <td class="td-name">CONVERSATION 多轮</td>
+            <td>节点激活期间每轮</td>
+            <td>desc 指令 + 变量上下文 + 全对话历史</td>
+            <td>自由文本（回复用户）</td>
+          </tr>
+          <tr>
+            <td class="td-name">REPLY_BY_LLM 生成</td>
+            <td>节点激活时（一次）</td>
+            <td>desc 指令 + 对话历史</td>
+            <td>自由文本（回复用户）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#b04a4a;">3</span>
+      <span class="section-label">Service（HTTP 插件）技术规格</span>
+    </div>
+    <div class="card">
+      <div class="code-block"><span class="cc">// Service 配置结构（逆向自 services[].config JSON 字符串）</span>
+{
+  <span class="ck">"httpPluginConfigDTO"</span>: {
+    <span class="ck">"method"</span>: <span class="cs">"GET"</span>,           <span class="cc">// HTTP 方法</span>
+    <span class="ck">"mock"</span>: <span class="cv">true</span>,              <span class="cc">// 是否使用 Mock（开发调试）</span>
+    <span class="ck">"url"</span>: <span class="cs">"https://..."</span>       <span class="cc">// 真实接口地址</span>
+  },
+  <span class="ck">"input"</span>: [{                   <span class="cc">// 入参定义</span>
+    <span class="ck">"key"</span>: <span class="cs">"order_no"</span>,
+    <span class="ck">"required"</span>: <span class="cv">true</span>,
+    <span class="ck">"type"</span>: <span class="cs">"String"</span>,
+    <span class="ck">"valueSource"</span>: <span class="cs">"MODEL_IDENTIFICATION"</span>,  <span class="cc">// 参数来源：LLM 识别</span>
+    <span class="ck">"description"</span>: [{ <span class="ck">"title"</span>: <span class="cs">"订单号"</span> }]
+  }],
+  <span class="ck">"output"</span>: [{                  <span class="cc">// 出参定义</span>
+    <span class="ck">"key"</span>: <span class="cs">"refundable"</span>,
+    <span class="ck">"type"</span>: <span class="cs">"Boolean"</span>,         <span class="cc">// 类型：String | Number | Boolean | List</span>
+    <span class="ck">"description"</span>: [{ <span class="ck">"title"</span>: <span class="cs">"是否可退"</span> }],
+    <span class="ck">"listDefinition"</span>: { ... }   <span class="cc">// List 类型的子结构定义</span>
+  }],
+  <span class="ck">"mockJson"</span>: <span class="cs">"{...}"</span>,          <span class="cc">// Mock 返回数据（JSON 字符串）</span>
+  <span class="ck">"httpParams"</span>: { <span class="ck">"header"</span>: [] }  <span class="cc">// 自定义 HTTP 头</span>
+}
+
+<span class="cc">// 外层 Service 元数据</span>
+{
+  <span class="ck">"serviceName"</span>: <span class="cs">"rVasOrderList"</span>,
+  <span class="ck">"serviceDesc"</span>: <span class="cs">"查询增值订单列表"</span>,
+  <span class="ck">"serviceUUID"</span>: <span class="cs">"-bcb79f5b-..."</span>,
+  <span class="ck">"type"</span>: <span class="cv">6</span>,                    <span class="cc">// 6 = HTTP 插件</span>
+  <span class="ck">"invokeType"</span>: <span class="cv">2</span>,               <span class="cc">// 调用方式</span>
+  <span class="ck">"returnType"</span>: <span class="cv">1</span>,               <span class="cc">// 返回类型</span>
+  <span class="ck">"timeout"</span>: <span class="cv">3000</span>               <span class="cc">// 超时 ms</span>
+}</div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 6: 数据模型 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t6" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#1e293b;">1</span>
+      <span class="section-label">顶层 JSON 结构</span>
+    </div>
+    <div class="card">
+      <div class="code-block">{
+  <span class="ck">"commands"</span>: [],                <span class="cc">// 预留：命令扩展</span>
+  <span class="ck">"entities"</span>: [],                <span class="cc">// 预留：实体定义</span>
+  <span class="ck">"flowDef"</span>: {
+    <span class="ck">"name"</span>: <span class="cs">"会员退款"</span>,          <span class="cc">// Flow 名称</span>
+    <span class="ck">"flowDesc"</span>: <span class="cs">"用户要求退会员订单时执行"</span>,
+    <span class="ck">"flowType"</span>: <span class="cs">"TEXT"</span>,          <span class="cc">// 流程类型（TEXT = 文本对话）</span>
+    <span class="ck">"version"</span>: <span class="cs">"v650"</span>,           <span class="cc">// 版本号</span>
+    <span class="ck">"knowledgeMetas"</span>: [],         <span class="cc">// 知识库绑定（本案例未用）</span>
+    <span class="ck">"llmNodes"</span>: [ ... ],          <span class="cc">// 节点数组 (18)</span>
+    <span class="ck">"llmEdges"</span>: [ ... ],          <span class="cc">// 边数组 (36)</span>
+    <span class="ck">"services"</span>: [ ... ],          <span class="cc">// 服务数组 (5)</span>
+    <span class="ck">"slots"</span>: [ ... ]              <span class="cc">// 变量数组 (3)</span>
+  }
+}</div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#4a72b0;">2</span>
+      <span class="section-label">Node 数据模型</span>
+    </div>
+    <div class="card">
+      <div class="code-block">{
+  <span class="ck">"id"</span>: <span class="cs">"uuid"</span>,                  <span class="cc">// 唯一 ID</span>
+  <span class="ck">"name"</span>: <span class="cs">"查询订单列表"</span>,         <span class="cc">// 显示名称</span>
+  <span class="ck">"type"</span>: <span class="cs">"RESPONSE"</span>,             <span class="cc">// START | RESPONSE</span>
+  <span class="ck">"x"</span>: <span class="cv">0.0</span>, <span class="ck">"y"</span>: <span class="cv">125.0</span>,           <span class="cc">// 画布坐标</span>
+  <span class="ck">"endEdgeIds"</span>: [<span class="cs">"edge-1"</span>, ...],  <span class="cc">// 出边 ID 列表</span>
+  <span class="ck">"config"</span>: {
+    <span class="ck">"instructionType"</span>: <span class="cs">"CALL_API"</span>, <span class="cc">// 节点行为类型（6 种之一）</span>
+    <span class="ck">"instructionName"</span>: <span class="cs">"根据API: %s的定义询问参数并调用"</span>,  <span class="cc">// 指令模板</span>
+    <span class="ck">"desc"</span>: [                       <span class="cc">// 混合内容数组</span>
+      { <span class="ck">"type"</span>: <span class="cs">"SERVICE"</span>, <span class="ck">"enTitle"</span>: <span class="cs">"rVasOrderList"</span>, <span class="ck">"id"</span>: <span class="cs">"uuid"</span> },
+      { <span class="ck">"type"</span>: <span class="cs">"TEXT"</span>, <span class="ck">"title"</span>: <span class="cs">"一段文字"</span> },
+      { <span class="ck">"type"</span>: <span class="cs">"SLOT"</span>, <span class="ck">"enTitle"</span>: <span class="cs">"order_no"</span>, <span class="ck">"id"</span>: <span class="cs">"25697"</span> },
+      { <span class="ck">"type"</span>: <span class="cs">"SERVICE_PARAM"</span>, <span class="ck">"enTitle"</span>: <span class="cs">"svc.output.field"</span> }
+    ],
+    <span class="ck">"runTimeReply"</span>: <span class="cs">"模板 ${slotVars['x']} 文字 ${svcVars['y']?.get('z')}"</span>,
+    <span class="ck">"assignParams"</span>: [{              <span class="cc">// 自动赋值（CALL_API 专用）</span>
+      <span class="ck">"paramName"</span>: <span class="cs">"uid"</span>,
+      <span class="ck">"type"</span>: <span class="cs">"INPUT"</span>,
+      <span class="ck">"value"</span>: { <span class="ck">"type"</span>: <span class="cs">"VENDOR_PARAM"</span>, <span class="ck">"enTitle"</span>: <span class="cs">"uid"</span> }
+    }],
+    <span class="ck">"collectParamRule"</span>: [{ <span class="ck">"title"</span>: <span class="cs">"收集xxx"</span>, <span class="ck">"type"</span>: <span class="cs">"TEXT"</span> }],  <span class="cc">// LLM 收集指令</span>
+    <span class="ck">"collectParamType"</span>: <span class="cs">"PROMPT"</span>,  <span class="cc">// 收集方式</span>
+    <span class="ck">"llmNodeCollectParams"</span>: [{     <span class="cc">// 逐参数收集配置</span>
+      <span class="ck">"id"</span>: <span class="cs">"25697"</span>,
+      <span class="ck">"paramName"</span>: <span class="cs">"order_no"</span>,
+      <span class="ck">"rule"</span>: [{ <span class="ck">"title"</span>: <span class="cs">"订单号"</span> }],
+      <span class="ck">"type"</span>: <span class="cs">"INPUT"</span>,
+      <span class="ck">"askReplies"</span>: [{               <span class="cc">// 追问话术</span>
+        <span class="ck">"type"</span>: <span class="cs">"REPLY_BY_LLM"</span>,
+        <span class="ck">"replyByPrompt"</span>: [{ <span class="ck">"title"</span>: <span class="cs">"询问用户order_no的参数值"</span> }]
+      }]
+    }],
+    <span class="ck">"maxStayCount"</span>: <span class="cv">2</span>,             <span class="cc">// 最大停留轮数</span>
+    <span class="ck">"timeout"</span>: <span class="cv">3000</span>,                <span class="cc">// API 超时 ms</span>
+    <span class="ck">"advance"</span>: <span class="cv">false</span>,               <span class="cc">// 高级模式</span>
+    <span class="ck">"commands"</span>: [],                 <span class="cc">// 预留</span>
+    <span class="ck">"contentSummary"</span>: <span class="cs">"..."</span>         <span class="cc">// CONVERSATION 节点专用</span>
+  }
+}</div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">3</span>
+      <span class="section-label">desc[] 混合内容模型（核心设计）</span>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:#556677;line-height:1.7;margin-bottom:12px;">
+        <code>desc[]</code> 是整套系统的<strong>核心数据结构</strong>，既用于编辑器渲染，也用于运行时拼接。它是一个<strong>有序的混合内容块数组</strong>，每个块通过 <code>type</code> 区分：
+      </div>
+      <table class="inner-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">type</th>
+            <th style="width:22%;">含义</th>
+            <th style="width:30%;">关键字段</th>
+            <th style="width:30%;">运行时行为</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TEXT</code></td>
+            <td>纯文本片段</td>
+            <td><code>title</code>：文本内容</td>
+            <td>直接输出</td>
+          </tr>
+          <tr>
+            <td><code>SLOT</code></td>
+            <td>引用 Slot 变量</td>
+            <td><code>enTitle</code>：变量名<br><code>id</code>：slotId</td>
+            <td>替换为 <code>slotVars['name']</code> 的值</td>
+          </tr>
+          <tr>
+            <td><code>SERVICE</code></td>
+            <td>引用 Service（整个服务）</td>
+            <td><code>enTitle</code>：服务名<br><code>id</code>：serviceUUID</td>
+            <td>触发 API 调用</td>
+          </tr>
+          <tr>
+            <td><code>SERVICE_PARAM</code></td>
+            <td>引用 Service 的某个参数</td>
+            <td><code>enTitle</code>：<code>svc.output.field</code> 或 <code>svc.input.field</code></td>
+            <td>替换为 <code>svcVars['svc.output']?.get('field')</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout-blue callout" style="margin-top:14px;">
+        <div class="callout-title" style="color:#2a5a8a;">设计精妙之处</div>
+        <div class="callout-body" style="color:#3a5a7a;">
+          <code>desc[]</code> 的双重用途：<br>
+          · <strong>编辑态</strong>：在可视化编辑器中渲染为 "文本 + 变量标签 + API 标签" 的混排，用户可以拖拽组合<br>
+          · <strong>运行态</strong>：引擎遍历数组，按 type 做变量替换/API 调用，拼接为最终输出<br>
+          · 同时生成 <code>runTimeReply</code> 作为编译后的模板字符串，提升运行时性能
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 7: 运行时引擎 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t7" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#1e293b;">1</span>
+      <span class="section-label">运行时主循环（State Machine Loop）</span>
+    </div>
+    <div class="card">
+      <div style="display:flex;flex-direction:column;align-items:center;max-width:650px;margin:0 auto;">
+        <div class="flow-node node-start" style="width:80%;">
+          <div class="fn-title">Flow 启动</div>
+          <div class="fn-sub">创建 Session · 加载 Flow JSON · 初始化 VendorParams · 定位 START 节点</div>
+        </div>
+        <div class="vline"></div>
+        <div class="flow-node node-engine" style="width:80%;">
+          <div class="fn-title">执行当前节点</div>
+          <div class="fn-sub">根据 instructionType 分发到对应处理器</div>
+        </div>
+        <div class="vline"></div>
+        <div style="display:flex;gap:10px;width:100%;">
+          <div class="flow-node node-process" style="flex:1;">
+            <div class="fn-title" style="font-size:11px;">CONFIG</div>
+            <div class="fn-sub">渲染模板<br>直接回复</div>
+          </div>
+          <div class="flow-node node-llm" style="flex:1;">
+            <div class="fn-title" style="font-size:11px;">LLM/CONV</div>
+            <div class="fn-sub">构建 Prompt<br>调 LLM 生成</div>
+          </div>
+          <div class="flow-node node-api" style="flex:1;">
+            <div class="fn-title" style="font-size:11px;">CALL_API</div>
+            <div class="fn-sub">收集参数<br>调接口</div>
+          </div>
+          <div class="flow-node" style="flex:1;background:#fdf2e8;border:1.5px solid #f0b880;">
+            <div class="fn-title" style="font-size:11px;">FILL_SLOT</div>
+            <div class="fn-sub">展示数据<br>收集选择</div>
+          </div>
+          <div class="flow-node" style="flex:1;background:#f8f9fb;border:1.5px solid #e5e7eb;">
+            <div class="fn-title" style="font-size:11px;">JUDGEMENT</div>
+            <div class="fn-sub">评估条件<br>直接跳转</div>
+          </div>
+        </div>
+        <div class="vline"></div>
+        <div class="flow-node node-engine" style="width:80%;">
+          <div class="fn-title">评估出边条件</div>
+          <div class="fn-sub">ALWAYS_TRUE → 自动跳 · CONDITION_EDGE → 求值跳 · USER_SAY → 等用户输入后 LLM 分类</div>
+        </div>
+        <div class="vline"></div>
+        <div class="flow-node node-engine" style="width:80%;">
+          <div class="fn-title">跳转到下一节点</div>
+          <div class="fn-sub">更新 Session.currentNodeId · 回到「执行当前节点」</div>
+        </div>
+        <div class="vline"></div>
+        <div class="flow-node node-success" style="width:80%;">
+          <div class="fn-title" style="color:#2a8a5b;">终止条件</div>
+          <div class="fn-sub" style="color:#3a8a60;">叶子节点（无出边）· maxStayCount 超限 · 转人工指令</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#4a72b0;">2</span>
+      <span class="section-label">CALL_API 节点执行细节</span>
+    </div>
+    <div class="card">
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#4a72b0;">1</div>
+          <div class="ps-title">自动赋值</div>
+          <div class="ps-sub">assignParams<br>从 Slot/Vendor 取</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#6b5eaf;">2</div>
+          <div class="ps-title">缺参检查</div>
+          <div class="ps-sub">required=true<br>的参数是否齐全</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#b57a2a;">3</div>
+          <div class="ps-title">LLM 收集</div>
+          <div class="ps-sub">缺参 → 调 LLM<br>向用户提问</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#2a8a5b;">4</div>
+          <div class="ps-title">调用 API</div>
+          <div class="ps-sub">HTTP 请求</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num" style="background:#b04a4a;">5</div>
+          <div class="ps-title">结果分支</div>
+          <div class="ps-sub">CONDITION_EDGE<br>评估出边</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <strong>示例 — rVasOrderList</strong>：<br>
+        · Step 1：uid ← assignParams[vendor:uid]（自动赋值，不问用户）<br>
+        · Step 2：pay_date 缺失<br>
+        · Step 3：LLM 问用户 "请问您是什么时候支付的？" → 用户回答 → LLM 提取日期<br>
+        · Step 4：GET /api?uid=xxx&pay_date=2025-01（显示 "正在为您查询中..."）<br>
+        · Step 5：count==0 → 无订单 / count==1 → 确认 / count>=2 → 选单
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">3</span>
+      <span class="section-label">Session 上下文结构（推测）</span>
+    </div>
+    <div class="card">
+      <div class="code-block">{
+  <span class="ck">"sessionId"</span>: <span class="cs">"sess-uuid"</span>,
+  <span class="ck">"flowId"</span>: <span class="cs">"29076"</span>,
+  <span class="ck">"currentNodeId"</span>: <span class="cs">"node-uuid"</span>,    <span class="cc">// 当前所在节点</span>
+  <span class="ck">"status"</span>: <span class="cs">"WAITING_USER_INPUT"</span>,    <span class="cc">// EXECUTING | WAITING_USER_INPUT | WAITING_API | TERMINATED</span>
+  <span class="ck">"vendor_params"</span>: {                  <span class="cc">// 随路参数（不可变）</span>
+    <span class="ck">"is_logged_in"</span>: <span class="cs">"1"</span>,
+    <span class="ck">"uid"</span>: <span class="cs">"user-123"</span>
+  },
+  <span class="ck">"slotVars"</span>: {                       <span class="cc">// Slot 变量（读写）</span>
+    <span class="ck">"order_no"</span>: <span class="cs">"ord-1"</span>,
+    <span class="ck">"pay_amount"</span>: <span class="cs">"220"</span>,
+    <span class="ck">"hit_sensitive"</span>: <span class="cv">null</span>            <span class="cc">// 未填充</span>
+  },
+  <span class="ck">"svcVars"</span>: {                        <span class="cc">// Service 入参/出参缓存</span>
+    <span class="ck">"rVasOrderList.input"</span>: { <span class="ck">"uid"</span>: <span class="cs">"user-123"</span>, <span class="ck">"pay_date"</span>: <span class="cs">"2025-01"</span> },
+    <span class="ck">"rVasOrderList.output"</span>: { <span class="ck">"count"</span>: <span class="cv">2</span>, <span class="ck">"order_list"</span>: [...] }
+  },
+  <span class="ck">"dialogHistory"</span>: [                  <span class="cc">// 对话历史</span>
+    { <span class="ck">"role"</span>: <span class="cs">"user"</span>, <span class="ck">"content"</span>: <span class="cs">"我要退款"</span> },
+    { <span class="ck">"role"</span>: <span class="cs">"assistant"</span>, <span class="ck">"content"</span>: <span class="cs">"..."</span>, <span class="ck">"nodeId"</span>: <span class="cs">"xxx"</span> }
+  ],
+  <span class="ck">"nodeStayCount"</span>: <span class="cv">0</span>,               <span class="cc">// 当前节点已停留轮数</span>
+  <span class="ck">"createdAt"</span>: <span class="cs">"2025-01-01T00:00:00Z"</span>
+}</div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#b57a2a;">4</span>
+      <span class="section-label">模板引擎语法规范</span>
+    </div>
+    <div class="card">
+      <table class="inner-table">
+        <thead>
+          <tr>
+            <th style="width:35%;">语法</th>
+            <th style="width:25%;">含义</th>
+            <th style="width:40%;">示例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>${slotVars['name']}</code></td>
+            <td>读取 Slot 变量值</td>
+            <td><code>${slotVars['pay_amount']}</code> → "220"</td>
+          </tr>
+          <tr>
+            <td><code>${svcVars['svc.output']?.get('field')}</code></td>
+            <td>读取 Service 出参</td>
+            <td><code>${svcVars['rVasRefundEligibility.output']?.get('refund_amount')}</code> → "100"</td>
+          </tr>
+          <tr>
+            <td><code>${svcVars['svc.input']?.get('field')}</code></td>
+            <td>读取 Service 入参</td>
+            <td><code>${svcVars['rVasOrderList.input']?.get('pay_date')}</code> → "2025-01"</td>
+          </tr>
+          <tr>
+            <td><code>?.get()</code></td>
+            <td>安全访问（空值保护）</td>
+            <td>如果 svcVars 为 null，不抛异常，返回空</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Tab 8: 落地建议 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="t8" style="display:none;">
+
+    <div class="section-title" style="margin-top:0;">
+      <span class="section-num" style="background:#4a72b0;">1</span>
+      <span class="section-label">如果要自建 Flow 引擎：技术选型</span>
+    </div>
+    <div class="card">
+      <table class="inner-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">模块</th>
+            <th style="width:25%;">推荐方案</th>
+            <th style="width:57%;">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-name">状态机引擎</td>
+            <td>Python + 自研轻量 FSM</td>
+            <td>Flow JSON → 内存图结构，节点处理器注册表（Strategy Pattern），Session 驱动主循环</td>
+          </tr>
+          <tr>
+            <td class="td-name">条件评估器</td>
+            <td>规则引擎 / eval</td>
+            <td>CONDITION_EDGE → 简单表达式求值；USER_SAY → LLM 调用。可用 jsonlogic-python 等轻量规则引擎</td>
+          </tr>
+          <tr>
+            <td class="td-name">模板引擎</td>
+            <td>Jinja2 / 自研</td>
+            <td>将 <code>${slotVars[...]}</code> 语法转为 Jinja2 模板或简单正则替换</td>
+          </tr>
+          <tr>
+            <td class="td-name">LLM 调用</td>
+            <td>通义千问 / Qwen</td>
+            <td>参数提取用 Function Calling；意图分类用多分类 Prompt；对话生成用 Chat Completion</td>
+          </tr>
+          <tr>
+            <td class="td-name">Session 存储</td>
+            <td>Redis</td>
+            <td>slotVars + svcVars + currentNodeId + dialogHistory，TTL 30 分钟</td>
+          </tr>
+          <tr>
+            <td class="td-name">API 调用层</td>
+            <td>httpx / aiohttp</td>
+            <td>根据 Service 配置动态构建请求，支持 Mock 模式、超时、重试</td>
+          </tr>
+          <tr>
+            <td class="td-name">可视化编辑器</td>
+            <td>ReactFlow / AntV X6</td>
+            <td>拖拽式画布 + 节点属性面板 + 边条件配置。导出/导入 JSON。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#6b5eaf;">2</span>
+      <span class="section-label">最小可行实现（MVP）路径</span>
+    </div>
+    <div class="card">
+      <div class="pipeline" style="flex-wrap:wrap;">
+        <div class="pipeline-step" style="min-width:140px;">
+          <div class="ps-num" style="background:#1e293b;">P0</div>
+          <div class="ps-title">Flow 数据结构</div>
+          <div class="ps-sub">定义 JSON Schema<br>Node/Edge/Slot/Service</div>
+        </div>
+        <div class="pipeline-step" style="min-width:140px;">
+          <div class="ps-num" style="background:#4a72b0;">P1</div>
+          <div class="ps-title">状态机引擎</div>
+          <div class="ps-sub">主循环 + 节点分发<br>条件评估 + 跳转</div>
+        </div>
+        <div class="pipeline-step" style="min-width:140px;">
+          <div class="ps-num" style="background:#6b5eaf;">P2</div>
+          <div class="ps-title">LLM 集成</div>
+          <div class="ps-sub">意图分类 + 参数提取<br>+ 对话生成</div>
+        </div>
+        <div class="pipeline-step" style="min-width:140px;">
+          <div class="ps-num" style="background:#b57a2a;">P3</div>
+          <div class="ps-title">API 网关</div>
+          <div class="ps-sub">HTTP 调用 + Mock<br>+ 出参映射</div>
+        </div>
+        <div class="pipeline-step" style="min-width:140px;">
+          <div class="ps-num" style="background:#2a8a5b;">P4</div>
+          <div class="ps-title">可视化编辑</div>
+          <div class="ps-sub">画布 + 属性面板<br>导入/导出 JSON</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="card-sm" style="border-color:#a0d8b8;">
+          <div style="font-size:12px;font-weight:600;color:#2a8a5b;margin-bottom:6px;">P0~P3（后端引擎）预估工作量</div>
+          <div style="font-size:11px;color:#556677;line-height:1.7;">
+            · P0 JSON Schema 定义：<strong>2 天</strong><br>
+            · P1 状态机引擎（含 6 种节点处理器）：<strong>5 天</strong><br>
+            · P2 LLM 集成（3 类调用）：<strong>3 天</strong><br>
+            · P3 API 网关 + Mock：<strong>2 天</strong><br>
+            · 合计：<strong>~12 天</strong>（1 人）
+          </div>
+        </div>
+        <div class="card-sm" style="border-color:#b0c4f0;">
+          <div style="font-size:12px;font-weight:600;color:#1d4ed8;margin-bottom:6px;">P4（前端编辑器）预估工作量</div>
+          <div style="font-size:11px;color:#556677;line-height:1.7;">
+            · 画布 + 拖拽节点 + 连线：<strong>5 天</strong><br>
+            · 节点属性面板（6 种类型）：<strong>5 天</strong><br>
+            · 边条件配置器：<strong>3 天</strong><br>
+            · Service/Slot 管理：<strong>2 天</strong><br>
+            · 合计：<strong>~15 天</strong>（1 前端）
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#b04a4a;">3</span>
+      <span class="section-label">或者：Agent 架构下复用 Flow 思想</span>
+    </div>
+    <div class="card highlight">
+      <div style="font-size:12px;color:#556677;line-height:1.8;margin-bottom:14px;">
+        如果不想自建完整 Flow 引擎，可以将百炼的<strong>设计思想</strong>融入现有的 Agent 架构（如 poc4）：
+      </div>
+      <div class="grid-2">
+        <div class="card-sm">
+          <div style="font-size:12px;font-weight:600;color:#344563;margin-bottom:6px;">百炼 Flow 的</div>
+          <div style="font-size:11px;color:#556677;line-height:1.6;">
+            6 种节点类型<br>
+            3 种条件路由<br>
+            确定性状态机<br>
+            JSON 流程配置<br>
+            模板引擎变量插值
+          </div>
+        </div>
+        <div class="card-sm">
+          <div style="font-size:12px;font-weight:600;color:#344563;margin-bottom:6px;">映射为 Agent 架构的</div>
+          <div style="font-size:11px;color:#556677;line-height:1.6;">
+            SKILL 流程文档中的步骤指令<br>
+            SKILL 中的决策树/分支条件<br>
+            System Prompt 的流程约束<br>
+            Markdown SKILL 文档<br>
+            Tool 返回值 + Prompt 模板
+          </div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px;">
+        <div class="callout-title">具体做法</div>
+        <div class="callout-body">
+          <strong>1. REPLY_BY_CONFIG → SKILL 话术约束</strong>：在 SKILL 文档中写「必须使用以下话术：…」，约束 LLM 输出<br>
+          <strong>2. CALL_API → Tool 调用</strong>：每个 Service 对应一个 Tool，参数收集由 LLM 自主完成<br>
+          <strong>3. CONDITION_EDGE → SKILL 决策树</strong>：在 SKILL 中写明「如果 refundable=true → 执行A，否则 → 执行B」<br>
+          <strong>4. USER_SAY → LLM 自然意图理解</strong>：Agent 架构天然支持，无需额外配置<br>
+          <strong>5. 三级升级 → SKILL 流程文档</strong>：按顺序写明 Tier1/2/3 的升级条件和执行步骤<br>
+          <strong>6. 敏感词检测 → 独立 Tool</strong>：<code>i_check_sensitive_words(user_message)</code> → 返回是否命中
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-num" style="background:#2a8a5b;">4</span>
+      <span class="section-label">两种路线选择</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="box-header" style="border-bottom-color:#a0d8b8;">
+          <div class="box-icon" style="background:#e8faf0;">A</div>
+          <div class="box-title" style="color:#2a8a5b;">自建 Flow 引擎<small>完整复刻百炼方案</small></div>
+        </div>
+        <div style="font-size:11px;color:#556677;line-height:1.7;">
+          <span class="effect-tag">优势</span> 100% 确定性 · 话术完全一致 · 可审计可追溯 · 不依赖 LLM 质量<br><br>
+          <span class="risk-tag">劣势</span> 开发量大（~27 人天）· 每个新场景都要画流程图 · 维护成本高 · 灵活性差<br><br>
+          <strong>适合</strong>：合规要求极高、场景数量少且固定、有专门的产品/运营维护流程
+        </div>
+      </div>
+      <div class="card">
+        <div class="box-header" style="border-bottom-color:#c9d5f0;">
+          <div class="box-icon" style="background:#f0f4ff;">B</div>
+          <div class="box-title" style="color:#1d4ed8;">Agent + Flow 思想融合<small>SKILL 文档承载流程逻辑</small></div>
+        </div>
+        <div style="font-size:11px;color:#556677;line-height:1.7;">
+          <span class="effect-tag">优势</span> 开发量小 · 灵活性高 · 易迭代 · 新场景只需写 SKILL 文档<br><br>
+          <span class="risk-tag">劣势</span> LLM 可能偏离流程 · 话术不完全一致 · 需要持续调优 Prompt<br><br>
+          <strong>适合</strong>：快速迭代、场景多变、能接受一定程度的 LLM 不确定性
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+    btn.classList.add('active');
+    const panel = document.getElementById(btn.dataset.tab);
+    panel.classList.add('active');
+    panel.style.display = 'block';
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd
+                           http://www.caijiajia.cn/schema/cjjrabbit
+                            http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd">
+
+
+
+    <!-- 执行或重试线程池 需要应用方根据自己实际业务数量灵活配置-->
+    <bean id="bizflowThreadPoolExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="20"/>
+        <property name="maxPoolSize" value="200"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+    </bean>
+    <!-- 防并发redis配置 bizflow为应用名称 -->
+    <bean id="redisClientWrapper" class="cn.caijiajia.risktool.cache.RedisClientWrapper">
+        <property name="redisClient" ref="collectioncore"/>
+    </bean>
+
+    <!-- 名单导入线程池-->
+    <bean id="aiBotBatchDetailExecutor" class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor" lazy-init="true">
+        <property name="corePoolSize" value="20"/>
+        <property name="maxPoolSize" value="50"/>
+        <property name="queueCapacity" value="5000"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="rejectedExecutionHandler">
+            <bean class="java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy"/>
+        </property>
+    </bean>
+
+    <!-- rabbit mq begin -->
+    <rabbit:fanout-exchange name="collectioncore.exchange.aicall.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.callRecord.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.predict.call.push.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.xunhuan.merge.smsorwechat.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.xunhuan.quality.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.xunhuan.push.audio.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.msgRecord.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.callRecord.callin" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.xunhuan.appeal.kf.callback" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.shutdownOrRestart.result" />
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.ai.callback.result" />
+
+    <!--交互式短信nlu延迟消息交互机-->
+    <rabbit:fanout-exchange name="collectioncore.ai_sms_repay_nlu_delay" />
+
+    <!--质检一期违规项bpm审核结果完成通知交换机(贷后考试场景)-->
+    <rabbit:topic-exchange name="collectioncore.quality_bpm_violation_result" />
+
+    <!--电销工作手机话务回调-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.workphone.callback.dx" />
+
+    <!--电销工作手机来电-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.workphone.callin.dx" />
+
+    <!--电销工作手机来信-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.workphone.sms.dx" />
+
+    <!--电销工作手机录音上传完成-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.workphone.audio.upload.dx" />
+
+    <!--明细状态变更-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.aibot.status.change" />
+
+    <!--明细达标情况变更-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.aibot.isStandards.change" />
+
+    <!--任务暂停通知机器人-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.aibot.task.pause" />
+
+    <!--任务重启启动通知机器人-->
+    <rabbit:fanout-exchange name="collectioncore.exchange.aibot.task.restart" />
+
+
+
+    <!--定义 queue-->
+    <cjjrabbit:queue name="collectioncore.queue.repayResult"/>
+
+    <!--Bpm语音类工单-->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.qc.voice"/>
+    <!--Bpm行为类工单-->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.qc.behavior"/>
+    <!--Bpm投诉来源单-->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.qc.tcomplaint"/>
+    <!--Bpm投诉来源单V2-->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.qc.complain_V2"/>
+    <!--Bpm电销质检工单-->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.qc.electricPin"/>
+    <!-- 陪练机器人版本变更 -->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.ai.robot"/>
+
+    <!-- 外呼机器人版本变更 -->
+    <cjjrabbit:queue name="collectioncore.queue.bpm.ai.call.robot"/>
+
+
+
+    <!-- Bpm消息 -->
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore.queue.bpm.qc.voice" pattern="bpm_qc_voice.#"/>
+            <rabbit:binding queue="collectioncore.queue.bpm.qc.behavior" pattern="bpm_qc_behavior.#"/>
+            <rabbit:binding queue="collectioncore.queue.bpm.qc.tcomplaint" pattern="bpm_qc_tcomplaint.#"/>
+            <rabbit:binding queue="collectioncore.queue.bpm.qc.complain_V2" pattern="bpm_qc_complain_V2.#"/>
+            <rabbit:binding queue="collectioncore.queue.bpm.qc.electricPin" pattern="bpm_qc_electricPin.#"/>
+            <rabbit:binding queue="collectioncore.queue.bpm.ai.robot" pattern="aibot_robot_version_change.#"/>
+            <rabbit:binding queue="collectioncore.queue.bpm.ai.call.robot" pattern="ai_zuoxi_robot.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+
+    <!-- 交互式短信回执 -->
+    <cjjrabbit:queue name="collectioncore_ai_sms_receipts"/>
+    <rabbit:topic-exchange name="messageengine.exchange.topic.messageResult">
+        <rabbit:bindings>
+            <!-- routingKey格式 : messageChannel.status.templateCode -->
+            <!-- messageChannel： SMS 短信 -->
+            <!-- status： SUCCESS 触达成功，FAILED 触达失败 （备注：未到终态无此消息）-->
+            <!-- templateCode：模板代码 -->
+            <!-- 案例：关注触达成功的短信消息结果 -->
+            <rabbit:binding queue="collectioncore_ai_sms_receipts" pattern="SMS.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- 交互式短信回复 -->
+    <cjjrabbit:queue name="collectioncore_ai_sms_reply"/>
+    <rabbit:fanout-exchange name="messagecore.exchange.fanout.smsInboundResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_ai_sms_reply"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- 交互式短信nlu延迟消息监听 -->
+    <cjjrabbit:queue name="collectioncore_ai_sms_repay_nlu_delay_queue"/>
+    <rabbit:fanout-exchange name="collectioncore.ai_sms_repay_nlu_delay">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_ai_sms_repay_nlu_delay_queue"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- ai外呼任务推送动作流量削峰 -->
+    <cjjrabbit:queue name="dx_ai_call_task_flow_peak_shaving_queue"/>
+    <cjjrabbit:queue name="dh_ai_call_task_flow_peak_shaving_queue"/>
+    <rabbit:direct-exchange name="ai_call_task_flow_peak_shaving">
+        <rabbit:bindings>
+            <rabbit:binding queue="dx_ai_call_task_flow_peak_shaving_queue" key="DX"/>
+            <rabbit:binding queue="dh_ai_call_task_flow_peak_shaving_queue" key="DH"/>
+        </rabbit:bindings>
+    </rabbit:direct-exchange>
+
+    <!-- ai外呼任务话务回调超时监听延时消息 -->
+    <cjjrabbit:queue name="dx_ai_call_back_timeout_listening_delay_queue"/>
+    <cjjrabbit:queue name="dh_ai_call_back_timeout_listening_delay_queue"/>
+    <rabbit:direct-exchange name="ai_call_back_timeout_listening_delay">
+        <rabbit:bindings>
+            <rabbit:binding queue="dx_ai_call_back_timeout_listening_delay_queue" key="DX"/>
+            <rabbit:binding queue="dh_ai_call_back_timeout_listening_delay_queue" key="DH"/>
+        </rabbit:bindings>
+    </rabbit:direct-exchange>
+
+
+
+    <!--定义 exchange 并且绑定 queue-->
+    <rabbit:fanout-exchange name="repayengine.exchange.repayResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore.queue.repayResult"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- AI陪练话务回调 -->
+    <cjjrabbit:queue name="collectioncore_aibot_call_callback"/>
+    <rabbit:fanout-exchange name="aibotengine.call.record.callback">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_aibot_call_callback"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- AI陪练录音回调 -->
+    <cjjrabbit:queue name="collectioncore_aibot_audio_callback"/>
+    <rabbit:fanout-exchange name="aibotengine.call.audio.callback">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_aibot_audio_callback"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- AI陪练评分回调 -->
+    <cjjrabbit:queue name="collectioncore_aibot_score_callback"/>
+    <rabbit:fanout-exchange name="aibotengine.call.report.score.callback">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_aibot_score_callback"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- 停催 -->
+    <cjjrabbit:queue name="collectioncore_case_stop"/>
+    <rabbit:fanout-exchange name="ares.exchange.caseStop">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_case_stop"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+
+    <cjjrabbit:queue name="collectioncore_eventcenter_output"/>
+    <rabbit:topic-exchange name="eventcenter.exchange.output">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_eventcenter_output" pattern="collectioncore.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <cjjrabbit:queue name="collectioncore_aiactio_deduction_result"/>
+    <rabbit:fanout-exchange name="collectioncore.exchange.aiaction.deduction.result">
+        <rabbit:bindings>
+            <rabbit:binding queue="collectioncore_aiactio_deduction_result"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="10"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice">
+        <cjjrabbit:listener ref="repayResultListener" queues="collectioncore.queue.repayResult"
+                            method="onMessage"/>
+        <cjjrabbit:listener ref="bpmConsumer" queues="collectioncore.queue.bpm.qc.voice"
+                            method="processBpmMsg"/>
+        <cjjrabbit:listener ref="bpmConsumer" queues="collectioncore.queue.bpm.qc.behavior"
+                            method="processBpmMsg"/>
+        <cjjrabbit:listener ref="bpmConsumer" queues="collectioncore.queue.bpm.qc.tcomplaint"
+                            method="processBpmMsg"/>
+        <cjjrabbit:listener ref="bpmConsumer" queues="collectioncore.queue.bpm.qc.complain_V2"
+                            method="processBpmMsg"/>
+        <cjjrabbit:listener ref="bpmConsumer" queues="collectioncore.queue.bpm.qc.electricPin"
+                            method="processBpmMsg"/>
+        <cjjrabbit:listener ref="aiSmsReceiptsListener" queues="collectioncore_ai_sms_receipts"
+                            method="aiSmsReceipts"/>
+        <cjjrabbit:listener ref="aiSmsReplyListener" queues="collectioncore_ai_sms_reply"
+                            method="aiSmsReply"/>
+        <cjjrabbit:listener ref="aiSmsReplyDelayNluListener" queues="collectioncore_ai_sms_repay_nlu_delay_queue"
+                            method="aiSmsReplyDelayNlu"/>
+        <cjjrabbit:listener ref="dxAiCallTaskFlowPeakShavingListener" queues="dx_ai_call_task_flow_peak_shaving_queue"
+                            method="consume"/>
+        <cjjrabbit:listener ref="dxAiCallBackTimeoutListener" queues="dx_ai_call_back_timeout_listening_delay_queue"
+                            method="consume"/>
+        <cjjrabbit:listener ref="dhAiCallTaskFlowPeakShavingListener" queues="dh_ai_call_task_flow_peak_shaving_queue"
+                            method="consume"/>
+        <cjjrabbit:listener ref="dhAiCallBackTimeoutListener" queues="dh_ai_call_back_timeout_listening_delay_queue"
+                            method="consume"/>
+
+        <cjjrabbit:listener ref="aiBotConsumer" queues="collectioncore_aibot_call_callback"
+                            method="callCallback"/>
+        <cjjrabbit:listener ref="aiBotConsumer" queues="collectioncore_aibot_audio_callback"
+                            method="audioCallback"/>
+        <cjjrabbit:listener ref="aiBotConsumer" queues="collectioncore_aibot_score_callback"
+                            method="scoreCallback"/>
+        <cjjrabbit:listener ref="aiRobotBpmConsumer" queues="collectioncore.queue.bpm.ai.robot"
+                            method="processBpmMsg"/>
+        <cjjrabbit:listener ref="aiCallRobotBpmConsumer" queues="collectioncore.queue.bpm.ai.call.robot"
+                            method="processBpmMsg"/>
+
+        <cjjrabbit:listener ref="caseStopListener" queues="collectioncore_case_stop"
+                            method="caseStopHandle"/>
+
+        <cjjrabbit:listener ref="newEventConsumer" queues="collectioncore_eventcenter_output"
+                            method="onMessage"/>
+
+        <cjjrabbit:listener ref="deductionResultListener" queues="collectioncore_aiactio_deduction_result"
+                            method="deductionResultHandle"/>
+    </cjjrabbit:listener-container>
+
+</beans>

@@ -1,0 +1,126 @@
+#!/bin/sh
+export TOMCAT_HOME=/usr/local/tomcat
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$TOMCAT_HOME/lib
+
+## JVM 内存组成 ：堆内存 + 栈内存（线程数*线程栈） + 永久代/元空间 + code cache + 堆外内存
+## 以下为建议 2/3/4G内存 JVM 配置
+##
+## 2G内存pod 配置： 堆（1.2G）+（Threads*512K） + 256M + 240M + 128M         （即堆占pod 内存60%）
+##
+## 3G内存pod 配置： 堆（2G）  +（Threads*512K） + 256M + 240M + 128M         （即堆占pod 内存65%）
+##
+## 4G内存pod 配置： 堆（3G）  +（Threads*512K） + 256M + 240M + 128M         （即堆占pod 内存70%）
+##
+## 其中-Xmx（xmx所占比例） -Xss  Metaspace   DirectMemory 建议观察线上gclog 根据实际使用情况进行调整
+
+
+## 计算最大堆内存占docker 容器内存比例大小
+max_memory() {
+  # High number which is the max limit unti which memory is supposed to be
+  # unbounded. 512 TB for now.
+  local max_mem_unbounded="562949953421312"
+
+  # Check whether -Xmx is already given in JAVA_OPTIONS. Then we dont
+  # do anything here
+  if echo "${JAVA_OPTIONS}" | grep -q -- "-Xmx"; then
+    return
+  fi
+
+  # Check if explicitely disabled
+  if [ "x$JAVA_MAX_MEM_RATIO" = "x0" ]; then
+    return
+  fi
+
+  # Check for the 'real memory size' and caluclate mx from a ratio
+  # given (default is 60%)
+  local mem_file="/sys/fs/cgroup/memory/memory.limit_in_bytes"
+  if [ -r "${mem_file}" ]; then
+    local max_mem="$(cat ${mem_file})"
+    local ratio=${JAVA_MAX_MEM_RATIO:-60}
+    if [ ${max_mem} -lt ${max_mem_unbounded} ]; then
+      local mx=$(echo "${max_mem} ${ratio} 1048576" | awk '{printf "%d\n" , ($1*$2)/(100*$3) + 0.5}')
+      echo "${mx}m"
+    fi
+  fi
+}
+
+## 堆最大内存
+xmx=$(max_memory)
+
+## Memory Option ##
+# 初始化堆=最大堆  ,  新生代 = 堆/ NewRatio+1
+CATALINA_OPTS="$CATALINA_OPTS -Xms${xmx} -Xmx${xmx}  -XX:NewRatio=1 "
+
+# 初始化元空间=最大元空间 ，
+CATALINA_OPTS="$CATALINA_OPTS -XX:MetaspaceSize=256m -XX:MaxMetaspaceSize=256m "
+
+# 如果线程数较多，函数的递归较少，线程栈内存可以调小节约内存，默认1M
+CATALINA_OPTS="$CATALINA_OPTS -Xss512k "
+
+# 堆外内存的最大值默认约等于堆大小，可以显式将其设小，获得一个比较清晰的内存总量预估
+CATALINA_OPTS="$CATALINA_OPTS -XX:MaxDirectMemorySize=128m"
+
+
+## GC Option ##
+# 使用CMS
+CATALINA_OPTS="$CATALINA_OPTS -XX:+UseConcMarkSweepGC -XX:CMSInitiatingOccupancyFraction=75 -XX:+UseCMSInitiatingOccupancyOnly"
+
+
+## Optimization Options ##
+
+# GC log打印年龄内存分布
+#CATALINA_OPTS="$CATALINA_OPTS -XX:+PrintTenuringDistribution"
+# 根据应用的对象生命周期设定，减少事实上的老生代对象在新生代停留时间，加快YGC速度（前期观察分代年龄内存分布在对应设置）
+CATALINA_OPTS="$CATALINA_OPTS -XX:MaxTenuringThreshold=3 "
+
+# System.gc() 使用CMS算法
+CATALINA_OPTS="$CATALINA_OPTS -XX:+ExplicitGCInvokesConcurrent "
+
+# 如果CMS GC时间很长，并且明显受新生代存活对象数量影响时打开，但会导致每次CMS GC与一次YGC连在一起执行，加大了事实上JVM停顿的时间
+CATALINA_OPTS="$CATALINA_OPTS -XX:+CMSScavengeBeforeRemark"
+
+# 取消偏向锁
+CATALINA_OPTS="$CATALINA_OPTS -XX:-UseBiasedLocking "
+
+# 设置Integer Cache
+CATALINA_OPTS="$CATALINA_OPTS -XX:AutoBoxCacheMax=20000 "
+
+# 启动时预申请内存（启动会变慢）
+# CATALINA_OPTS="$CATALINA_OPTS -XX:+AlwaysPreTouch "
+
+
+## Trouble shooting Options ##
+CATALINA_OPTS="$CATALINA_OPTS -XX:+PrintCommandLineFlags -XX:-OmitStackTraceInFastThrow"
+
+
+## GC log Options ##
+#打印GC日志，包括时间戳，晋升老生代失败原因，应用实际停顿时间(含GC及其他原因)
+CATALINA_OPTS="$CATALINA_OPTS -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCTimeStamps -XX:+UseGCOverheadLimit  -XX:+PrintGCApplicationStoppedTime -XX:+PrintPromotionFailure"
+CATALINA_OPTS="$CATALINA_OPTS -XX:+UseGCLogFileRotation -XX:NumberOfGCLogFiles=10 -XX:GCLogFileSize=10M -Xloggc:$TOMCAT_HOME/logs/`date +"%Y-%m-%d-%H-%M-%S"`_gc.log"
+
+
+# OOM 时进行HeapDump，但此时会产生较高的连续IO，如果是容器环境，有可能会影响他的容器
+CATALINA_OPTS="$CATALINA_OPTS -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=$TOMCAT_HOME/logs/`date +"%Y-%m-%d-%H-%M-%S"`.hprof -XX:ErrorFile=$TOMCAT_HOME/logs/err_pid%p.log"
+
+
+## Tomcat 启动环境变量 ##
+CATALINA_OPTS="$CATALINA_OPTS -server -Djava.awt.headless=true -DappName=$APP_NAME -DserverIp=$SERVER_IP -DserverPort=$SERVER_PORT -DlogPath=$TOMCAT_HOME/logs -DcachePath=$TOMCAT_HOME/cache -Dnetworkaddress.cache.negative.ttl=1"
+CATALINA_OPTS="$CATALINA_OPTS -javaagent:$TOMCAT_HOME/lib/jmx_exporter.jar=$JMX_PORT:$TOMCAT_HOME/conf/tomcat.yml"
+CATALINA_OPTS="$CATALINA_OPTS -javaagent:$TOMCAT_HOME/lib/jolokia.jar=port=8778,protocol=https,caCert=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt,clientPrincipal=cn=system:master-proxy,useSslClientAuthentication=true,extraClientCheck=true,host=0.0.0.0,discoveryEnabled=false"
+CATALINA_OPTS="$CATALINA_OPTS -javaagent:$TOMCAT_HOME/lib/hyacinth-analysis-agent.jar"
+CATALINA_OPTS="$CATALINA_OPTS -javaagent:$TOMCAT_HOME/pinpoint-agent/pinpoint-bootstrap.jar -Dpinpoint.agentId=$SERVER_IP -Dpinpoint.applicationName=$APP_NAME"
+CATALINA_OPTS="$CATALINA_OPTS $CUSTOM_OPTS"
+
+export CATALINA_OPTS
+
+
+
+
+
+
+
+
+
+
+
+

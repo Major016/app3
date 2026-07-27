@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.amque.mapper.AmqueMapper">
+    <select id="selectTask" resultType="cn.caijiajia.collection.bo.alert.daily.report.ColReportTask">
+            select cq.queue_name as  queueName, count(ct.id)  as queueSum from t_collection_task ct, t_collection_queue cq
+        where ct.queue_id = cq.id
+        and ct.queue_id is not null
+        and ct.enter_date_num = #{date}
+        and ct.task_opt_status != (select id from t_sys_code where code_category = 'TAOP' and code = '04')
+        group by ct.queue_id;
+
+    </select>
+     <select id="selectUser" resultType="cn.caijiajia.collection.bo.alert.daily.report.ColReportUser">
+              select u.nick_name as userName, count(ct.id) as  count  from t_collection_task ct, t_user u
+        where ct.operator = u.id
+        and ct.queue_id is not null
+        and ct.enter_date_num = #{date}
+        and ct.task_opt_status != (select id from t_sys_code where code_category = 'TAOP' and code = '04')
+        group by ct.operator
+
+    </select>
+
+</mapper>

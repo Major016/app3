@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+      http://www.caijiajia.cn/schema/cjjrabbit
+      http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+      http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+<bean id="taskExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="20"/>
+        <property name="maxPoolSize" value="100"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="rejectedExecutionHandler">
+            <bean class="java.util.concurrent.ThreadPoolExecutor$AbortPolicy"/>
+        </property>
+    </bean>
+
+    <bean id="outsourceExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="20"/>
+        <property name="maxPoolSize" value="100"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="rejectedExecutionHandler">
+            <bean class="java.util.concurrent.ThreadPoolExecutor$AbortPolicy"/>
+        </property>
+    </bean>
+
+    <!-- 修复批次管理线程池-->
+    <bean id="repairBatchExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="5"/>
+        <property name="maxPoolSize" value="30"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="rejectedExecutionHandler">
+            <bean class="java.util.concurrent.ThreadPoolExecutor$AbortPolicy"/>
+        </property>
+    </bean>
+
+    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+        <property name="maxUploadSize" value="31457280"></property>
+    </bean>
+
+    <bean id="avayaBucketName" class="java.lang.String">
+        <constructor-arg value="${caijiajia.aws.s3.bucketName.avayaFile}"/>
+    </bean>
+
+    <cjjrabbit:queue name="collection.queue.contactDial"/>
+    <cjjrabbit:queue name="collection.queue.repayApplyResult"/>
+    <cjjrabbit:queue name="collection.queue.apiLog"/>
+    <cjjrabbit:queue name="collection.queue.woyangUpdatePush"/>
+    <cjjrabbit:queue name="collection.queue.asr.completed"/>
+    <cjjrabbit:queue name="collection.queue.collectionBpmMsg"/>
+    <cjjrabbit:queue name="collection.queue.collectionChargeUp"/>
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.asr.completed"/>
+    <rabbit:fanout-exchange name="amque.exchange.contactDial"/>
+    <rabbit:fanout-exchange name="repayengine.exchange.repayResult"/>
+    <!-- api请求日志消息发送，做异步处理 -->
+    <rabbit:fanout-exchange name="collection.exchange.apiLog"/>
+    <rabbit:fanout-exchange name="collection.exchange.woyangUpdatePush"/>
+    <!-- 向 amque 发送 SpChannel 数据 -->
+    <rabbit:fanout-exchange name="collection.exchange.spChannelData" />
+    <rabbit:fanout-exchange name="collection.exchange.firstDownloadELawyerLetter" />
+
+    <rabbit:fanout-exchange name="amque.exchange.contactDial">
+        <rabbit:bindings>
+            <rabbit:binding queue="collection.queue.contactDial" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:fanout-exchange name="collectioncore.exchange.asr.completed">
+        <rabbit:bindings>
+            <rabbit:binding queue="collection.queue.asr.completed" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:fanout-exchange name="repayengine.exchange.repayResult">
+        <rabbit:bindings>
+            <rabbit:binding queue="collection.queue.repayApplyResult" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:fanout-exchange name="collection.exchange.apiLog">
+        <rabbit:bindings>
+            <rabbit:binding queue="collection.queue.apiLog" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:fanout-exchange name="collection.exchange.woyangUpdatePush">
+        <rabbit:bindings>
+            <rabbit:binding queue="collection.queue.woyangUpdatePush" />
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:topic-exchange name="flowplus.exchange.workOrder2">
+        <rabbit:bindings>
+            <rabbit:binding queue="collection.queue.collectionBpmMsg" pattern="collection_voice_record.#"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+    <!-- 账务平台-挂账通知 -->
+    <rabbit:fanout-exchange name="accountingoperation.exchange.batchChargeUp">
+      <rabbit:bindings>
+        <rabbit:binding queue="collection.queue.collectionChargeUp"/>
+      </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="3"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice"
+                                  listener-init="${rabbit.listener.init}">
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.contactDial"
+                            method="receiveContactDetail"/>
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.repayApplyResult"
+                            method="repayApplyResult"/>
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.apiLog"
+                            method="apiLog"/>
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.woyangUpdatePush"
+                            method="woyangUpdatePush"/>
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.asr.completed"
+                            method="asrCompleted"/>
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.collectionBpmMsg"
+                            method="collectionBpmMsg"/>
+        <cjjrabbit:listener ref="collectionConsumer" queues="collection.queue.collectionChargeUp"
+                          method="collectionChargeUp"/>
+    </cjjrabbit:listener-container>
+
+
+    <bean class="cn.caijiajia.loanutil.pipeline.PipelineMapper" id="pipelineMapper">
+        <!--PipelineTask 表对应的 mapper-->
+        <constructor-arg name="taskMapperClassName"
+                         value="cn.caijiajia.collection.mapper.PipelineTaskMapper"/>
+        <!--PipelineProcess 表对应的 mapper-->
+        <constructor-arg name="processMapperClassName"
+                         value="cn.caijiajia.collection.mapper.PipelineProcessMapper"/>
+        <!-- 事务管理器 -->
+        <constructor-arg name="txManager" ref="transactionManager0"/>
+    </bean>
+
+    <bean class="cn.caijiajia.loanutil.pipeline.PipelineTaskFactory" id="pipelineTaskFactory">
+        <constructor-arg name="pipelineMapper" ref="pipelineMapper"/>
+    </bean>
+
+
+    <!-- 批量入催取数线程池-->
+    <bean id="batchEnterThreadPoolExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="10"/>
+        <property name="maxPoolSize" value="20"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+    </bean>
+
+    <!-- 接口调用线程池-->
+    <bean id="delegatorExecutor"
+          class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"
+          lazy-init="true">
+        <property name="corePoolSize" value="10"/>
+        <property name="maxPoolSize" value="20"/>
+        <property name="queueCapacity" value="1000"/>
+        <property name="keepAliveSeconds" value="300"/>
+        <property name="threadNamePrefix" value="DelegatorExecutor-"/>
+    </bean>
+
+</beans>

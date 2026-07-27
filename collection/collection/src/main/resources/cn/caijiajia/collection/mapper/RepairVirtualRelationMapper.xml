@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.mapper.RepairVirtualRelationMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.collection.domain.RepairVirtualRelation" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="batch_detail_id" property="batchDetailId" jdbcType="BIGINT" />
+    <result column="virtual_id" property="virtualId" jdbcType="BIGINT" />
+    <result column="unicom_custom_id" property="unicomCustomId" jdbcType="VARCHAR" />
+    <result column="bind_id" property="bindId" jdbcType="VARCHAR" />
+    <result column="bind_time" property="bindTime" jdbcType="TIMESTAMP" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    id, batch_detail_id, virtual_id, unicom_custom_id, bind_id, bind_time, created_at, 
+    created_by, updated_at, updated_by
+  </sql>
+  <insert id="insertSelective" parameterType="cn.caijiajia.collection.domain.RepairVirtualRelation" >
+    <selectKey resultType="java.lang.Long" keyProperty="id" order="AFTER" >
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+    insert into repair_virtual_relation
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="batchDetailId != null" >
+        batch_detail_id,
+      </if>
+      <if test="virtualId != null" >
+        virtual_id,
+      </if>
+      <if test="unicomCustomId != null" >
+        unicom_custom_id,
+      </if>
+      <if test="bindId != null" >
+        bind_id,
+      </if>
+      <if test="bindTime != null" >
+        bind_time,
+      </if>
+      <if test="createdAt != null" >
+        created_at,
+      </if>
+      <if test="createdBy != null" >
+        created_by,
+      </if>
+      <if test="updatedAt != null" >
+        updated_at,
+      </if>
+      <if test="updatedBy != null" >
+        updated_by,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="batchDetailId != null" >
+        #{batchDetailId,jdbcType=BIGINT},
+      </if>
+      <if test="virtualId != null" >
+        #{virtualId,jdbcType=BIGINT},
+      </if>
+      <if test="unicomCustomId != null" >
+        #{unicomCustomId,jdbcType=VARCHAR},
+      </if>
+      <if test="bindId != null" >
+        #{bindId,jdbcType=VARCHAR},
+      </if>
+      <if test="bindTime != null" >
+        #{bindTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdAt != null" >
+        #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        #{updatedBy,jdbcType=VARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="cn.caijiajia.collection.domain.RepairVirtualRelation" >
+    update repair_virtual_relation
+    <set >
+      <if test="batchDetailId != null" >
+        batch_detail_id = #{batchDetailId,jdbcType=BIGINT},
+      </if>
+      <if test="virtualId != null" >
+        virtual_id = #{virtualId,jdbcType=BIGINT},
+      </if>
+      <if test="unicomCustomId != null" >
+        unicom_custom_id = #{unicomCustomId,jdbcType=VARCHAR},
+      </if>
+      <if test="bindId != null" >
+        bind_id = #{bindId,jdbcType=VARCHAR},
+      </if>
+      <if test="bindTime != null" >
+        bind_time = #{bindTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdAt != null" >
+        created_at = #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        created_by = #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        updated_at = #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        updated_by = #{updatedBy,jdbcType=VARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <delete id="deleteFromHour">
+    delete from repair_virtual_relation
+    where bind_time &lt;=DATE_SUB(now(),INTERVAL ${hourUnit} HOUR)
+  </delete>
+</mapper>

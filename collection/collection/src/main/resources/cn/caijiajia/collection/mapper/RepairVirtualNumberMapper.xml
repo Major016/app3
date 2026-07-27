@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.collection.mapper.RepairVirtualNumberMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.collection.domain.RepairVirtualNumber" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="user_name" property="userName" jdbcType="VARCHAR" />
+    <result column="custom_name" property="customName" jdbcType="VARCHAR" />
+    <result column="virtual_no" property="virtualNo" jdbcType="VARCHAR" />
+    <result column="show_no" property="showNo" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    id, user_name, custom_name, virtual_no, show_no, created_at, created_by, updated_at, 
+    updated_by
+  </sql>
+  <insert id="insertSelective" parameterType="cn.caijiajia.collection.domain.RepairVirtualNumber" >
+    <selectKey resultType="java.lang.Long" keyProperty="id" order="AFTER" >
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+    insert into repair_virtual_number
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="userName != null" >
+        user_name,
+      </if>
+      <if test="customName != null" >
+        custom_name,
+      </if>
+      <if test="virtualNo != null" >
+        virtual_no,
+      </if>
+      <if test="showNo != null" >
+        show_no,
+      </if>
+      <if test="createdAt != null" >
+        created_at,
+      </if>
+      <if test="createdBy != null" >
+        created_by,
+      </if>
+      <if test="updatedAt != null" >
+        updated_at,
+      </if>
+      <if test="updatedBy != null" >
+        updated_by,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="userName != null" >
+        #{userName,jdbcType=VARCHAR},
+      </if>
+      <if test="customName != null" >
+        #{customName,jdbcType=VARCHAR},
+      </if>
+      <if test="virtualNo != null" >
+        #{virtualNo,jdbcType=VARCHAR},
+      </if>
+      <if test="showNo != null" >
+        #{showNo,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null" >
+        #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        #{updatedBy,jdbcType=VARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="cn.caijiajia.collection.domain.RepairVirtualNumber" >
+    update repair_virtual_number
+    <set >
+      <if test="userName != null" >
+        user_name = #{userName,jdbcType=VARCHAR},
+      </if>
+      <if test="customName != null" >
+        custom_name = #{customName,jdbcType=VARCHAR},
+      </if>
+      <if test="virtualNo != null" >
+        virtual_no = #{virtualNo,jdbcType=VARCHAR},
+      </if>
+      <if test="showNo != null" >
+        show_no = #{showNo,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null" >
+        created_at = #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="createdBy != null" >
+        created_by = #{createdBy,jdbcType=VARCHAR},
+      </if>
+      <if test="updatedAt != null" >
+        updated_at = #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedBy != null" >
+        updated_by = #{updatedBy,jdbcType=VARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <resultMap id="repairVirtualListResp" type="cn.caijiajia.collection.form.resp.RepairVirtualListResp" extends="BaseResultMap" >
+  </resultMap>
+  <select id="list" resultMap="repairVirtualListResp" parameterType="cn.caijiajia.collection.form.req.RepairVirtualListReq">
+    select rvn.*,rvr.unicom_custom_id repairNo
+    from repair_virtual_number rvn
+    left join repair_virtual_relation rvr on rvn.id=rvr.virtual_id
+    where 1=1
+    <if test="param.userName!=null and param.userName!=''">
+        and rvn.user_name=#{param.userName}
+    </if>
+    <if test="param.customName!=null and param.customName!=''">
+      and rvn.custom_name like concat('%',#{param.customName},'%')
+    </if>
+    <if test="param.virtualNo!=null and param.virtualNo!=''">
+      and rvn.virtual_no=#{param.virtualNo}
+    </if>
+    <if test="param.showNo!=null and param.showNo!=''">
+      and rvn.show_no=#{param.showNo}
+    </if>
+    order by rvn.id desc
+  </select>
+
+</mapper>

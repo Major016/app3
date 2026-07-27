@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.ares.mapper.PlcCaseTurnRecordExtMapper">
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into `plc_case_turn_record` (`case_number`,
+         `case_turn_time`, `current_collector_id`,
+         `current_collector_name`, `dept_id`,
+         `dept_name`, `turn_goal`,
+         `turn_type`, `turn_property`,
+         `leave_due_date`, `rule_code`,
+         `operator_id`, `operator_real_name`,
+         `created_at`, `updated_at`,
+         `case_turn_in_time`)
+         values 
+        <foreach collection="list" close="" index="index" item="item" open="" separator=",">
+            (#{item.caseNumber,jdbcType=VARCHAR},
+             #{item.caseTurnTime,jdbcType=TIMESTAMP}, #{item.currentCollectorId,jdbcType=BIGINT},
+             #{item.currentCollectorName,jdbcType=VARCHAR}, #{item.deptId,jdbcType=BIGINT},
+             #{item.deptName,jdbcType=VARCHAR}, #{item.turnGoal,jdbcType=VARCHAR},
+             #{item.turnType,jdbcType=VARCHAR}, #{item.turnProperty,jdbcType=VARCHAR},
+             #{item.leaveDueDate,jdbcType=TIMESTAMP}, #{item.ruleCode,jdbcType=VARCHAR},
+             #{item.operatorId,jdbcType=BIGINT}, #{item.operatorRealName,jdbcType=VARCHAR},
+             #{item.createdAt,jdbcType=TIMESTAMP}, #{item.updatedAt,jdbcType=TIMESTAMP},
+             #{item.caseTurnInTime,jdbcType=TIMESTAMP})
+        </foreach>
+    </insert>
+
+</mapper>

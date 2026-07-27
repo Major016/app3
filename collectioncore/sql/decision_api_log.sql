@@ -1,0 +1,22 @@
+CREATE TABLE `decision_api_log` (
+    `id` bigint(20) unsigned NOT NULL auto_increment COMMENT '主键',
+    `case_id` varchar(32) NOT NULL COMMENT '案件号',
+    `uid` varchar(64) NULL COMMENT '用户 ID',
+    `trigger_type` varchar(16) NOT NULL COMMENT '触发类型：ON_TIMER:定时触发|ON_EVENT:事件驱动',
+    `event_type` varchar(64) NULL COMMENT '事件类型ACTION_RESULT:动作执行结果回流|REPAYMENT_SUCCESS:用户主动还款|COMPLAINT:用户投诉|ACTION_BLOCKED:动作被经营计划拦截|APP_LOGIN:用户登录 App（外部信号）',
+    `request_json` mediumtext NOT NULL COMMENT '请求体 JSON（含 today_events[] 和业务状态层）',
+    `response_json` mediumtext NULL COMMENT '响应体 JSON（含 actions[]、next_wakeup_at、stop 等信号）',
+    `status` int(11) NULL COMMENT '状态码 0: 失败|1:成功|2:补偿中|3:取消|4:初始化',
+    `latency_ms` int(11) NULL COMMENT '请求耗时（毫秒）',
+    `retry_count` int(11) NOT NULL DEFAULT '0' COMMENT '重试次数',
+    `next_wakeup_at` datetime NULL COMMENT '决策响应 next_wakeup_at（已落地到 execution_timeline；降级时可据此复用）',
+    `action_serial` varchar(100) NULL COMMENT '模型实时响应唯一流水号',
+    `created_by` varchar(150) NOT NULL DEFAULT 'SYS' COMMENT '创建人',
+    `updated_by` varchar(150) NOT NULL DEFAULT 'SYS' COMMENT '更新人',
+    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_case_trigger` (`case_id`,`trigger_type`,`created_at`) USING BTREE,
+    KEY `idx_created_at` (`created_at`) USING BTREE,
+    KEY `idx_updated_at` (`updated_at`) USING BTREE
+) ENGINE=InnoDB CHARSET=utf8mb4 COMMENT='决策 API 请求/响应全量审计日志，兼作降级数据源';

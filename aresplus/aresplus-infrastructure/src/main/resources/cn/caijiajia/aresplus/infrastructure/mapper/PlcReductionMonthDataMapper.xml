@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresplus.infrastructure.mapper.PlcReductionMonthDataMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.aresplus.infrastructure.pojo.PlcReductionMonthData" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="month_key" property="monthKey" jdbcType="VARCHAR" />
+    <result column="rule_code" property="ruleCode" jdbcType="VARCHAR" />
+    <result column="queue_name" property="queueName" jdbcType="VARCHAR" />
+    <result column="can_adjust_num" property="canAdjustNum" jdbcType="INTEGER" />
+    <result column="can_adjust_amount" property="canAdjustAmount" jdbcType="DECIMAL" />
+    <result column="operator_id" property="operatorId" jdbcType="BIGINT" />
+    <result column="operator_real_name" property="operatorRealName" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    `id`, `month_key`, `rule_code`, `queue_name`, `can_adjust_num`, `can_adjust_amount`,
+    `operator_id`, `operator_real_name`, `created_at`, `updated_at`
+  </sql>
+
+
+</mapper>

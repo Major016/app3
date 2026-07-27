@@ -1,0 +1,77 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-客户画像
+name: 客户画像
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue 2 + TypeScript + Element UI
+desc: 电催工作台客户画像Tab，展示客户多维特征标签，按特征类型分组呈现
+maturity: L2
+change_history:
+- '2026-06-21: initial L2 extraction'
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: AU_aresui_L1_电催工作台
+  name: 客户画像
+  component: AddCharacteristics
+  route: /collection-workbench/case-info
+  type: tab
+  trigger: null
+  area_id: null
+props:
+- name: uid
+  type: String
+  required: false
+  desc: 用户UID，作为查询画像的必填参数
+entry_apis:
+- service: CustomerPortraitService
+  method: queryPortraitList
+  url: /portraitFeatureConfController/queryPortraitList
+  method_type: GET
+  desc: 查询用户画像特征列表，按特征类型分组返回
+layout_tree:
+- area: 客户画像特征展示
+  type: data_view
+  component: el-row (flex wrap)
+  data_prop: blacklist
+  children:
+  - component: el-col
+    loop: blacklist
+    span: 6
+    min_width: 312px
+    min_height: 240px
+    fields:
+    - label: featureType
+      type: header
+      prop: item.featureType
+      style: 侧边竖排标签背景
+    - type: list
+      loop: item.labs
+      fields:
+      - label: featureName
+        prop: featureName
+      - prop: featureValue
+        desc: 特征值
+auth_system:
+  description: 无特殊权限控制
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  description: mounted时自动调用queryPortraitList获取画像数据；数据按特征类型(featureType)分组展示为卡片式布局，每行4个卡片(span=6)
+store_interactions:
+  state: []
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- name: mounted自动加载画像
+  desc: 组件挂载时自动调用associatedList() -> customerPortraitService.queryPortraitList({uid})，返回的特征数据按featureType分组渲染为卡片
+- name: 画像数据为空处理
+  desc: queryPortraitList返回非数组或无data时，blacklist保持空数组，页面无任何卡片展示
+- name: 多特征类型分组展示
+  desc: 返回多个featureType时，每个类型渲染为独立卡片，卡片左侧竖排显示类型名(featureType)，右侧列出特征名(featureName)和特征值(featureValue)
+- name: 错误处理
+  desc: 接口请求失败时catch错误，不阻塞页面渲染

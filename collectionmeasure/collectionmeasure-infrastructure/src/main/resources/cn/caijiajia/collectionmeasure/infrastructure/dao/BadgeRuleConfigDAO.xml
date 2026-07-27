@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectionmeasure.infrastructure.dao.BadgeRuleConfigDAO">
+
+    <!-- ResultMap for BadgeConfigListShowResp -->
+    <resultMap id="BadgeConfigListRespMap"
+               type="cn.caijiajia.collectionmeasure.dto.resp.BadgeConfigListShowResp">
+        <result column="badge_key"       property="badgeKey"/>
+        <result column="badge_name"      property="badgeName"/>
+        <result column="badge_show_name" property="badgeShowName"/>
+        <result column="badge_type"      property="badgeType"/>
+        <result column="status"          property="status"/>
+        <result column="expiration_date_desc"  property="expirationDateDesc"/>
+        <result column="updated_at"      property="updatedAt"/>
+        <result column="updated_by"      property="updatedBy"/>
+        <result column="tenant_code"     property="tenantCode"/>
+    </resultMap>
+
+    <!-- ResultMap for BadgeConfigDetailRespMap -->
+    <resultMap id="BadgeConfigDetailRespMap"
+               type="cn.caijiajia.collectionmeasure.dto.resp.BadgeConfigDetailResp">
+        <result column="badge_key"       property="badgeKey"/>
+        <result column="badge_name"      property="badgeName"/>
+        <result column="badge_show_name" property="badgeShowName"/>
+        <result column="badge_type"      property="badgeType"/>
+        <result column="badge_icon_url"  property="badgeIconUrl"/>
+        <result column="effect_time"     property="effectTime"/>
+        <result column="expire_time"     property="expireTime"/>
+        <result column="achieve_desc"    property="achieveDesc"/>
+        <result column="issue_type"      property="issueType"/>
+        <result column="plan_code"       property="planCode"/>
+        <result column="achieve_symbol"  property="achieveSymbol"/>
+        <result column="achieve_result"  property="achieveResult"/>
+        <result column="tenant_code"     property="tenantCode"/>
+        <result column="valid_type"      property="validType"/>
+    </resultMap>
+
+    <!-- 列表 -->
+    <select id="selectBadgeList" parameterType="map" resultMap="BadgeConfigListRespMap">
+        SELECT
+        b.badge_key,
+        b.badge_name,
+        b.badge_show_name,
+        b.badge_type,
+        b.status,
+        CASE r.valid_type
+        WHEN 1 THEN '长期有效'
+        WHEN 2 THEN CONCAT(DATE_FORMAT(r.effect_time,'%Y-%m-%d'),' ~ ', DATE_FORMAT(r.expire_time,'%Y-%m-%d'))
+        ELSE '-' END AS expiration_date_desc,
+        b.updated_at,
+        b.updated_by,
+        b.tenant_code,
+        r.valid_type,
+        r.effect_time,
+        r.expire_time,
+        r.issue_type
+        FROM badge_base_info b
+        INNER JOIN badge_rule_config r
+        ON r.badge_key   = b.badge_key
+        AND r.tenant_code = b.tenant_code
+        <if test="req.issueType != null">
+            AND r.issue_type = #{req.issueType}
+        </if>
+        <where>
+            <if test="req.tenantCodes != null and req.tenantCodes.size > 0">
+                AND b.tenant_code IN
+                <foreach collection="req.tenantCodes" item="c" open="(" separator="," close=")">
+                    #{c}
+                </foreach>
+            </if>
+            <if test="req.badgeKey != null and req.badgeKey != ''">
+                AND b.badge_key LIKE CONCAT('%', #{req.badgeKey}, '%')
+            </if>
+            <if test="req.badgeName != null and req.badgeName != ''">
+                AND b.badge_name LIKE CONCAT('%', #{req.badgeName}, '%')
+            </if>
+            <if test="req.badgeShowName != null and req.badgeShowName != ''">
+                AND b.badge_show_name LIKE CONCAT('%', #{req.badgeShowName}, '%')
+            </if>
+            <if test="req.badgeType != null">
+                AND b.badge_type = #{req.badgeType}
+            </if>
+            <if test="req.statuses != null and req.statuses.size > 0">
+                AND b.status IN
+                <foreach collection="req.statuses" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY b.updated_at DESC, b.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countBadgeList" parameterType="map" resultType="long">
+        SELECT COUNT(1)
+        FROM badge_base_info b
+        INNER JOIN badge_rule_config r
+        ON r.badge_key   = b.badge_key
+        AND r.tenant_code = b.tenant_code
+        <if test="req.issueType != null">
+            AND r.issue_type = #{req.issueType}
+        </if>
+        <where>
+            <if test="req.tenantCodes != null and req.tenantCodes.size > 0">
+                AND b.tenant_code IN
+                <foreach collection="req.tenantCodes" item="c" open="(" separator="," close=")">
+                    #{c}
+                </foreach>
+            </if>
+            <if test="req.badgeKey != null and req.badgeKey != ''">
+                AND b.badge_key LIKE CONCAT('%', #{req.badgeKey}, '%')
+            </if>
+            <if test="req.badgeName != null and req.badgeName != ''">
+                AND b.badge_name LIKE CONCAT('%', #{req.badgeName}, '%')
+            </if>
+            <if test="req.badgeShowName != null and req.badgeShowName != ''">
+                AND b.badge_show_name LIKE CONCAT('%', #{req.badgeShowName}, '%')
+            </if>
+            <if test="req.badgeType != null">
+                AND b.badge_type = #{req.badgeType}
+            </if>
+            <if test="req.statuses != null and req.statuses.size > 0">
+                AND b.status IN
+                <foreach collection="req.statuses" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBadgeDetail"
+            resultMap="BadgeConfigDetailRespMap">
+        SELECT
+            b.badge_key,
+            b.badge_name,
+            b.badge_show_name,
+            b.badge_type,
+            b.badge_icon_url,
+            b.tenant_code,
+            r.effect_time,
+            r.expire_time,
+            r.achieve_desc,
+            r.issue_type,
+            r.plan_code,
+            r.achieve_symbol,
+            r.achieve_result,
+            r.valid_type
+        FROM badge_base_info b
+                 LEFT JOIN badge_rule_config r ON r.badge_key = b.badge_key
+            AND r.tenant_code = b.tenant_code
+        WHERE b.badge_key = #{badgeKey}
+        AND b.tenant_code = #{tenantCode}
+            LIMIT 1
+    </select>
+
+    <select id="selectAllBadgeOptions"
+            resultType="cn.caijiajia.collectionmeasure.dto.resp.SelectElementResp">
+        SELECT b.badge_key AS value,
+        b.badge_name AS name
+        FROM badge_base_info b
+        <where>
+            b.status IN (2, 3)  <!-- 只查询运行中/结束运行的勋章 -->
+            <if test="tenantCode != null and tenantCode != ''">
+                AND b.tenant_code = #{tenantCode}
+            </if>
+        </where>
+        ORDER BY b.updated_at DESC
+    </select>
+
+    <!-- Clear effect/expire times when switching to validType=1 (长期有效) -->
+    <update id="clearEffectAndExpireByBadgeKey">
+        UPDATE badge_rule_config
+        SET
+            effect_time = NULL,
+            expire_time = NULL,
+            updated_by  = #{updatedBy,jdbcType=VARCHAR},
+            updated_at  = #{updatedAt,jdbcType=TIMESTAMP}
+        WHERE badge_key = #{badgeKey,jdbcType=VARCHAR}
+        AND tenant_code = #{tenantCode,jdbcType=VARCHAR}
+    </update>
+
+    <update id="clearAchieveResultByBadgeKey">
+        UPDATE badge_rule_config
+        SET achieve_result = NULL,
+            updated_by = #{updatedBy},
+            updated_at = #{updatedAt}
+        WHERE badge_key = #{badgeKey}
+          AND tenant_code = #{tenantCode}
+    </update>
+</mapper>

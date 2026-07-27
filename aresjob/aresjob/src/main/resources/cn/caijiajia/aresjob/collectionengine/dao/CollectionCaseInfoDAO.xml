@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.aresjob.collectionengine.dao.CollectionCaseInfoDAO" >
+
+  <select id="selectByBatchNoAndSharding" resultType="java.lang.Long">
+    select
+      id
+    from collection_case_info
+    where batch_no = #{batchNo}
+      and status = 'CASE_FINISH'
+      and id % #{shardingTotal} = #{shardingItem}
+  </select>
+
+  <select id="countByBatchNo" resultType="java.lang.Long">
+    select
+      count(1)
+    from collection_case_info
+    where batch_no = #{batchNo}
+      and status = 'CASE_FINISH'
+  </select>
+</mapper>

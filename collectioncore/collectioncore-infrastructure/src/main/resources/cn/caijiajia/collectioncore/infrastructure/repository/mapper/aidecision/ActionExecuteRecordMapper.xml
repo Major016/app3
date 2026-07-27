@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.collectioncore.infrastructure.repository.mapper.aidecision.ActionExecuteRecordMapper">
+    <!--table_name:action_execute_record comment:动作执行明细，含准入校验结果和渠道执行状态-->
+    <resultMap id="ResultMap"
+               type="cn.caijiajia.collectioncore.infrastructure.repository.pojo.aidecision.ActionExecuteRecord">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="action_id" jdbcType="VARCHAR" property="actionId"/>
+        <result column="execution_id" jdbcType="VARCHAR" property="executionId"/>
+        <result column="biz_serial" jdbcType="VARCHAR" property="bizSerial"/>
+        <result column="case_id" jdbcType="VARCHAR" property="caseId"/>
+        <result column="uid" jdbcType="VARCHAR" property="uid"/>
+        <result column="schedule_date" jdbcType="DATE" property="scheduleDate"/>
+        <result column="action_type" jdbcType="VARCHAR" property="actionType"/>
+        <result column="params_json" jdbcType="VARCHAR" property="paramsJson"/>
+        <result column="gate_result" jdbcType="VARCHAR" property="gateResult"/>
+        <result column="gate_latency_ms" jdbcType="INTEGER" property="gateLatencyMs"/>
+        <result column="execute_status" jdbcType="VARCHAR" property="executeStatus"/>
+        <result column="result_json" jdbcType="VARCHAR" property="resultJson"/>
+        <result column="callback_at" jdbcType="TIMESTAMP" property="callbackAt"/>
+        <result column="is_fallback" jdbcType="INTEGER" property="isFallback"/>
+        <result column="created_by" jdbcType="VARCHAR" property="createdBy"/>
+        <result column="updated_by" jdbcType="VARCHAR" property="updatedBy"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Columns">
+        `id`,`action_id`,`execution_id`,`biz_serial`,`case_id`,`uid`,`schedule_date`,`action_type`,`params_json`,`gate_result`,`gate_latency_ms`,`execute_status`,`result_json`,`callback_at`,`is_fallback`,`created_by`,`updated_by`,`created_at`,`updated_at`
+    </sql>
+
+    <select id="countByActionAndScheduleDate" resultType="cn.caijiajia.collectioncore.common.resp.aiaction.ActionExecuteCount">
+        SELECT COUNT(1) AS totalCount,
+               SUM(CASE WHEN execute_status IN
+               <foreach collection="successStatusList" item="successStatus" open="(" separator="," close=")">
+                   #{successStatus}
+               </foreach>
+               THEN 1 ELSE 0 END) AS successCount
+        FROM action_execute_record
+        WHERE action_type = #{actionType}
+          AND schedule_date = DATE(#{scheduleDate})
+          AND execute_status != #{ignoreStatus}
+        <if test="caseId != null and caseId != ''">
+          AND case_id = #{caseId}
+        </if>
+        <if test="uid != null and uid != ''">
+          AND uid = #{uid}
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,293 @@
+type: AU
+code: AU_aresui_L2_系统设置-电催工作台-关联订单
+name: 关联订单
+product_code: P0093
+frontend_app_code: aresui
+tech_stack: Vue 2 + TypeScript + Element UI
+desc: 电催工作台关联订单Tab，展示入催/全部订单列表，支持多列排序、金额汇总、查看分期还款计划详情
+maturity: L2
+change_history:
+- '2026-06-21: initial L2 extraction'
+meta_data:
+  level: L2
+  module: 系统设置-电催工作台
+  parent: AU_aresui_L1_电催工作台
+  name: 关联订单
+  component: AssociatedOrderTab
+  route: /collection-workbench/case-info
+  type: tab
+  trigger: null
+  area_id: '247'
+props:
+- name: caseNumber
+  type: String
+  required: false
+  desc: 案件客户号
+- name: uid
+  type: String
+  required: false
+  desc: 用户UID
+- name: readInfo
+  type: Object
+  required: false
+  desc: 从父组件传入的只读信息
+entry_apis:
+- service: CaseInfoSpaceService
+  method: loanInList
+  url: /loan/in/list
+  method_type: POST
+  desc: 查询入催关联订单列表（分页+排序）
+- service: CaseInfoSpaceService
+  method: loanAllList
+  url: /loan/all/list
+  method_type: POST
+  desc: 查询全部关联订单列表（分页+排序）
+- service: CaseInfoSpaceService
+  method: stagePlans
+  url: /caseOperatorPageController/stagePlans
+  method_type: GET
+  desc: 查询订单分期还款计划详情
+layout_tree:
+- area: 筛选区
+  type: tab_switch
+  component: el-radio-group
+  prop: caseType
+  options:
+  - label: 入催
+    value: IN
+    default: true
+  - label: 全部
+    value: ALL
+  actions:
+  - trigger: change
+    handler: handleTab
+    desc: 切换时重置分页并重新请求数据
+- area: 订单列表
+  type: data_view
+  component: el-table
+  data_prop: orderList
+  height: 300
+  fixed_columns: 2
+  sortable: true
+  show_summary: true
+  summary_method: getSummaries
+  columns:
+  - label: 订单编号
+    prop: loanNo
+    fixed: true
+    width: 230px
+    decorators:
+    - type: highlight
+      condition: isHighLight
+    - type: tooltip
+      condition: fundBackMsg
+      icon: info
+  - label: 订单状态
+    prop: orderStatusDesc
+    fixed: true
+    width: '100'
+    actions:
+    - type: link_button
+      handler: viewDetails(row.loanNo)
+      desc: 点击打开还款计划详情弹窗
+  - label: 产品类型
+    prop: orderType
+  - label: 订单渠道
+    prop: orderChannel
+  - label: 放款日期
+    prop: crtTime
+  - label: 放款金额
+    prop: orderAmount
+    sortable: true
+    format: toThousands
+  - label: 放款卡银行
+    prop: loanCardBank
+  - label: 放款卡号
+    prop: loanCardNo
+  - label: 逾期起始日期
+    prop: dueDate
+    sortable: true
+  - label: 逾期状态
+    prop_formatted: '{{overdueDays}}({{overdueStatus}})'
+    sortable: true
+  - label: 入逾/总(期数)
+    prop_formatted: '{{minOverdueStage}}/{{totalStage}}'
+  - label: 本金
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 利息
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 担保费
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 违约金
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 资产管理咨询费
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 罚息
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 欠款总额
+    format: 三栏(应还/未还/逾期)
+    sub_props:
+    - schdTotAmt
+    - unpaidAmt
+    - overdueAmt
+  - label: 最近缴款日
+    prop: lastRepaymentTime
+    sortable: true
+  - label: 资金渠道
+    prop: fundChannel
+  - label: 资处标签
+    prop: assertTag
+    condition: caseType === "ALL"
+  - label: 特殊资方
+    prop: isSpecialFund
+    condition: caseType === "IN"
+  - label: 进件ID
+    prop: applyId
+    condition: caseType === "IN"
+  - label: 对公账户
+    prop: corporateAccountInfo
+    condition: caseType === "IN"
+  - label: API业务号
+    prop: apiUid
+    condition: caseType === "IN"
+  pagination:
+    component: el-pagination
+    prop: page
+    page_size_prop: size
+    total_prop: total
+    page_sizes:
+    - 10
+    - 20
+    - 30
+    - 50
+- area: 还款计划详情弹窗
+  type: form
+  component: el-dialog
+  title: 还款计划详情
+  visible_prop: dialogVisible
+  width: 1000px
+  append_to_body: true
+  area_id: '249'
+  children:
+  - component: data-box/el-table
+    data_prop: stagePlansList
+    height: 300
+    columns:
+    - label: 期数
+      prop: stageNo
+    - label: 分期计划号
+      prop: stagePlanNo
+    - label: 还款状态
+      prop: repaymentStatus
+    - label: 逾期状态
+      prop: overDueStatus
+    - label: 到期日
+      prop: repaymentDate
+    - label: 还款日
+      prop: repaidAt
+    - label: 单期本金
+      prop: principal
+    - label: 年化利率
+      prop: yearRatio
+    - label: 单期利息
+      prop: interest
+    - label: 担保费
+      prop: warrentyFee
+    - label: 服务费
+      prop: serviceFee
+    - label: 已还服务费
+      prop: repaidServiceFee
+    - label: 违约金
+      prop: lateFee
+    - label: 资产管理咨询费
+      prop: amcFee
+    - label: 罚息
+      prop: fee
+    - label: 复利
+      prop: compoundInterest
+    - label: 提前结清手续费
+      prop: prepaymentFee
+    - label: 应还金额
+      prop: requireAmount
+    - label: 还款金额
+      prop: repaidAmount
+    - label: 已还本金
+      prop: repaidPrincipal
+    - label: 已还利息
+      prop: repaidInterest
+    - label: 已还担保费
+      prop: repaidWarrentyFee
+    - label: 已还违约金
+      prop: repaidLateFee
+    - label: 已还资产管理咨询费
+      prop: repaidAmcFee
+    - label: 已还罚息
+      prop: repaidFee
+    - label: 已还复利
+      prop: repaidCompoundInterest
+    - label: 已还提前结清手续费
+      prop: repaidPrepaymentFee
+    - label: 应返现金额
+    - label: 已返现金额
+    - label: 未返现金额
+    - label: 还款方式
+      prop: repaymentWay
+    - label: 资产归属
+      prop: handleTagType
+  - component: el-button
+    actions:
+    - type: close
+      handler: onBeforeClose
+      desc: 关闭弹窗，trace埋点
+auth_system:
+  description: 无特殊权限控制
+  permission_variable_descriptions: {}
+  hardcoded_permissions: {}
+  dynamic_auth_mapping: {}
+  tab_auth: null
+special_logic:
+  description: 入催/全部两套数据源(loanInList/loanAllList)独立排序+独立分页；默认按逾期状态降序排序；金额汇总使用BigNumber避免浮点运算精度问题
+store_interactions:
+  state:
+  - collection-workbench/caseInfo
+  mutations: []
+  actions: []
+watchers: []
+emit_events: []
+test_points:
+- name: 默认加载入催订单列表
+  desc: mounted时默认排序过期状态降序，调用refreshIn请求loanInList，正确渲染订单列表和汇总行
+- name: 切换入催/全部
+  desc: 切换radio-button时重置page=1,size=10，分别调用refreshIn/refresh，两类列表展示的列有差异（全部有资处标签，入催有特殊资方/进件ID等）
+- name: 多列排序
+  desc: 支持逾期起始日期/逾期状态/放款金额/最近缴款日多列组合排序，排序参数通过sorts数组传递，入催和全部各自维护独立排序状态
+- name: 金额三栏展示及汇总
+  desc: 本金/利息/担保费/违约金/资产管理咨询费/罚息/欠款总额列show-summary汇总，使用BigNumber精确计算应还/未还/逾期三项汇总
+- name: 查看还款计划详情
+  desc: 点击订单状态按钮调用stagePlans接口，弹出el-dialog展示该订单所有分期的还款计划详情
+- name: 分页功能
+  desc: el-pagination支持翻页、修改每页条数(10/20/30/50)，切换后重新请求数据
